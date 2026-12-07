@@ -23,11 +23,14 @@ export const PLOT_MARGINS = {
 
 const MIN_LAYER_HEIGHT_PX = 15;
 
-export const depthYAxisConfig = {
-  reverse: true,
-  label: "Depth (m)",
-  grid: true,
-};
+/** y-scale options for a depth axis, depth increasing downward */
+export function depthYAxis(t: TranslateFunction) {
+  return {
+    reverse: true,
+    label: `${t("depth")} (m)`,
+    grid: true,
+  };
+}
 
 export const hiddenXAxisConfig = {
   axis: null,
@@ -118,7 +121,7 @@ export function makeDepthToPixel(
 /**
  * Observable Plot y-scale options for a bore plot, sharing domain + range with
  * {@link makeDepthToPixel} via {@link depthScaleSpec}. The explicit range
- * already orients depth downward, so (unlike {@link depthYAxisConfig}, which
+ * already orients depth downward, so (unlike {@link depthYAxis}, which
  * lets Plot infer its range) no `reverse` is needed.
  */
 export function depthYScaleOptions(
@@ -134,7 +137,7 @@ export function depthYScaleOptions(
     marginTop,
   );
   return {
-    grid: depthYAxisConfig.grid,
+    grid: true,
     domain,
     range,
   };

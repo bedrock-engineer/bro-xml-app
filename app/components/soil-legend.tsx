@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { patternMarkup, type SoilLegendEntry } from "../util/bro-lithology";
 import type { TranslateFunction } from "../util/plot-config";
+import { Legend } from "./legend-item";
 
 interface SoilLegendProps {
   soils: Array<SoilLegendEntry>;
@@ -22,7 +23,7 @@ export function SoilLegend({ soils, idPrefix }: SoilLegendProps) {
       <h4 className="text-sm font-medium text-gray-700 mb-2">
         {t("soilTypes")}
       </h4>
-      <div className="flex flex-wrap gap-3 text-xs">
+      <Legend>
         {soils.map((soil) => (
           <SoilLegendItem
             key={soil.key}
@@ -35,7 +36,7 @@ export function SoilLegend({ soils, idPrefix }: SoilLegendProps) {
             }
           />
         ))}
-      </div>
+      </Legend>
     </div>
   );
 }
@@ -60,7 +61,7 @@ function SoilLegendItem({
       <svg
         width="16"
         height="16"
-        className="border border-gray-300 block flex-shrink-0"
+        className="border border-gray-300 block shrink-0"
         aria-hidden="true"
       >
         {hatch && <defs dangerouslySetInnerHTML={{ __html: hatch }} />}

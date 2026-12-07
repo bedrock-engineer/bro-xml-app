@@ -2,7 +2,7 @@ import type { InvestigatedInterval } from "@bedrock-engineer/bro-xml-parser";
 import * as Plot from "@observablehq/plot";
 import {
   createWatermarkMark,
-  depthYAxisConfig,
+  depthYAxis,
   type TranslateFunction,
 } from "../../util/plot-config";
 
@@ -115,7 +115,7 @@ export function buildDepthProfilesPlot({
         ticks: det.ticks,
       },
       y: {
-        ...depthYAxisConfig,
+        ...depthYAxis(t),
         domain: [0, maxDepth],
         ...(isFirst ? {} : { axis: null }),
       },

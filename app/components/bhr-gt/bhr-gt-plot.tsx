@@ -1,7 +1,7 @@
 import { usePostHog } from "@posthog/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ToggleButton, ToggleButtonGroup } from "react-aria-components";
+import { SegmentedControl } from "../segmented-control";
 import type { BoreholeSampleAnalysis } from "@bedrock-engineer/bro-xml-parser";
 import type { BHRGTData } from "~/types/bro-data";
 import { getLayers } from "~/types/bro-data";
@@ -11,13 +11,14 @@ import {
   getLabTestCategories,
 } from "./determination-types";
 import { Card, CardTitle } from "../card";
-import { LegendItem } from "../legend-item";
+import { Legend, LegendItem } from "../legend-item";
 import {
   BhrgtDetailsTable,
   DETAILS_HEADER_HEIGHT,
   type DetailsTableLayout,
 } from "./bhr-gt-details-table";
 import { PlotDownloadButtons } from "../plot-download-buttons";
+import { PlotFigure } from "../plot-figure";
 import {
   buildBhrgtPlot,
   CATEGORY_ORDER,
@@ -27,8 +28,6 @@ import {
 
 import { SoilLegend } from "../soil-legend";
 import { bhrgtLithology, collectSoilLegend } from "~/util/bro-lithology";
-
-const id = "boreplot";
 
 interface BhrgtPlotProps {
   data: BHRGTData;
@@ -90,11 +89,7 @@ export function BHRGTPlot({
 
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (containerRef.current === null) {
-      return;
-    }
-
+  function render() {
     const plot = buildBhrgtPlot({
       layers,
       sampleLines,
@@ -106,27 +101,9 @@ export function BHRGTPlot({
       height,
       t: t as TranslateFunction,
     });
-    if (plot === null) {
-      return;
-    }
 
-    containerRef.current.append(plot);
-
-    return () => {
-      plot.remove();
-    };
-  }, [
-    layers,
-    width,
-    height,
-    t,
-    sampleLines,
-    minDepth,
-    maxDepth,
-    groundwaterLevel,
-    surfaceNap,
-    napMode,
-  ]);
+    return plot;
+  }
 
   const canShowNap = surfaceNap != null;
 
@@ -140,13 +117,10 @@ export function BHRGTPlot({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <CardTitle>{t("boreLog")}</CardTitle>
         <div className="flex flex-wrap items-center gap-2">
-          <ToggleButtonGroup
+          <SegmentedControl
             aria-label={t("tableLayout")}
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={[tableLayout]}
-            onSelectionChange={(keys) => {
-              const layout = keys.has("rows") ? "rows" : "scaled";
+            value={tableLayout}
+            onChange={(layout) => {
               posthog.capture("chart_option_changed", {
                 chart: "bhr_gt",
                 option: "table_layout",
@@ -154,53 +128,29 @@ export function BHRGTPlot({
               });
               setTableLayout(layout);
             }}
-            className="inline-flex overflow-hidden rounded border border-gray-300 text-xs"
-          >
-            <ToggleButton
-              id="scaled"
-              className="cursor-pointer px-2 py-0.5 text-gray-600 transition-colors data-[selected]:bg-gray-700 data-[selected]:text-white hover:bg-gray-50 data-[selected]:hover:bg-gray-700"
-            >
-              {t("tableLayoutScaled")}
-            </ToggleButton>
-
-            <ToggleButton
-              id="rows"
-              className="cursor-pointer border-l border-gray-300 px-2 py-0.5 text-gray-600 transition-colors data-[selected]:bg-gray-700 data-[selected]:text-white hover:bg-gray-50 data-[selected]:hover:bg-gray-700"
-            >
-              {t("tableLayoutRows")}
-            </ToggleButton>
-          </ToggleButtonGroup>
+            options={[
+              { value: "scaled", label: t("tableLayoutScaled") },
+              { value: "rows", label: t("tableLayoutRows") },
+            ]}
+          />
 
           {canShowNap && (
-            <ToggleButtonGroup
+            <SegmentedControl
               aria-label={t("verticalReference")}
-              selectionMode="single"
-              disallowEmptySelection
-              selectedKeys={[napMode ? "nap" : "mv"]}
-              onSelectionChange={(keys) => {
+              value={napMode ? "nap" : "mv"}
+              onChange={(reference) => {
                 posthog.capture("chart_option_changed", {
                   chart: "bhr_gt",
                   option: "vertical_reference",
-                  value: keys.has("nap") ? "nap" : "mv",
+                  value: reference,
                 });
-                setNapMode(keys.has("nap"));
+                setNapMode(reference === "nap");
               }}
-              className="inline-flex overflow-hidden rounded border border-gray-300 text-xs"
-            >
-              <ToggleButton
-                id="mv"
-                className="cursor-pointer px-2 py-0.5 text-gray-600 transition-colors data-[selected]:bg-gray-700 data-[selected]:text-white hover:bg-gray-50 data-[selected]:hover:bg-gray-700"
-              >
-                m -mv
-              </ToggleButton>
-
-              <ToggleButton
-                id="nap"
-                className="cursor-pointer border-l border-gray-300 px-2 py-0.5 text-gray-600 transition-colors data-[selected]:bg-gray-700 data-[selected]:text-white hover:bg-gray-50 data-[selected]:hover:bg-gray-700"
-              >
-                m NAP
-              </ToggleButton>
-            </ToggleButtonGroup>
+              options={[
+                { value: "mv", label: "m -mv" },
+                { value: "nap", label: "m NAP" },
+              ]}
+            />
           )}
         </div>
       </div>
@@ -229,7 +179,22 @@ export function BHRGTPlot({
             {napMode ? "m NAP" : "m -mv"}
           </div>
 
-          <div id={id} ref={containerRef}></div>
+          <PlotFigure
+            render={render}
+            deps={[
+              layers,
+              width,
+              height,
+              t,
+              sampleLines,
+              minDepth,
+              maxDepth,
+              groundwaterLevel,
+              surfaceNap,
+              napMode,
+            ]}
+            containerRef={containerRef}
+          />
         </div>
 
         {/* On narrow screens the table scrolls sideways within its own box
@@ -256,7 +221,7 @@ export function BHRGTPlot({
             {t("labTestSamples")}
           </h4>
 
-          <div className="flex flex-wrap gap-3 text-xs">
+          <Legend>
             {CATEGORY_ORDER.filter((category) =>
               sampleLines.some((line) => line.category === category),
             ).map((category) => (
@@ -266,11 +231,14 @@ export function BHRGTPlot({
                 label={t(`labTestType.${category}`)}
               />
             ))}
-          </div>
+          </Legend>
         </div>
       )}
 
-      <PlotDownloadButtons plotId={id} filename={`${baseFilename}-boorstaat`} />
+      <PlotDownloadButtons
+        containerRef={containerRef}
+        filename={`${baseFilename}-boorstaat`}
+      />
     </Card>
   );
 }

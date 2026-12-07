@@ -1,9 +1,11 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { GMWData } from "../../types/bro-data";
 import type { TranslateFunction } from "../../util/plot-config";
 import { Card, CardTitle } from "../card";
+import { Legend, LegendItem } from "../legend-item";
 import { PlotDownloadButtons } from "../plot-download-buttons";
+import { PlotFigure } from "../plot-figure";
 import {
   buildGmwSchematic,
   ELECTRODE_COLOR,
@@ -11,8 +13,6 @@ import {
   SCREEN_COLOR,
   SEDIMENT_SUMP_COLOR,
 } from "./gmw-schematic-render";
-
-const id = "gmw-schematic";
 
 interface GmwSchematicProps {
   data: GMWData;
@@ -32,24 +32,15 @@ export function GmwSchematic({
   const tubeCount = data.monitoringTube.length;
   const width = Math.max(360, tubeCount * 120 + 140);
 
-  useEffect(() => {
-    if (containerRef.current === null) {
-      return;
-    }
+  function render() {
     const plot = buildGmwSchematic({
       data,
       t: t as TranslateFunction,
       width,
       height,
     });
-    if (plot === null) {
-      return;
-    }
-    containerRef.current.append(plot);
-    return () => {
-      plot.remove();
-    };
-  }, [data, width, height, t]);
+    return plot;
+  }
 
   const hasElectrodes = data.monitoringTube.some((tube) =>
     tube.geoOhmCable.some((cable) =>
@@ -70,20 +61,26 @@ export function GmwSchematic({
     <Card>
       <CardTitle>{t("wellSchematic")}</CardTitle>
 
-      <div className="flex justify-center">
-        <div id={id} ref={containerRef}></div>
-      </div>
+      <PlotFigure
+        render={render}
+        deps={[data, width, height, t]}
+        containerRef={containerRef}
+      />
 
-      <div className="flex flex-wrap gap-4 mt-2 text-xs">
+      <Legend className="mt-2">
         {legendEntries.map((entry) => (
-          <div key={entry.label} className="flex items-center gap-1">
-            <div className="w-3 h-3" style={{ backgroundColor: entry.color }} />
-            <span className="text-gray-600">{entry.label}</span>
-          </div>
+          <LegendItem
+            key={entry.label}
+            color={entry.color}
+            label={entry.label}
+          />
         ))}
-      </div>
+      </Legend>
 
-      <PlotDownloadButtons plotId={id} filename={`${baseFilename}-putschema`} />
+      <PlotDownloadButtons
+        containerRef={containerRef}
+        filename={`${baseFilename}-putschema`}
+      />
     </Card>
   );
 }

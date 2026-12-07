@@ -1,6 +1,6 @@
 import * as Plot from "@observablehq/plot";
 import { usePostHog } from "@posthog/react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   Button,
   CheckboxButton,
@@ -18,7 +18,7 @@ import type { ChartColumn, CPTChartRow } from "~/util/chart-axes";
 import { createWatermarkMark } from "~/util/plot-config";
 import { useStickyState } from "~/util/use-sticky-state";
 import { Card, CardTitle } from "../card";
-import { PlotDownloadButtons } from "../plot-download-buttons";
+import { PlotFigure } from "../plot-figure";
 import { RadioButtonGroup } from "../radio-button-group";
 import { ClassicCptPlot } from "./classic-cpt-plot";
 
@@ -226,14 +226,9 @@ export function CptPlots({
               return null;
             }
 
-            const plotId = `cpt-plot-${k}`;
             return (
-              <div
-                key={`${k}-${currentYAxis.key}`}
-                className="flex flex-col flex-wrap items-center"
-              >
+              <div key={`${k}-${currentYAxis.key}`}>
                 <CptPlot
-                  plotId={plotId}
                   data={data}
                   height={height}
                   width={width}
@@ -241,10 +236,6 @@ export function CptPlots({
                   xAxis={xAxis}
                   reverseY={!currentYAxis.increasesUpward}
                   fixedDomain={fixedDomains ? xAxis.fixedDomain : undefined}
-                />
-
-                <PlotDownloadButtons
-                  plotId={plotId}
                   filename={`${baseFilename}-${xAxis.name}`}
                 />
               </div>
@@ -263,7 +254,8 @@ interface CptPlotProps {
   width: number;
   height: number;
   reverseY?: boolean;
-  plotId: string;
+  /** Base filename for the SVG/PNG download */
+  filename: string;
   /** When set, the x-scale uses this domain instead of the data extent. */
   fixedDomain?: [number, number];
 }
@@ -275,18 +267,17 @@ function CptPlot({
   yAxis,
   data,
   reverseY = true,
-  plotId,
+  filename,
   fixedDomain,
 }: CptPlotProps) {
   const { t } = useTranslation();
-  const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (containerRef.current === null || data.length === 0) {
-      return;
+  function render() {
+    if (data.length === 0) {
+      return null;
     }
 
-    const plot = Plot.plot({
+    return Plot.plot({
       height,
       width,
       marginRight: 40,
@@ -326,12 +317,13 @@ function CptPlot({
         }),
       ],
     });
+  }
 
-    containerRef.current.append(plot);
-    return () => {
-      plot.remove();
-    };
-  }, [data, xAxis, yAxis, width, height, reverseY, fixedDomain, t]);
-
-  return <div id={plotId} ref={containerRef}></div>;
+  return (
+    <PlotFigure
+      render={render}
+      deps={[data, xAxis, yAxis, width, height, reverseY, fixedDomain, t]}
+      filename={filename}
+    />
+  );
 }

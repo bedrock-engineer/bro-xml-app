@@ -2,7 +2,7 @@ import type { Coded, Measure } from "@bedrock-engineer/bro-xml-parser";
 import * as Plot from "@observablehq/plot";
 import { useFeatureFlagEnabled } from "@posthog/react";
 import { max } from "d3-array";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { BHRGData, BHRGTData } from "~/types/bro-data";
 import { formatCode, formatMeasure } from "~/util/format";
@@ -11,9 +11,9 @@ import {
   type TranslateFunction,
 } from "~/util/plot-config";
 import { Card, CardTitle } from "./card";
+import { Legend, LegendItem } from "./legend-item";
 import { PlotDownloadButtons } from "./plot-download-buttons";
-
-const id = "bore-interval-coverage";
+import { PlotFigure } from "./plot-figure";
 
 /** PostHog flag gating the whole card while the design is still settling. */
 const FEATURE_FLAG = "bore-interval-coverage";
@@ -251,24 +251,6 @@ function BoreIntervalCoverageCard({
   const lanes = buildLanes(data, t as TranslateFunction);
   const width = Math.max(300, lanes.length * 110 + 85);
 
-  useEffect(() => {
-    if (containerRef.current === null || lanes.length === 0) {
-      return;
-    }
-    const plot = buildCoveragePlot(
-      lanes,
-      t as TranslateFunction,
-      width,
-      height,
-    );
-    containerRef.current.append(plot);
-    return () => {
-      plot.remove();
-    };
-    // lanes is derived from data; rebuilding on data keeps the effect stable.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, width, height, t]);
-
   if (lanes.length === 0) {
     return null;
   }
@@ -277,20 +259,25 @@ function BoreIntervalCoverageCard({
     <Card>
       <CardTitle>{t("depthCoverage")}</CardTitle>
 
-      <div className="flex justify-center">
-        <div id={id} ref={containerRef}></div>
-      </div>
+      {/* lanes is derived from data, so data stands in for it in deps */}
+      <PlotFigure
+        render={() =>
+          buildCoveragePlot(lanes, t as TranslateFunction, width, height)
+        }
+        deps={[data, width, height, t]}
+        containerRef={containerRef}
+      />
 
-      <div className="flex flex-wrap gap-4 mt-2 text-xs">
+      <Legend className="mt-2">
         {lanes.map((lane) => (
-          <div key={lane.label} className="flex items-center gap-1">
-            <div className="w-3 h-3" style={{ backgroundColor: lane.color }} />
-            <span className="text-gray-600">{lane.label}</span>
-          </div>
+          <LegendItem key={lane.label} color={lane.color} label={lane.label} />
         ))}
-      </div>
+      </Legend>
 
-      <PlotDownloadButtons plotId={id} filename={`${baseFilename}-trajecten`} />
+      <PlotDownloadButtons
+        containerRef={containerRef}
+        filename={`${baseFilename}-trajecten`}
+      />
     </Card>
   );
 }

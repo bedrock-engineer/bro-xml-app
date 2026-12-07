@@ -4,11 +4,11 @@ import type {
 } from "@bedrock-engineer/bro-xml-parser";
 import * as Plot from "@observablehq/plot";
 import { usePostHog } from "@posthog/react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { createWatermarkMark } from "~/util/plot-config";
 import { Card, CardTitle } from "../card";
-import { PlotDownloadButtons } from "../plot-download-buttons";
+import { PlotFigure } from "../plot-figure";
 import { RadioButtonGroup } from "../radio-button-group";
 
 type TimeScale = "linear" | "log" | "sqrt";
@@ -46,7 +46,6 @@ export function DissipationTestPlots({
       <CardTitle>{t("dissipationTests")}</CardTitle>
       <div className="space-y-8">
         {tests.map((test, index) => {
-          const plotId = `dissipation-plot-${index}`;
           return (
             <div key={index}>
               <h4 className="text-sm font-medium text-gray-700 mb-2">
@@ -59,9 +58,8 @@ export function DissipationTestPlots({
                   </span>
                 )}
               </h4>
-              <DissipationPlot plotId={plotId} test={test} />
-              <PlotDownloadButtons
-                plotId={plotId}
+              <DissipationPlot
+                test={test}
                 filename={`${baseFilename}-dissipation-${test.penetrationLength?.value ?? "unknown"}m`}
               />
             </div>
@@ -73,8 +71,9 @@ export function DissipationTestPlots({
 }
 
 interface DissipationPlotProps {
-  plotId: string;
   test: DissipationTest;
+  /** Base filename for the SVG/PNG download */
+  filename: string;
 }
 
 function getXScaleConfig(scale: TimeScale, label: string): Plot.ScaleOptions {
@@ -91,15 +90,14 @@ function getXScaleConfig(scale: TimeScale, label: string): Plot.ScaleOptions {
   }
 }
 
-function DissipationPlot({ plotId, test }: DissipationPlotProps) {
+function DissipationPlot({ test, filename }: DissipationPlotProps) {
   const { t } = useTranslation();
-  const containerRef = useRef<HTMLDivElement>(null);
   const posthog = usePostHog();
   const [timeScale, setTimeScale] = useState<TimeScale>("log");
 
-  useEffect(() => {
-    if (containerRef.current === null || test.measurements.length === 0) {
-      return;
+  function render() {
+    if (test.measurements.length === 0) {
+      return null;
     }
 
     const availableSeries = getAvailableSeries(test.measurements);
@@ -165,11 +163,8 @@ function DissipationPlot({ plotId, test }: DissipationPlotProps) {
       ],
     });
 
-    containerRef.current.append(plot);
-    return () => {
-      plot.remove();
-    };
-  }, [test, t, timeScale]);
+    return plot;
+  }
 
   const options = [
     { value: "log", label: t("scaleLog") },
@@ -193,7 +188,11 @@ function DissipationPlot({ plotId, test }: DissipationPlotProps) {
         options={options}
         className="mb-3 text-sm text-gray-700"
       />
-      <div id={plotId} ref={containerRef}></div>
+      <PlotFigure
+        render={render}
+        deps={[test, t, timeScale]}
+        filename={filename}
+      />
     </div>
   );
 }

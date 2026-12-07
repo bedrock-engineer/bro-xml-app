@@ -1,6 +1,6 @@
 import * as Plot from "@observablehq/plot";
 import { max } from "d3-array";
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { RemovedLayer } from "../../types/bro-data";
 import {
@@ -13,9 +13,12 @@ import {
   createWatermarkMark,
   filterLayersByPixelHeight,
   hiddenXAxisConfig,
+  depthYAxis,
+  type TranslateFunction,
 } from "../../util/plot-config";
 import { Card, CardTitle } from "../card";
 import { PlotDownloadButtons } from "../plot-download-buttons";
+import { PlotFigure } from "../plot-figure";
 import { SoilLegend } from "../soil-legend";
 
 interface RemovedLayersPlotProps {
@@ -24,8 +27,6 @@ interface RemovedLayersPlotProps {
   height?: number;
   baseFilename: string;
 }
-
-const id = "removed-layers-plot";
 
 /**
  * Pre-excavation (voorontgraving) strip: the layers removed before the CPT was
@@ -53,9 +54,9 @@ export function RemovedLayersPlot({
     [layers],
   );
 
-  useEffect(() => {
-    if (containerRef.current === null || sorted.length === 0) {
-      return;
+  function render() {
+    if (sorted.length === 0) {
+      return null;
     }
 
     const marginTop = 20;
@@ -88,12 +89,7 @@ export function RemovedLayersPlot({
       // Pass fill values verbatim (hex colours and url(#pattern) refs)
       color: { type: "identity" },
       x: hiddenXAxisConfig,
-      y: {
-        reverse: true,
-        label: "Depth (m)",
-        grid: true,
-        domain: [0, maxDepth],
-      },
+      y: { ...depthYAxis(t as TranslateFunction), domain: [0, maxDepth] },
       marks: [
         // One band per layer, coloured by the lithology matched from the
         // description (grey for non-soil materials like tegel or asfalt).
@@ -154,11 +150,8 @@ export function RemovedLayersPlot({
       injectHatchPatterns(svg as SVGElement);
     }
 
-    containerRef.current.append(plot);
-    return () => {
-      plot.remove();
-    };
-  }, [sorted, width, height, t]);
+    return plot;
+  }
 
   if (layers.length === 0) {
     return null;
@@ -176,7 +169,11 @@ export function RemovedLayersPlot({
       </p>
 
       <div className="flex flex-wrap items-start justify-center gap-8">
-        <div id={id} ref={containerRef}></div>
+        <PlotFigure
+          render={render}
+          deps={[sorted, width, height, t]}
+          containerRef={containerRef}
+        />
 
         <table className="text-sm">
           <thead>
@@ -205,7 +202,7 @@ export function RemovedLayersPlot({
       <SoilLegend soils={legendSoils} idPrefix="removed-layers-legend" />
 
       <PlotDownloadButtons
-        plotId={id}
+        containerRef={containerRef}
         filename={`${baseFilename}-pre-excavation`}
       />
     </Card>

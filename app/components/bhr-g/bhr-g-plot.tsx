@@ -1,6 +1,6 @@
 import * as Plot from "@observablehq/plot";
 import { usePostHog } from "@posthog/react";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { BHRGBoreLayer, BHRGData } from "../../types/bro-data";
 import { getLayers } from "../../types/bro-data";
@@ -16,14 +16,16 @@ import {
 import {
   PLOT_MARGINS,
   createWatermarkMark,
-  depthYAxisConfig,
+  depthYAxis,
   filterLayersByPixelHeight,
   hiddenXAxisConfig,
+  type TranslateFunction,
 } from "../../util/plot-config";
 import { Card, CardTitle } from "../card";
 import { PlotDownloadButtons } from "../plot-download-buttons";
+import { PlotFigure } from "../plot-figure";
+import { Legend, LegendItem } from "../legend-item";
 import { SoilLegend } from "../soil-legend";
-const id = "bhrg-plot";
 
 /** BHR-G layers carry their BRO soil name in the NEN5104 field. */
 const soilNameOf = (layer: BHRGBoreLayer): string =>
@@ -55,9 +57,9 @@ export function BHRGPlot({
   // Depth axis spans all logs, so switching logs keeps the scale fixed.
   const [minDepth, maxDepth] = depthRange;
 
-  useEffect(() => {
-    if (containerRef.current === null || layers.length === 0) {
-      return;
+  function render() {
+    if (layers.length === 0) {
+      return null;
     }
 
     const plotHeight = height - PLOT_MARGINS.top - PLOT_MARGINS.bottom - 20;
@@ -91,7 +93,10 @@ export function BHRGPlot({
       // Pass fill values verbatim (hex colours and url(#pattern) refs)
       color: { type: "identity" },
       x: hiddenXAxisConfig,
-      y: { ...depthYAxisConfig, domain: [minDepth, maxDepth] },
+      y: {
+        ...depthYAxis(t as TranslateFunction),
+        domain: [minDepth, maxDepth],
+      },
       marks: [
         // Soil composition bands
         Plot.rect(soilBands, {
@@ -180,12 +185,8 @@ export function BHRGPlot({
       injectHatchPatterns(svg);
     }
 
-    containerRef.current.append(plot);
-
-    return () => {
-      plot.remove();
-    };
-  }, [layers, minDepth, maxDepth, width, height, t]);
+    return plot;
+  }
 
   const hasAnthropogenic = layers.some((layer) => isAnthropogenic(layer));
   const hasRooted = layers.some((layer) => isRooted(layer));
@@ -212,40 +213,40 @@ export function BHRGPlot({
         }}
       />
 
-      <div className="flex justify-center">
-        <div id={id} ref={containerRef}></div>
-      </div>
+      <PlotFigure
+        render={render}
+        deps={[layers, minDepth, maxDepth, width, height, t]}
+        containerRef={containerRef}
+      />
 
       {/* Soil type legend */}
       <SoilLegend soils={legendSoils} idPrefix="bhrg-legend" />
 
       {/* Special indicators legend */}
       {(hasAnthropogenic || hasRooted) && (
-        <div className="flex flex-wrap gap-4 mt-2 text-xs">
+        <Legend className="mt-2">
           {hasAnthropogenic && (
-            <div className="flex items-center gap-1">
-              <div className="w-3 h-3 bg-[#a0522d]" />
-              <span className="text-gray-600">{t("anthropogenic")}</span>
-            </div>
+            <LegendItem color="#a0522d" label={t("anthropogenic")} />
           )}
           {hasRooted && (
-            <div className="flex items-center gap-1">
-              <div
-                className="w-0 h-0"
-                style={{
-                  borderLeft: "5px solid transparent",
-                  borderRight: "5px solid transparent",
-                  borderBottom: "8px solid #228b22",
-                }}
-              />
-              <span className="text-gray-600">{t("rooted")}</span>
-            </div>
+            <LegendItem
+              label={t("rooted")}
+              swatch={
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 10 8"
+                  className="w-2.5 h-2"
+                >
+                  <path d="M5 0 10 8H0Z" fill="#228b22" />
+                </svg>
+              }
+            />
           )}
-        </div>
+        </Legend>
       )}
 
       <PlotDownloadButtons
-        plotId={id}
+        containerRef={containerRef}
         filename={`${baseFilename}-geologisch-profiel`}
       />
     </Card>

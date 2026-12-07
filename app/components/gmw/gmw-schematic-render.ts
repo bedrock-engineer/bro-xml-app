@@ -11,7 +11,7 @@ import {
 export const PLAIN_TUBE_COLOR = "#cbd5e1"; // slate-300
 export const SCREEN_COLOR = "#2563eb"; // blue — the filter, the business end
 export const SEDIMENT_SUMP_COLOR = "#b45309"; // amber-700
-export const GROUND_LEVEL_COLOR = "#78716c"; // stone-500
+const GROUND_LEVEL_COLOR = "#78716c"; // stone-500
 export const ELECTRODE_COLOR = "#0f766e"; // teal-700 — geo-ohm electrodes
 
 /** Half-width of a tube column in x-units (columns are one unit apart). */

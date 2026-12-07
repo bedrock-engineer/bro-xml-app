@@ -14,8 +14,7 @@ import {
  * route's ErrorBoundary).
  */
 export type RouteObjectResult =
-  | { broId: string; data: BROData }
-  | { broId: string; error: RouteObjectError };
+  { broId: string; data: BROData } | { broId: string; error: RouteObjectError };
 
 interface RouteObjectError {
   kind: BROFetchErrorKind | "invalid" | "error";

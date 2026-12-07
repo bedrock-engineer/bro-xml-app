@@ -43,7 +43,7 @@ export function clusterLayerId(layer: BROLocationLayer): string {
 }
 
 /** Ids of the layers showing the files loaded in the app. */
-export const loadedLayerIds = ["loaded-points", "loaded-points-cpt"];
+const loadedLayerIds = ["loaded-points", "loaded-points-cpt"];
 
 /**
  * Filter for the unclustered tile point layers. Locations loaded in

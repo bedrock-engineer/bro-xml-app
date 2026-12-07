@@ -2,30 +2,30 @@ import { usePostHog } from "@posthog/react";
 import { MapPinIcon } from "lucide-react";
 import { Marker, type Map as MlMap } from "maplibre-gl";
 import {
-    type Key,
-    type RefObject,
-    useEffect,
-    useRef,
-    useState,
-    useTransition,
+  type Key,
+  type RefObject,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
 } from "react";
 import {
-    CheckboxButton,
-    CheckboxField,
-    ComboBox,
-    Group,
-    Input,
-    ListBox,
-    ListBoxItem,
-    Popover,
+  CheckboxButton,
+  CheckboxField,
+  ComboBox,
+  Group,
+  Input,
+  ListBox,
+  ListBoxItem,
+  Popover,
 } from "react-aria-components";
 import { useTranslation } from "react-i18next";
 import type { BROFileType } from "~/types/bro-data";
 import { type BROLocationLayer, broIdPattern } from "~/util/bro-id";
 import {
-    lookupAddress,
-    type PdokSuggestion,
-    suggestAddresses,
+  lookupAddress,
+  type PdokSuggestion,
+  suggestAddresses,
 } from "~/util/pdok";
 import { RadioButtonGroup } from "../radio-button-group";
 

@@ -53,8 +53,6 @@ export type { CPTMeasurement } from "@bedrock-engineer/bro-xml-parser";
 export type GMWMonitoringTube = GMWData["monitoringTube"][number];
 /** One groundwater level observation series of a GLD registration. */
 export type GLDObservation = GLDData["observation"][number];
-/** One `{time, value, unit, qualifier}` point of a GLD observation series. */
-export type GLDObservationPoint = GLDObservation["points"][number];
 
 /**
  * BRO data types this app can display.

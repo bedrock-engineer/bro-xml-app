@@ -61,7 +61,7 @@ function numeric(value: unknown): number | null {
  * (keyed by quantity). Rows without a penetration length are dropped: every
  * CPT chart plots against depth.
  */
-export function toCptMeasurements(gef: GefCptData): Array<CPTMeasurement> {
+function toCptMeasurements(gef: GefCptData): Array<CPTMeasurement> {
   const fields: Array<[columnName: string, field: keyof CPTMeasurement]> = [];
   const taken = new Set<keyof CPTMeasurement>();
   for (const column of gef.columnInfo) {
@@ -185,8 +185,16 @@ export function getGefSurfaceLevel(
   };
 }
 
-/** Deepest penetration length, in metres. */
+/**
+ * Final depth in metres: the end depth the file reports, else the deepest
+ * penetration length in its data.
+ */
 export function getGefFinalDepth(data: GefCPTData): number | null {
+  const reported =
+    data.gef.processed.measurements.endDepthOfPenetrationTest?.value;
+  if (reported !== undefined) {
+    return reported;
+  }
   let deepest: number | null = null;
   for (const row of data.measurements) {
     if (deepest === null || row.penetrationLength > deepest) {

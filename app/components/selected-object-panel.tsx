@@ -2,17 +2,20 @@ import type { TFunction } from "i18next";
 import { memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  type BROData,
+  type LoadedData,
   getDissipationTests,
   getRemovedLayers,
   getSurfaceLevel,
   isBHRGData,
   isBHRGTData,
+  isAnyCPTData,
   isCPTData,
+  isGefCPTData,
   isGLDData,
   isGMWData,
 } from "~/types/bro-data";
 import { detectChartAxes } from "~/util/chart-axes";
+import { translateGefWarning } from "~/util/gef-warnings";
 import {
   CompactBHRGHeader,
   DetailedBHRGHeaders,
@@ -27,6 +30,7 @@ import { BHRGTPlot } from "./bhr-gt/bhr-gt-plot";
 import { LaboratoryAnalysis } from "./bhr-gt/laboratory-analysis";
 import { CompactCptHeader, DetailedCptHeaders } from "./cpt/cpt-header-items";
 import { CptPlots } from "./cpt/cpt-plot";
+import { CompactGefCptHeader } from "./cpt/gef-cpt-header";
 import { DissipationTestPlots } from "./cpt/dissipation-test-plot";
 import { RemovedLayersPlot } from "./cpt/removed-layers-plot";
 import { GldChart } from "./gld/gld-chart";
@@ -55,7 +59,7 @@ function translateWarning(warning: string, t: TFunction): string {
 }
 
 interface SelectedObjectPanelProps {
-  file: BROData;
+  file: LoadedData;
   filename: string;
 }
 
@@ -76,42 +80,59 @@ export const SelectedObjectPanel = memo(function SelectedObjectPanel({
   // derived NAP elevation column); a fresh array every render would remake
   // the plots.
   const chartAxes = useMemo(
-    () => (isCPTData(file) ? detectChartAxes(file, t) : null),
+    () => (isAnyCPTData(file) ? detectChartAxes(file, t) : null),
     [file, t],
+  );
+
+  const warnings = useMemo(
+    () =>
+      isGefCPTData(file)
+        ? file.gef.warnings.map((warning) => translateGefWarning(warning, t))
+        : file.meta.warnings.map((warning) => translateWarning(warning, t)),
+    [file, t],
+  );
+
+  const cptPlots = chartAxes?.xAxis && chartAxes.yAxis && (
+    <CptPlots
+      data={chartAxes.data}
+      xAxis={chartAxes.xAxis}
+      yAxis={chartAxes.yAxis}
+      availableChartColumns={chartAxes.availableColumns}
+      yAxisOptions={chartAxes.yAxisOptions}
+      baseFilename={baseFilename}
+    />
   );
 
   return (
     <div className="space-y-6 max-w-full">
-      {file.meta.warnings.length > 0 && (
+      {warnings.length > 0 && (
         <div className="p-4 bg-amber-50 border border-amber-200 rounded-sm">
           <h2 className="text-amber-800 font-semibold mb-2">
-            {t("warning", { count: file.meta.warnings.length })}
+            {t("warning", { count: warnings.length })}
           </h2>
 
           <ul className="space-y-1">
-            {file.meta.warnings.map((warning, index) => (
+            {warnings.map((warning, index) => (
               <li key={index} className="text-sm text-amber-700">
-                {translateWarning(warning, t)}
+                {warning}
               </li>
             ))}
           </ul>
         </div>
       )}
 
+      {isGefCPTData(file) && (
+        <>
+          <CompactGefCptHeader filename={filename} data={file} />
+          {cptPlots}
+        </>
+      )}
+
       {isCPTData(file) && (
         <>
           <CompactCptHeader filename={filename} data={file} />
 
-          {chartAxes?.xAxis && chartAxes.yAxis && (
-            <CptPlots
-              data={chartAxes.data}
-              xAxis={chartAxes.xAxis}
-              yAxis={chartAxes.yAxis}
-              availableChartColumns={chartAxes.availableColumns}
-              yAxisOptions={chartAxes.yAxisOptions}
-              baseFilename={baseFilename}
-            />
-          )}
+          {cptPlots}
 
           {getRemovedLayers(file).length > 0 && (
             <RemovedLayersPlot

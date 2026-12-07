@@ -2,7 +2,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useRef } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import type { BROData } from "~/types/bro-data";
+import type { LoadedData } from "~/types/bro-data";
 import type { BROLocationLayer } from "~/util/bro-id";
 import { MapLayersPanel, SearchBox } from "./map-controls.client";
 import { useBasemap } from "./use-basemap";
@@ -12,7 +12,7 @@ import { useMapInit } from "./use-map-init";
 import { useMapInteractions } from "./use-map-interaction-handlers";
 
 interface MapProps {
-  broData: Record<string, BROData>;
+  broData: Record<string, LoadedData>;
   selectedFileName: string | null;
   onMarkerClick: (filename: string) => void;
   onPickLocation: (broId: string, layer: BROLocationLayer) => void;

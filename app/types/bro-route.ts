@@ -1,6 +1,11 @@
 import type { BROFetchErrorKind } from "~/util/bro-api.server";
 import { toWgs84 } from "~/util/coordinates";
-import { type BROData, getFileType, getLocation } from "./bro-data";
+import {
+  type BROData,
+  getFileType,
+  getLocation,
+  type LoadedData,
+} from "./bro-data";
 
 /**
  * What the /:broId route hands the App: the parsed object, or — on a client
@@ -39,7 +44,7 @@ export function registerFlight(
   });
 }
 
-export function resolveFlight(broId: string, data: BROData | null): void {
+export function resolveFlight(broId: string, data: LoadedData | null): void {
   const resolve = pendingFlights.get(broId);
   if (!resolve) {
     return;
@@ -48,7 +53,7 @@ export function resolveFlight(broId: string, data: BROData | null): void {
   resolve(data ? flightCoords(data) : null);
 }
 
-function flightCoords(data: BROData): { lat: number; lon: number } | null {
+function flightCoords(data: LoadedData): { lat: number; lon: number } | null {
   const location = getLocation(data);
   return location ? toWgs84(location) : null;
 }

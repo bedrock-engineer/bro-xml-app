@@ -27,7 +27,13 @@ import {
   useRevalidator,
 } from "react-router";
 import { type SessionFile, sessionFilesStore } from "~/state/session-files";
-import { type BROData, getFileType, parseBRO } from "~/types/bro-data";
+import {
+  getBroId,
+  getFileType,
+  type LoadedData,
+  parseBRO,
+} from "~/types/bro-data";
+import { isGefFilename, parseGEF } from "~/types/gef-cpt";
 import {
   type RouteObjectResult,
   registerFlight,
@@ -67,6 +73,9 @@ function translateError(error: string, t: TFunction): string {
   if (error === "UNKNOWN_DATA_TYPE" || error === "unknownBROFileType") {
     return t("unknownBROFileType");
   }
+  if (error === "unsupportedGefFileType" || error === "wasmUnsupported") {
+    return t(error);
+  }
   if (error === "INVALID_XML" || error === "invalidXML") {
     return t("invalidXML");
   }
@@ -94,7 +103,11 @@ function parseErrorCode(reason: unknown): string {
     return reason.code;
   }
   if (reason instanceof Error) {
-    return reason.message === "unknownBROFileType"
+    return [
+      "unknownBROFileType",
+      "unsupportedGefFileType",
+      "wasmUnsupported",
+    ].includes(reason.message)
       ? reason.message
       : reason.name;
   }
@@ -116,12 +129,14 @@ function fileExtension(filename: string): string {
 }
 
 /**
- * Parse a BRO XML file and return the parsed data
+ * Parse a file's text: GEF by extension, BRO XML otherwise
  */
-async function parseBROFile(file: File): Promise<BROData> {
-  const text = await file.text();
+function parseText(text: string, filename: string): Promise<LoadedData> {
+  return isGefFilename(filename) ? parseGEF(text, filename) : parseBRO(text);
+}
 
-  return parseBRO(text);
+async function parseFile(file: File): Promise<LoadedData> {
+  return parseText(await file.text(), file.name);
 }
 
 interface AppProps {
@@ -154,7 +169,7 @@ export function App({ routeObject }: AppProps) {
   // reaches the store only after mount (the mirror effect below), and on
   // SSR the store is empty.
   const broData = useMemo(() => {
-    const merged: Record<string, BROData> = {};
+    const merged: Record<string, LoadedData> = {};
     for (const [name, file] of Object.entries(sessionFiles)) {
       merged[name] = file.data;
     }
@@ -218,9 +233,9 @@ export function App({ routeObject }: AppProps) {
   function handlePickLocation(
     broId: string,
     source: "map" | "search",
-  ): BROData | null {
+  ): LoadedData | null {
     const existing = Object.entries(broData).find(
-      ([, data]) => data.broId === broId,
+      ([, data]) => getBroId(data) === broId,
     );
     if (existing) {
       selectFile(existing[0]);
@@ -270,8 +285,10 @@ export function App({ routeObject }: AppProps) {
       const text = await response.text();
       return {
         filename,
-        data: await parseBRO(text),
-        xml: new Blob([text], { type: "application/xml" }),
+        data: await parseText(text, filename),
+        xml: new Blob([text], {
+          type: isGefFilename(filename) ? "text/plain" : "application/xml",
+        }),
       };
     });
     const results = await Promise.allSettled(parsedFiles);
@@ -282,7 +299,7 @@ export function App({ routeObject }: AppProps) {
           r,
         ): r is PromiseFulfilledResult<{
           filename: string;
-          data: BROData;
+          data: LoadedData;
           xml: Blob;
         }> => r.status === "fulfilled",
       )
@@ -340,7 +357,7 @@ export function App({ routeObject }: AppProps) {
 
     if (files.length > 0) {
       const results = await Promise.allSettled(
-        files.map((file) => parseBROFile(file)),
+        files.map((file) => parseFile(file)),
       );
 
       const parsed = results
@@ -349,7 +366,7 @@ export function App({ routeObject }: AppProps) {
           (
             item,
           ): item is {
-            result: PromiseFulfilledResult<BROData>;
+            result: PromiseFulfilledResult<LoadedData>;
             file: File;
           } => item.result.status === "fulfilled",
         );
@@ -467,11 +484,11 @@ export function App({ routeObject }: AppProps) {
 
               const xml = sessionFiles[filename]?.xml;
               if (xml) {
+                // Uploads keep their own name (.xml or .gef); registry
+                // objects cached this session are named by BRO ID.
                 downloadFile(
                   xml,
-                  filename.toLowerCase().endsWith(".xml")
-                    ? filename
-                    : `${filename}.xml`,
+                  /\.(xml|gef)$/i.test(filename) ? filename : `${filename}.xml`,
                   "application/xml",
                 );
                 return;

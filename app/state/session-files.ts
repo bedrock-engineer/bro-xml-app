@@ -1,4 +1,4 @@
-import type { BROData } from "~/types/bro-data";
+import type { LoadedData } from "~/types/bro-data";
 
 /**
  * One file loaded this session, whatever its origin. Uploads and sample
@@ -7,7 +7,7 @@ import type { BROData } from "~/types/bro-data";
  * edge-cached /api/bro/:broId endpoint instead).
  */
 export interface SessionFile {
-  data: BROData;
+  data: LoadedData;
   xml?: Blob;
 }
 

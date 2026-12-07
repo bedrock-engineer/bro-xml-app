@@ -1,6 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { data, isRouteErrorResponse, Link, redirect } from "react-router";
-import { type BROFileType, getFileType, parseBRO } from "~/types/bro-data";
+import {
+  type BROFileType,
+  getFileType,
+  isGefCPTData,
+  parseBRO,
+} from "~/types/bro-data";
 import { sessionFilesStore } from "~/state/session-files";
 import {
     type BroRouteErrorData,
@@ -162,7 +167,8 @@ export async function clientLoader({
   const broId = params.broId.toUpperCase();
 
   const cached = sessionFilesStore.get(broId);
-  if (cached) {
+  // A file named like a BRO ID is BRO XML; GEF files keep their .gef name
+  if (cached && !isGefCPTData(cached.data)) {
     resolveFlight(broId, cached.data);
     return { object: { broId, data: cached.data } };
   }

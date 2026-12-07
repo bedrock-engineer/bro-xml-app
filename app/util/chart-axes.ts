@@ -6,7 +6,7 @@
 
 import type { TFunction } from "i18next";
 import {
-  type CPTData,
+  type AnyCPTData,
   type CPTMeasurement,
   getMeasurements,
   getSurfaceLevel,
@@ -125,7 +125,7 @@ function getAvailableColumns(
  * elevationNAP = offset − depth (falling back to penetration length when the
  * file has no inclination-corrected depth column).
  */
-function withElevationNAP(cptData: CPTData): Array<CPTChartRow> {
+function withElevationNAP(cptData: AnyCPTData): Array<CPTChartRow> {
   const measurements = getMeasurements(cptData);
   const offset = getSurfaceLevel(cptData)?.value;
   if (offset == null || getVerticalDatum(cptData)?.toUpperCase() !== "NAP") {
@@ -142,13 +142,13 @@ function withElevationNAP(cptData: CPTData): Array<CPTChartRow> {
 }
 
 /**
- * Detect sensible default chart axes for BRO CPT data visualization
+ * Detect sensible default chart axes for CPT data (BRO XML or GEF)
  *
  * Default behavior:
  * - Y-axis: Penetration length or depth
  * - X-axis: Cone resistance, fallback to corrected cone resistance or friction ratio
  */
-export function detectChartAxes(cptData: CPTData, t: TFunction): ChartAxes {
+export function detectChartAxes(cptData: AnyCPTData, t: TFunction): ChartAxes {
   const data = withElevationNAP(cptData);
   const availableColumns = getAvailableColumns(data, t);
 

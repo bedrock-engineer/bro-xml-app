@@ -12,14 +12,16 @@ export default {
     installInstructionsAndroid: "Tap the menu (⋮), then 'Install app'.",
 
     // File actions
-    chooseFiles: "Choose BRO XML files",
+    chooseFiles: "Choose BRO XML or GEF files",
     dropFilesHere:
       "Drop BRO XML files here or select ground investigation points on the map",
     loadSampleFiles: "load sample files",
-    supportedTypes: "Supports CPT, BHR-GT, BHR-G, GMW and GLD registrations.",
+    supportedTypes:
+      "Supports CPT, BHR-GT, BHR-G, GMW and GLD registrations, and GEF CPT files.",
     clearAllFiles: "Clear all files",
     removeFile: "Remove file",
     downloadXmlFile: "Download BRO XML file",
+    downloadGefFile: "Download GEF file",
     processingFiles: "Processing files...",
     or: "or",
 
@@ -31,6 +33,22 @@ export default {
     unknownBROFileType:
       "Unknown BRO file type. Expected CPT, BHR-GT, BHR-G, GMW, or GLD XML.",
     invalidXML: "Invalid XML file",
+    unsupportedGefFileType:
+      "Only GEF CPT files are supported here so far; GEF borehole and dissipation files are not.",
+    wasmUnsupported:
+      "Reading GEF files needs WebAssembly, which this browser doesn't support. Please update your browser, or use the latest Safari, Chrome, Firefox, or Edge.",
+    missingZidHeader:
+      "File '{{filename}}' missing ZID header (height reference system). Defaulting to 'Normaal Amsterdams Peil'. This may affect elevation calculations and vertical positioning of measurements.",
+    unknownHeightSystem:
+      "File '{{filename}}' contains unknown height system code \"{{heightCode}}\". Defaulting to 'Normaal Amsterdams Peil'. This may cause incorrect elevation calculations.",
+    zidWithoutHeight:
+      "File '{{filename}}' has ZID header without height value. Defaulting surface elevation to 0m. This will affect depth-to-elevation conversions and may produce incorrect ground level readings.",
+    missingXyidHeader:
+      "File '{{filename}}' missing XYID header (coordinate information). Location is unknown, cannot display on map or convert to WGS84.",
+    missingColumnInfoQuantity:
+      "File '{{filename}}' has {{count}} COLUMNINFO {{entry}} missing quantity number (4th element per GEF spec). Defaulting to quantity 0 (unknown). This may cause data columns to be misinterpreted or not displayed correctly.",
+    missingColumnInfoQuantity_entry: "entry",
+    missingColumnInfoQuantity_entry_plural: "entries",
     schemaVersionMismatch:
       "Schema version mismatch: expected {{expected}}, found {{found}}",
     unknownNamespace: "Unknown namespace: {{namespace}}",
@@ -69,6 +87,9 @@ export default {
     boreholeCompleted: "Borehole Completed",
     classificationStandard: "Classification Standard",
     dataType: "Data Type",
+    projectId: "Project ID",
+    company: "Company",
+    startDate: "Start date",
     geologicalBorehole: "Geological Borehole (BHR-G)",
     geotechnicalBorehole: "Geotechnical Borehole (BHR-GT)",
     conePenetrationTest: "Cone Penetration Test (CPT)",

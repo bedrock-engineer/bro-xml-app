@@ -1,5 +1,5 @@
 import type { PostHog } from "posthog-js";
-import { type BROData, getFileType } from "~/types/bro-data";
+import { type LoadedData, getFileType } from "~/types/bro-data";
 
 const STORAGE_KEY = "bro_file_stats";
 
@@ -19,7 +19,7 @@ const emptyStats: FileStats = { maxFilesLoaded: 0, fileTypesEverLoaded: [] };
  */
 export function recordLoadedFiles(
   posthog: PostHog,
-  files: Array<BROData>,
+  files: Array<LoadedData>,
 ): void {
   if (files.length === 0) {
     return;

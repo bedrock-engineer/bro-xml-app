@@ -21,7 +21,7 @@ export function UploadCard({
   return (
     <div className="mb-8">
       <FileTrigger
-        acceptedFileTypes={[".xml", ".XML"]}
+        acceptedFileTypes={[".xml", ".XML", ".gef", ".GEF"]}
         allowsMultiple
         onSelect={onFiles}
       >

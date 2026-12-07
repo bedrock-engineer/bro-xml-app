@@ -13,15 +13,16 @@ export default {
     installInstructionsAndroid: "Tik op het menu (⋮), dan 'App installeren'.",
 
     // File actions
-    chooseFiles: "Kies BRO XML bestanden",
+    chooseFiles: "Kies BRO XML- of GEF-bestanden",
     dropFilesHere:
       "Sleep BRO XML bestanden hierheen of selecteer ze op de kaart",
     loadSampleFiles: "laad voorbeeldbestanden",
     supportedTypes:
-      "Ondersteunt CPT-, BHR-GT-, BHR-G-, GMW- en GLD-registraties.",
+      "Ondersteunt CPT-, BHR-GT-, BHR-G-, GMW- en GLD-registraties, en GEF-sondeerbestanden.",
     clearAllFiles: "Alle bestanden wissen",
     removeFile: "Bestand verwijderen",
     downloadXmlFile: "BRO XML-bestand downloaden",
+    downloadGefFile: "GEF-bestand downloaden",
     processingFiles: "Bestanden verwerken...",
     or: "of",
 
@@ -33,6 +34,22 @@ export default {
     unknownBROFileType:
       "Onbekend BRO bestandstype. Verwacht CPT, BHR-GT, BHR-G, GMW of GLD XML.",
     invalidXML: "Ongeldig XML bestand",
+    unsupportedGefFileType:
+      "Alleen GEF-sondeerbestanden worden hier tot nu toe ondersteund; GEF-boringen en dissipatietesten nog niet.",
+    wasmUnsupported:
+      "Het inlezen van GEF-bestanden vereist WebAssembly, wat deze browser niet ondersteunt. Werk je browser bij, of gebruik de nieuwste Safari, Chrome, Firefox of Edge.",
+    missingZidHeader:
+      "Bestand '{{filename}}' mist ZID header (hoogtestelsel). Standaard ingesteld op 'Normaal Amsterdams Peil'. Dit kan de hoogte berekeningen en verticale positionering van metingen beïnvloeden.",
+    unknownHeightSystem:
+      "Bestand '{{filename}}' bevat onbekende hoogtestelsel code \"{{heightCode}}\". Standaard ingesteld op 'Normaal Amsterdams Peil'. Dit kan leiden tot onjuiste hoogte berekeningen.",
+    zidWithoutHeight:
+      "Bestand '{{filename}}' heeft een ZID header zonder hoogtewaarde. Maaiveldniveau standaard ingesteld op 0m. Dit beïnvloedt diepte-naar-hoogte conversies en kan leiden tot onjuiste maaiveldmetingen.",
+    missingXyidHeader:
+      "Bestand '{{filename}}' mist XYID header (coördinaat informatie). Locatie is onbekend, kan niet op de kaart weergeven of converteren naar WGS84.",
+    missingColumnInfoQuantity:
+      "Bestand '{{filename}}' heeft {{count}} COLUMNINFO {{entry}} die het quantity nummer missen (4e element volgens GEF spec). Standaard ingesteld op quantity 0 (onbekend). Dit kan ervoor zorgen dat data kolommen verkeerd worden geïnterpreteerd of niet correct worden weergegeven.",
+    missingColumnInfoQuantity_entry: "item",
+    missingColumnInfoQuantity_entry_plural: "items",
     schemaVersionMismatch:
       "Schema versie mismatch: verwacht {{expected}}, gevonden {{found}}",
     unknownNamespace: "Onbekende namespace: {{namespace}}",
@@ -71,6 +88,9 @@ export default {
     boreholeCompleted: "Boorgat voltooid",
     classificationStandard: "Classificatiestandaard",
     dataType: "Gegevenstype",
+    projectId: "Project ID",
+    company: "Bedrijf",
+    startDate: "Startdatum",
     geologicalBorehole: "Geologische boring (BHR-G)",
     geotechnicalBorehole: "Geotechnische boring (BHR-GT)",
     conePenetrationTest: "Sondering (CPT)",

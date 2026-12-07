@@ -3,7 +3,7 @@ import { type ComponentProps, lazy, Suspense, use } from "react";
 import { browser } from "react-dom";
 import { ErrorBoundary } from "react-error-boundary";
 import { useTranslation } from "react-i18next";
-import type { BROData } from "~/types/bro-data";
+import type { LoadedData } from "~/types/bro-data";
 import { DownloadGeoJSONButton } from "./download-geojson-button";
 
 // Lazy-loaded so maplibre-gl (~1 MB) is split out of the initial bundle; the
@@ -24,7 +24,7 @@ function ClientMap(props: ComponentProps<typeof BROMap>) {
 }
 
 interface MapSectionProps {
-  broData: Record<string, BROData>;
+  broData: Record<string, LoadedData>;
   selectedFileName: string;
   /** The BRO ID currently being fetched by a route navigation, if any. */
   pendingBroId: string | null;

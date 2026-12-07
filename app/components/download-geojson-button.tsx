@@ -3,11 +3,15 @@ import type { Feature, FeatureCollection } from "geojson";
 import { DownloadIcon } from "lucide-react";
 import { Button } from "react-aria-components";
 import { useTranslation } from "react-i18next";
-import type { BROData } from "~/types/bro-data";
+import type { LoadedData } from "~/types/bro-data";
 import {
+  getBroId,
   getFileType,
   getFinalDepth,
+  getFormat,
   getLocation,
+  getQualityRegime,
+  getReportDate,
   getSurfaceLevel,
   getVerticalDatum,
 } from "~/types/bro-data";
@@ -15,7 +19,7 @@ import { toWgs84 } from "~/util/coordinates";
 import { downloadFile } from "~/util/download";
 import { formatDate } from "~/util/format";
 
-function createGeoJSON(broData: Record<string, BROData>): FeatureCollection {
+function createGeoJSON(broData: Record<string, LoadedData>): FeatureCollection {
   const features: Array<Feature> = [];
 
   for (const [filename, data] of Object.entries(broData)) {
@@ -29,8 +33,7 @@ function createGeoJSON(broData: Record<string, BROData>): FeatureCollection {
       continue;
     }
     const finalDepth = getFinalDepth(data)?.value ?? null;
-    const reportDate =
-      "researchReportDate" in data ? data.researchReportDate : null;
+    const reportDate = getReportDate(data);
 
     features.push({
       type: "Feature" as const,
@@ -40,9 +43,10 @@ function createGeoJSON(broData: Record<string, BROData>): FeatureCollection {
       },
       properties: {
         filename,
-        broId: data.broId,
+        broId: getBroId(data),
+        format: getFormat(data),
         fileType: getFileType(data),
-        qualityRegime: data.qualityRegime,
+        qualityRegime: getQualityRegime(data),
         reportDate: reportDate ? formatDate(reportDate) : null,
         surfaceElevation: getSurfaceLevel(data)?.value ?? null,
         verticalDatum: getVerticalDatum(data),
@@ -60,14 +64,14 @@ function createGeoJSON(broData: Record<string, BROData>): FeatureCollection {
   };
 }
 
-function downloadAsGeoJSON(broData: Record<string, BROData>) {
+function downloadAsGeoJSON(broData: Record<string, LoadedData>) {
   const geojson = createGeoJSON(broData);
   const geojsonString = JSON.stringify(geojson, null, 2);
   downloadFile(geojsonString, "bro-locations.geojson", "application/geo+json");
 }
 
 interface DownloadGeoJSONButtonProps {
-  broData: Record<string, BROData>;
+  broData: Record<string, LoadedData>;
 }
 
 export function DownloadGeoJSONButton({ broData }: DownloadGeoJSONButtonProps) {

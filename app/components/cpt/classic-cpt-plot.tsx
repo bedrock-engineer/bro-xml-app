@@ -158,12 +158,19 @@ export function ClassicCptPlot({
 
   return (
     <div className="flex flex-col items-center">
-      <div ref={containerRef}>
+      {/* The SVG keeps its drawn size for downloads, but scales down with its
+          viewBox to fit narrow screens instead of widening the page */}
+      <div ref={containerRef} className="max-w-full">
         <svg
           width={width}
           height={height}
           viewBox={`0 0 ${width} ${height}`}
-          style={{ backgroundColor: "white", overflow: "visible" }}
+          style={{
+            backgroundColor: "white",
+            overflow: "visible",
+            maxWidth: "100%",
+            height: "auto",
+          }}
           role="img"
           aria-label={t("classicCptChart")}
         >

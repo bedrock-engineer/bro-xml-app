@@ -1,15 +1,7 @@
 import { usePostHog } from "@posthog/react";
 import type { TFunction } from "i18next";
+import { TrashIcon } from "lucide-react";
 import {
-  GithubIcon,
-  InfoIcon,
-  LinkedinIcon,
-  MailIcon,
-  MessageSquareIcon,
-  TrashIcon,
-} from "lucide-react";
-import {
-  Suspense,
   useEffect,
   useMemo,
   useState,
@@ -19,8 +11,6 @@ import {
 import { Button } from "react-aria-components";
 import { useTranslation } from "react-i18next";
 import {
-  Link,
-  useFetcher,
   useLocation,
   useNavigate,
   useNavigation,
@@ -45,9 +35,10 @@ import { downloadFile } from "~/util/download";
 import { recordLoadedFiles } from "~/util/person-file-stats";
 import { Card } from "./card";
 import { FileTable } from "./file-table";
-import { InstallInstructions } from "./install-instructions";
 import { MapSection } from "./map-section";
 import { SelectedObjectPanel } from "./selected-object-panel";
+import { SiteFooter } from "./site-footer";
+import { SiteHeader } from "./site-header";
 import { UploadCard } from "./upload-card";
 
 function translateError(error: string, t: TFunction): string {
@@ -198,11 +189,10 @@ export function App({ routeObject }: AppProps) {
   // no object in the URL the upload selection applies. A failed route load
   // selects nothing and renders an inline error card instead.
   const routeError = routeObject && "error" in routeObject ? routeObject : null;
-  const selectedFileName = routeObject
-    ? "data" in routeObject
-      ? routeObject.broId
-      : ""
-    : uploadSelection;
+  let selectedFileName = uploadSelection;
+  if (routeObject) {
+    selectedFileName = "data" in routeObject ? routeObject.broId : "";
+  }
 
   // The BRO ID currently being fetched by a route navigation, if any.
   const pendingSegment =
@@ -432,7 +422,7 @@ export function App({ routeObject }: AppProps) {
 
   return (
     <div className="pancake">
-      <Header />
+      <SiteHeader isHome />
 
       <main className="main-grid px-2">
         <div className="mb-2">
@@ -558,19 +548,14 @@ export function App({ routeObject }: AppProps) {
           />
         </div>
 
-        {selectedFile ? (
-          <SelectedObjectPanel
-            file={selectedFile}
-            filename={selectedFileName}
-          />
-        ) : routeError ? (
-          <RouteLoadError result={routeError} />
-        ) : (
-          <MarketingMessage />
-        )}
+        <DetailColumn
+          selectedFile={selectedFile}
+          selectedFileName={selectedFileName}
+          routeError={routeError}
+        />
       </main>
 
-      <Footer />
+      <SiteFooter />
     </div>
   );
 }
@@ -581,6 +566,27 @@ export function App({ routeObject }: AppProps) {
  * ID (a shared link to it shows the equivalent full-page error), and retry
  * revalidates the route, which re-runs the loaders.
  */
+/** The right-hand column: the selected file, a load error, or the intro. */
+function DetailColumn({
+  selectedFile,
+  selectedFileName,
+  routeError,
+}: {
+  selectedFile: LoadedData | undefined;
+  selectedFileName: string;
+  routeError: Extract<RouteObjectResult, { error: unknown }> | null;
+}) {
+  if (selectedFile) {
+    return (
+      <SelectedObjectPanel file={selectedFile} filename={selectedFileName} />
+    );
+  }
+  if (routeError) {
+    return <RouteLoadError result={routeError} />;
+  }
+  return <MarketingMessage />;
+}
+
 function RouteLoadError({
   result,
 }: {
@@ -656,170 +662,5 @@ function MarketingMessage() {
         </p>
       </div>
     </Card>
-  );
-}
-
-function Header() {
-  const { t, i18n } = useTranslation();
-  const fetcher = useFetcher();
-
-  const handleLanguageChange = () => {
-    const newLang = i18n.language === "nl" ? "en" : "nl";
-    console.log({ newLang });
-
-    return fetcher.submit(
-      { locale: newLang },
-      { method: "post", action: "/set-language" },
-    );
-  };
-
-  return (
-    <header className="mb-6 border-b border-gray-300 py-4 px-2">
-      <div
-        style={{ maxWidth: "clamp(360px, 100%, 1800px)" }}
-        className="mx-auto flex justify-between items-center gap-2"
-      >
-        <h1
-          className="text-xl sm:text-3xl flex gap-2 items-center min-w-0"
-          style={{ fontFamily: "var(--font-condensed)" }}
-        >
-          <img src="bedrock.svg" width={30} alt="" className="shrink-0" />
-          <span
-            className="hidden sm:inline"
-            style={{ color: "hsl(110 3% 53%)" }}
-          >
-            Bedrock.engineer
-          </span>{" "}
-          {t("appTitle")}
-        </h1>
-
-        <button
-          className="shrink-0 px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-100 transition-colors"
-          onClick={() => {
-            handleLanguageChange().catch((error: unknown) => {
-              console.error("Language change error:", error);
-            });
-          }}
-        >
-          {i18n.language === "nl" ? "English" : "Nederlands"}
-        </button>
-      </div>
-    </header>
-  );
-}
-
-function Footer() {
-  const { t } = useTranslation();
-
-  return (
-    <footer className="mt-8 py-8 border-t border-gray-300 text-sm text-gray-500">
-      <div className="max-w-6xl mx-auto px-4">
-        <div className="grid md:grid-cols-2 gap-8 mb-8">
-          <div className="space-y-3">
-            <h3 className="font-semibold text-gray-700 mb-3">{t("about")}</h3>
-
-            <p className="text-sm">{t("appDescription")}</p>
-
-            <p className="text-sm">
-              {t("privacyNote")} {t("offlineNote")}{" "}
-            </p>
-
-            <p>
-              <Suspense fallback="Checking...">
-                <InstallInstructions />
-              </Suspense>
-            </p>
-
-            <a
-              className="hover:underline flex gap-1 items-center text-md mt-2"
-              href="https://bedrock.engineer"
-              style={{
-                color: "hsl(110 3% 53%)",
-                fontFamily: "var(--font-condensed)",
-              }}
-            >
-              <img
-                src="/bedrock.svg"
-                width="16px"
-                height="16px"
-                alt="Bedrock.engineer logo"
-              />
-              Bedrock.engineer
-            </a>
-
-            <a
-              className="text-blue-400 hover:underline flex gap-1 items-center text-sm mt-2"
-              href="https://gef.bedrock.engineer"
-            >
-              Bedrock.engineer GEF viewer
-            </a>
-          </div>
-
-          <div className="space-y-4">
-            <h3 className="font-semibold text-gray-700 mb-3">{t("contact")}</h3>
-            <div>
-              <p className="text-sm mb-1">
-                {t("needSimilarApp")} {t("contactUs")}
-                {"  "}
-                <a
-                  href="mailto:info@bedrock.engineer"
-                  className="text-blue-400 hover:underline font-medium ml-1"
-                >
-                  info@bedrock.engineer
-                </a>
-              </p>
-            </div>
-
-            <div className="space-y-1">
-              <p className="text-sm mb-1 inline-flex">
-                {t("feedbackOrRequests")}
-              </p>
-
-              <Link
-                to="/feedback"
-                className="flex gap-1 items-center text-blue-400 hover:underline font-medium"
-              >
-                <MessageSquareIcon size={14} /> {t("giveFeedback")}
-              </Link>
-
-              <a
-                className="flex gap-1 items-center text-blue-400 hover:underline font-medium"
-                href="https://github.com/bedrock-engineer/bro-xml-app/issues"
-              >
-                <GithubIcon size={14} /> Github Issues
-              </a>
-
-              <a
-                href="mailto:jules.blom@bedrock.engineer"
-                className="flex gap-1 items-center text-blue-400 hover:underline font-medium"
-              >
-                <MailIcon size={12} /> jules.blom@bedrock.engineer
-              </a>
-
-              <a
-                href="https://www.linkedin.com/company/bedrock-engineer/"
-                className="flex gap-1 items-center text-blue-400 hover:underline font-medium"
-              >
-                <LinkedinIcon size={14} />
-                LinkedIn
-              </a>
-            </div>
-
-            <div className="pt-2">
-              <Link
-                to="/info"
-                className="flex gap-1 items-center text-blue-400 hover:underline font-medium"
-              >
-                <InfoIcon size={14} /> {t("info")}
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        <div className="pt-6 border-t border-gray-300">
-          <p className="text-gray-400 text-xs text-center">{t("disclaimer")}</p>
-        </div>
-      </div>
-    </footer>
   );
 }

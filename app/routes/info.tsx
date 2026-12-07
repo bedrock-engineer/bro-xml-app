@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import type { Route } from "./+types/info";
-import { Card } from "../components/card";
-import { PageShell } from "../components/page-shell";
+import { Card } from "~/components/card";
+import { PageShell } from "~/components/page-shell";
 
 export const meta: Route.MetaFunction = ({ matches }) => {
   const parentData = matches[0].loaderData as { locale?: string } | undefined;
@@ -80,10 +80,7 @@ export default function InfoPage() {
             <li>{t("loadDataUpload")}</li>
             <li>
               {t("loadDataBroId")}{" "}
-              <Link
-                to="/CPT000000000029"
-                className="text-blue-500 hover:underline font-mono"
-              >
+              <Link to="/CPT000000000029" className="link font-mono">
                 CPT000000000029
               </Link>
               {t("loadDataBroIdSuffix")}
@@ -130,7 +127,7 @@ export default function InfoPage() {
             href="https://www.broloket.nl"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-500 hover:underline"
+            className="link"
           >
             {t("visitBroLoket")}
           </a>
@@ -153,7 +150,7 @@ export default function InfoPage() {
             href="https://bedrock.engineer"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-500 hover:underline"
+            className="link"
           >
             Bedrock.engineer
           </a>

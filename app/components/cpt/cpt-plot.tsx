@@ -17,9 +17,9 @@ import { useTranslation } from "react-i18next";
 import type { ChartColumn, CPTChartRow } from "~/util/chart-axes";
 import { createWatermarkMark } from "~/util/plot-config";
 import { useStickyState } from "~/util/use-sticky-state";
-import { Card, CardTitle } from "../card";
-import { PlotFigure } from "../plot-figure";
-import { RadioButtonGroup } from "../radio-button-group";
+import { Card, CardTitle } from "~/components/card";
+import { PlotFigure } from "~/components/plot-figure";
+import { RadioButtonGroup } from "~/components/radio-button-group";
 import { ClassicCptPlot } from "./classic-cpt-plot";
 
 const Y_AXIS_STORAGE_KEY = "cpt_y_axis";
@@ -133,14 +133,14 @@ export function CptPlots({
           <Label className="block text-sm font-medium text-gray-700 mb-2">
             {t("columns")}
           </Label>
-          <div className="flex flex-wrap gap-x-4 gapy-y-1">
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
             {xAxisOptions.map((x) => (
               <CheckboxField key={x.key} value={x.key}>
                 <CheckboxButton className="flex items-center gap-2 group data-disabled:cursor-not-allowed">
-                  <div className="w-4 h-4 border-2 border-gray-300 rounded flex items-center justify-center group-data-selected:bg-blue-600 group-data-selected:border-blue-600 group-data-hovered:border-gray-400 group-data-selected:group-data-hovered:bg-blue-700 group-data-pressed:scale-95 transition-all">
+                  <div className="size-4 border-2 border-gray-300 rounded-sm flex items-center justify-center group-data-selected:bg-blue-600 group-data-selected:border-blue-600 group-data-hovered:border-gray-400 group-data-selected:group-data-hovered:bg-blue-700 group-data-pressed:scale-95 transition-all">
                     <svg
                       viewBox="0 0 18 18"
-                      className="w-3 h-3 fill-none stroke-white stroke-2 opacity-0 group-data-selected:opacity-100"
+                      className="size-3 fill-none stroke-white stroke-2 opacity-0 group-data-selected:opacity-100"
                     >
                       <polyline points="1 9 7 14 15 4" />
                     </svg>
@@ -184,7 +184,7 @@ export function CptPlots({
                     <ListBoxItem
                       key={opt.key}
                       id={opt.key}
-                      className="px-3 py-2 text-sm text-gray-700 cursor-pointer hover:bg-blue-50 rounded data-selected:bg-blue-100"
+                      className="px-3 py-2 text-sm text-gray-700 cursor-pointer hover:bg-blue-50 rounded-sm data-selected:bg-blue-100"
                     >
                       {opt.name} ({opt.unit})
                     </ListBoxItem>

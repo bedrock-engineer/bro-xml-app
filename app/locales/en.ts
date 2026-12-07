@@ -578,6 +578,21 @@ export default {
     },
 
     // Lab test types
+    determinationType: {
+      waterContentDetermination: "Water content",
+      organicMatterContentDetermination: "Organic matter",
+      carbonateContentDetermination: "Carbonate",
+      volumetricMassDensityDetermination: "Density",
+      volumetricMassDensityOfSolidsDetermination: "Density of solids",
+      particleSizeDistributionDetermination: "Particle size",
+      consistencyLimitsDetermination: "Atterberg limits",
+      settlementCharacteristicsDetermination: "Settlement",
+      saturatedPermeabilityDetermination: "Permeability",
+      shearStressChangeDuringLoadingDetermination: "Triaxial",
+      maximumUndrainedShearStrengthDetermination: "Undrained shear strength",
+      shearStressChangeDuringHorizontalDeformationDetermination: "Direct shear",
+    },
+    loadedFiles: "Loaded files",
     labTestType: {
       basic: "Basic (water, density)",
       particleSize: "Particle size",

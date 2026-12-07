@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { formatCode, formatMeasure } from "../../util/format";
-import { CHART_COLORS, type TranslateFunction } from "../../util/plot-config";
-import { PlotFigure } from "../plot-figure";
+import { formatCode, formatMeasure } from "~/util/format";
+import { CHART_COLORS, type TranslateFunction } from "~/util/plot-config";
+import { PlotFigure } from "~/components/plot-figure";
 import {
   buildFailureEnvelopePlot,
   buildHeightChangePlot,
@@ -39,7 +39,7 @@ export function DirectShearDisplay({
   );
 
   return (
-    <div className="border border-gray-200 rounded p-4">
+    <div className="border border-gray-200 rounded-sm p-4">
       <h4 className="font-medium mb-3">{t("directShearTests")}</h4>
 
       <p className="text-sm text-gray-600 mb-4">
@@ -133,11 +133,11 @@ export function DirectShearDisplay({
             .filter((stress) => stress !== null);
           const peak = peakData.find((p) => p.testIndex === index);
           return (
-            <div key={index} className="p-3 bg-gray-50 rounded text-sm">
+            <div key={index} className="p-3 bg-gray-50 rounded-sm text-sm">
               <div className="flex items-center gap-2 mb-2">
                 <div
                   aria-hidden="true"
-                  className="w-3 h-3 rounded-full"
+                  className="size-3 rounded-full"
                   style={{
                     backgroundColor: CHART_COLORS[index % CHART_COLORS.length],
                   }}

@@ -29,7 +29,7 @@ export function SegmentedControl<V extends string>({
           onChange(selected as V);
         }
       }}
-      className="inline-flex overflow-hidden rounded border border-gray-300 text-xs"
+      className="inline-flex overflow-hidden rounded-sm border border-gray-300 text-xs"
     >
       {options.map((option) => (
         <ToggleButton

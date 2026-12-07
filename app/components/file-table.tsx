@@ -168,7 +168,7 @@ export function FileTable({
       className="file-table-dropzone"
     >
       <Table
-        aria-label="Files"
+        aria-label={t("loadedFiles")}
         selectionMode="single"
         selectionBehavior="toggle"
         selectedKeys={selectedKeys}
@@ -266,7 +266,7 @@ export function FileTable({
                     onPress={() => {
                       onFileDownload(row.filename);
                     }}
-                    className="hit-area p-1 hover:bg-gray-200 rounded text-gray-500 hover:text-gray-700"
+                    className="hit-area p-1 hover:bg-gray-200 rounded-sm text-gray-500 hover:text-gray-700"
                     aria-label={
                       row.format === "GEF"
                         ? t("downloadGefFile")
@@ -280,7 +280,7 @@ export function FileTable({
                     onPress={() => {
                       onFileRemove(row.filename);
                     }}
-                    className="hit-area p-1 hover:bg-gray-200 rounded text-gray-500 hover:text-gray-700"
+                    className="hit-area p-1 hover:bg-gray-200 rounded-sm text-gray-500 hover:text-gray-700"
                     aria-label={t("removeFile")}
                   >
                     <XIcon size={14} />

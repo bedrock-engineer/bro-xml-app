@@ -2,7 +2,7 @@ import * as Plot from "@observablehq/plot";
 import {
   createWatermarkMark,
   type TranslateFunction,
-} from "../../util/plot-config";
+} from "~/util/plot-config";
 
 /** One permeability result against the condition it was determined at. */
 export interface PermeabilityPoint {

@@ -64,10 +64,7 @@ export function UploadCard({
 
       <div className="text-xs mt-1 text-center">
         <span className=" text-gray-500">{t("or")} </span>
-        <Button
-          className=" text-blue-500 hover:text-blue-800 underline"
-          onPress={onLoadSamples}
-        >
+        <Button className="link" onPress={onLoadSamples}>
           {t("loadSampleFiles")}
         </Button>
       </div>

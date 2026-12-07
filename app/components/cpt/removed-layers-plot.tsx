@@ -2,24 +2,24 @@ import * as Plot from "@observablehq/plot";
 import { max } from "d3-array";
 import { useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import type { RemovedLayer } from "../../types/bro-data";
+import type { RemovedLayer } from "~/types/bro-data";
 import {
   buildRemovedLayerBands,
   collectRemovedLayerLegend,
   injectHatchPatterns,
   type SoilBand,
-} from "../../util/bro-lithology";
+} from "~/util/bro-lithology";
 import {
   createWatermarkMark,
   filterLayersByPixelHeight,
   hiddenXAxisConfig,
   depthYAxis,
   type TranslateFunction,
-} from "../../util/plot-config";
-import { Card, CardTitle } from "../card";
-import { PlotDownloadButtons } from "../plot-download-buttons";
-import { PlotFigure } from "../plot-figure";
-import { SoilLegend } from "../soil-legend";
+} from "~/util/plot-config";
+import { Card, CardTitle } from "~/components/card";
+import { PlotDownloadButtons } from "~/components/plot-download-buttons";
+import { PlotFigure } from "~/components/plot-figure";
+import { SoilLegend } from "~/components/soil-legend";
 
 interface RemovedLayersPlotProps {
   layers: Array<RemovedLayer>;

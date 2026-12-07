@@ -18,7 +18,7 @@ import { broIdPattern } from "~/util/bro-id";
 import { BROFetchError, fetchBROXml } from "~/util/bro-api.server";
 import { workerContext } from "~/util/worker-context";
 import { documentHeaders } from "~/util/cache";
-import { App } from "../components/app";
+import { App } from "~/components/app";
 import type { Route } from "./+types/home";
 
 const siteUrl = "https://bro.bedrock.engineer";
@@ -310,7 +310,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
               {t("broErrorRetry")}
             </button>
           )}
-          <Link className="text-blue-600 underline" to="/">
+          <Link className="link" to="/">
             {t("broErrorBackToApp")}
           </Link>
         </div>

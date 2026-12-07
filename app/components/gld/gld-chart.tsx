@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { GLDObservation } from "../../types/bro-data";
-import type { TranslateFunction } from "../../util/plot-config";
-import { Card, CardTitle } from "../card";
-import { PlotDownloadButtons } from "../plot-download-buttons";
-import { PlotFigure } from "../plot-figure";
+import type { GLDObservation } from "~/types/bro-data";
+import type { TranslateFunction } from "~/util/plot-config";
+import { Card, CardTitle } from "~/components/card";
+import { PlotDownloadButtons } from "~/components/plot-download-buttons";
+import { PlotFigure } from "~/components/plot-figure";
 import { buildGldChart } from "./gld-chart-render";
 
 interface GldChartProps {

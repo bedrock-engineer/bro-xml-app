@@ -15,9 +15,9 @@ import {
   SelectValue,
 } from "react-aria-components";
 import { useTranslation } from "react-i18next";
-import { Card, CardTitle } from "../card";
-import { CodeValue } from "../code-value";
-import { formatCode, formatDate, formatMeasure } from "../../util/format";
+import { Card, CardTitle } from "~/components/card";
+import { CodeValue } from "~/components/code-value";
+import { formatCode, formatDate, formatMeasure } from "~/util/format";
 import {
   booleanRow,
   codedListRow,
@@ -25,14 +25,14 @@ import {
   ConditionRows,
   type OptionalRow,
   TestConditions,
-} from "../lab/test-conditions";
-import { BasicDeterminationsDepthPlots } from "../lab/basic-determinations-depth-plots";
-import { ConsistencyLimitsDisplay } from "../lab/consistency-limits-display";
-import { ParticleSizeDistributionPlot } from "../lab/particle-size-distribution-plot";
-import { PermeabilityDisplay } from "../lab/permeability-display";
-import { SettlementCharacteristicsDisplay } from "../lab/settlement-characteristics-display";
-import { DirectShearDisplay } from "../lab/direct-shear-display";
-import { TriaxialTestsDisplay } from "../lab/triaxial-tests-display";
+} from "~/components/lab/test-conditions";
+import { BasicDeterminationsDepthPlots } from "~/components/lab/basic-determinations-depth-plots";
+import { ConsistencyLimitsDisplay } from "~/components/lab/consistency-limits-display";
+import { ParticleSizeDistributionPlot } from "~/components/lab/particle-size-distribution-plot";
+import { PermeabilityDisplay } from "~/components/lab/permeability-display";
+import { SettlementCharacteristicsDisplay } from "~/components/lab/settlement-characteristics-display";
+import { DirectShearDisplay } from "~/components/lab/direct-shear-display";
+import { TriaxialTestsDisplay } from "~/components/lab/triaxial-tests-display";
 
 interface LaboratoryAnalysisProps {
   analysis: BoreholeSampleAnalysis;
@@ -59,7 +59,7 @@ export function LaboratoryAnalysis({
       <CardTitle>{t("laboratoryAnalysis")}</CardTitle>
 
       {/* Analysis metadata */}
-      <div className="mb-4 p-3 bg-gray-50 rounded text-sm">
+      <div className="mb-4 p-3 bg-gray-50 rounded-sm text-sm">
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
           {analysis.analysisReportDate && (
             <>
@@ -115,7 +115,7 @@ export function LaboratoryAnalysis({
                 <ListBoxItem
                   key={index}
                   id={index}
-                  className="px-3 py-2 text-sm text-gray-700 cursor-pointer hover:bg-blue-50 rounded data-selected:bg-blue-100"
+                  className="px-3 py-2 text-sm text-gray-700 cursor-pointer hover:bg-blue-50 rounded-sm data-selected:bg-blue-100"
                 >
                   {interval.beginDepth?.value.toFixed(2) ?? "–"} –{" "}
                   {formatMeasure(interval.endDepth, 2) ?? "–"}{" "}
@@ -153,7 +153,7 @@ function IntervalDetails({
   return (
     <div className="space-y-6">
       {/* Interval header */}
-      <div className="p-3 bg-blue-50 rounded text-sm">
+      <div className="p-3 bg-blue-50 rounded-sm text-sm">
         <h4 className="font-medium mb-2">
           {t("interval")}: {interval.beginDepth?.value.toFixed(2) ?? "–"} -{" "}
           {formatMeasure(interval.endDepth, 2) ?? "–"}
@@ -341,7 +341,7 @@ function BasicDeterminationsTable({ interval }: BasicDeterminationsTableProps) {
   }
 
   return (
-    <div className="border border-gray-200 rounded p-4">
+    <div className="border border-gray-200 rounded-sm p-4">
       <h4 className="font-medium mb-3">{t("basicDeterminations")}</h4>
       <table className="w-full text-sm">
         <tbody>

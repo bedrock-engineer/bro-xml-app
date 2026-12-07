@@ -19,11 +19,10 @@ export function SiteHeader({ isHome = false }: SiteHeaderProps) {
   const title = (
     <Link
       to="/"
-      className="flex gap-2 items-center min-w-0 hover:opacity-80"
-      style={{ fontFamily: "var(--font-condensed)" }}
+      className="flex gap-2 items-center min-w-0 font-condensed hover:opacity-80"
     >
       <img src="/bedrock.svg" width={30} alt="" className="shrink-0" />
-      <span className="hidden sm:inline" style={{ color: "hsl(110 3% 53%)" }}>
+      <span className="hidden sm:inline text-wordmark">
         Bedrock.engineer
       </span>{" "}
       {t("appTitle")}
@@ -43,7 +42,7 @@ export function SiteHeader({ isHome = false }: SiteHeaderProps) {
         )}
 
         <Button
-          className="shrink-0 px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-100 transition-colors"
+          className="shrink-0 px-3 py-1 text-sm border border-gray-300 rounded-sm hover:bg-gray-100 transition-colors"
           onPress={() => {
             fetcher
               .submit(

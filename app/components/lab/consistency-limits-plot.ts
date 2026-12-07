@@ -3,7 +3,7 @@ import * as Plot from "@observablehq/plot";
 import {
   createWatermarkMark,
   type TranslateFunction,
-} from "../../util/plot-config";
+} from "~/util/plot-config";
 
 // A-line: PI = 0.73 * (LL - 20)
 const aLine = (ll: number) => 0.73 * (ll - 20);

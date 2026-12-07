@@ -1,24 +1,24 @@
 import { usePostHog } from "@posthog/react";
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SegmentedControl } from "../segmented-control";
+import { SegmentedControl } from "~/components/segmented-control";
 import type { BoreholeSampleAnalysis } from "@bedrock-engineer/bro-xml-parser";
 import type { BHRGTData } from "~/types/bro-data";
 import { getLayers } from "~/types/bro-data";
-import { LogSelector, useLogSelection } from "../bore-log";
+import { LogSelector, useLogSelection } from "~/components/bore-log";
 import {
   LAB_TEST_CATEGORIES,
   getLabTestCategories,
 } from "./determination-types";
-import { Card, CardTitle } from "../card";
-import { Legend, LegendItem } from "../legend-item";
+import { Card, CardTitle } from "~/components/card";
+import { Legend, LegendItem } from "~/components/legend-item";
 import {
   BhrgtDetailsTable,
   DETAILS_HEADER_HEIGHT,
   type DetailsTableLayout,
 } from "./bhr-gt-details-table";
-import { PlotDownloadButtons } from "../plot-download-buttons";
-import { PlotFigure } from "../plot-figure";
+import { PlotDownloadButtons } from "~/components/plot-download-buttons";
+import { PlotFigure } from "~/components/plot-figure";
 import {
   buildBhrgtPlot,
   CATEGORY_ORDER,
@@ -26,7 +26,7 @@ import {
   type TranslateFunction,
 } from "./bhr-gt-plot-render";
 
-import { SoilLegend } from "../soil-legend";
+import { SoilLegend } from "~/components/soil-legend";
 import { bhrgtLithology, collectSoilLegend } from "~/util/bro-lithology";
 
 interface BhrgtPlotProps {

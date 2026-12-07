@@ -6,8 +6,8 @@ import {
   getLocation,
   getSurfaceLevel,
   getVerticalDatum,
-} from "../../types/bro-data";
-import type { HeaderItem, HeaderSection } from "../../types/header-types";
+} from "~/types/bro-data";
+import type { HeaderItem, HeaderSection } from "~/types/header-types";
 import {
   codeItem,
   describeCode,
@@ -15,10 +15,10 @@ import {
   formatDate,
   formatIndication,
   formatMeasure,
-} from "../../util/format";
-import { getLocationItems } from "../../util/location-info";
-import { getRegistrationItems } from "../../util/registration-info";
-import { CardTitle } from "../card";
+} from "~/util/format";
+import { getLocationItems } from "~/util/location-info";
+import { getRegistrationItems } from "~/util/registration-info";
+import { CardTitle } from "~/components/card";
 import {
   BroIdRow,
   BronhouderRow,
@@ -29,8 +29,8 @@ import {
   LocationDisplay,
   QualityRegimeRow,
   SurfaceLevelRow,
-} from "../compact-header-parts";
-import { HeaderSections } from "../header-section";
+} from "~/components/compact-header-parts";
+import { HeaderSections } from "~/components/header-section";
 
 interface CompactGmwHeaderProps {
   filename: string;

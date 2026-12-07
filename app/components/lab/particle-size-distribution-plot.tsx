@@ -1,11 +1,11 @@
 import type { ParticleSizeDistributionDetermination } from "@bedrock-engineer/bro-xml-parser";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { CodeValue } from "../code-value";
-import { formatMeasure } from "../../util/format";
-import type { TranslateFunction } from "../../util/plot-config";
-import { PlotDownloadButtons } from "../plot-download-buttons";
-import { PlotFigure } from "../plot-figure";
+import { CodeValue } from "~/components/code-value";
+import { formatMeasure } from "~/util/format";
+import type { TranslateFunction } from "~/util/plot-config";
+import { PlotDownloadButtons } from "~/components/plot-download-buttons";
+import { PlotFigure } from "~/components/plot-figure";
 import { buildParticleSizeDistributionPlot } from "./particle-size-distribution-plot-render";
 import {
   codedListRow,
@@ -27,7 +27,7 @@ export function ParticleSizeDistributionPlot({
   const plotRef = useRef<HTMLDivElement>(null);
 
   return (
-    <div className="border border-gray-200 rounded p-4">
+    <div className="border border-gray-200 rounded-sm p-4">
       <h4 className="font-medium mb-3">{t("particleSizeDistribution")}</h4>
 
       <PlotFigure

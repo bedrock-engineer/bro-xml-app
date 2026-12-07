@@ -33,7 +33,7 @@ export function CodeTooltip({ description, children }: CodeTooltipProps) {
           {children}
         </span>
       </Focusable>
-      <Tooltip className="max-w-xs rounded bg-gray-900 px-2 py-1 text-xs text-white shadow-lg">
+      <Tooltip className="max-w-xs rounded-sm bg-gray-900 px-2 py-1 text-xs text-white shadow-lg">
         <OverlayArrow>
           <svg width={8} height={8} viewBox="0 0 8 8" className="fill-gray-900">
             <path d="M0 0 L4 4 L8 0" />

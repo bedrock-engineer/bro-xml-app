@@ -4,8 +4,8 @@ import { workerContext } from "~/util/worker-context";
 import { Button, TextArea, Label, Input } from "react-aria-components";
 import type { Route } from "./+types/feedback";
 import { readFormData } from "~/util/form-data";
-import { Card } from "../components/card";
-import { PageShell } from "../components/page-shell";
+import { Card } from "~/components/card";
+import { PageShell } from "~/components/page-shell";
 
 export const meta: Route.MetaFunction = ({ matches }) => {
   const parentData = matches[0].loaderData as { locale?: string } | undefined;
@@ -68,7 +68,7 @@ export default function FeedbackPage() {
             <p className="text-gray-600 mb-6">{t("feedbackThankYouMessage")}</p>
             <Link
               to="/"
-              className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+              className="px-4 py-2 bg-blue-500 text-white rounded-sm hover:bg-blue-600 transition-colors"
             >
               {t("backToViewer")}
             </Link>
@@ -94,7 +94,7 @@ export default function FeedbackPage() {
               <TextArea
                 name="currentTools"
                 required
-                className="w-full p-3 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y min-h-24"
+                className="w-full p-3 border border-gray-300 rounded-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y min-h-24"
                 placeholder={t("feedbackQ1Placeholder")}
               />
             </div>
@@ -107,7 +107,7 @@ export default function FeedbackPage() {
               <TextArea
                 name="improvements"
                 required
-                className="w-full p-3 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y min-h-24"
+                className="w-full p-3 border border-gray-300 rounded-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y min-h-24"
                 placeholder={t("feedbackQ2Placeholder")}
               />
             </div>
@@ -124,7 +124,7 @@ export default function FeedbackPage() {
                     name="interestedInCustomTools"
                     value="yes"
                     required
-                    className="w-4 h-4 text-blue-600"
+                    className="size-4 text-blue-600"
                   />
                   <span>{t("feedbackQ3Yes")}</span>
                 </label>
@@ -133,7 +133,7 @@ export default function FeedbackPage() {
                     type="radio"
                     name="interestedInCustomTools"
                     value="maybe"
-                    className="w-4 h-4 text-blue-600"
+                    className="size-4 text-blue-600"
                   />
                   <span>{t("feedbackQ3Maybe")}</span>
                 </label>
@@ -142,7 +142,7 @@ export default function FeedbackPage() {
                     type="radio"
                     name="interestedInCustomTools"
                     value="no"
-                    className="w-4 h-4 text-blue-600"
+                    className="size-4 text-blue-600"
                   />
                   <span>{t("feedbackQ3No")}</span>
                 </label>
@@ -157,7 +157,7 @@ export default function FeedbackPage() {
               <Input
                 type="email"
                 name="email"
-                className="w-full p-3 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                className="w-full p-3 border border-gray-300 rounded-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                 placeholder={t("feedbackEmailPlaceholder")}
               />
               <p className="text-xs text-gray-500 mt-1">
@@ -172,7 +172,7 @@ export default function FeedbackPage() {
               </Label>
               <TextArea
                 name="additionalComments"
-                className="w-full p-3 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y min-h-20"
+                className="w-full p-3 border border-gray-300 rounded-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y min-h-20"
                 placeholder={t("feedbackAdditionalPlaceholder")}
               />
             </div>
@@ -183,7 +183,7 @@ export default function FeedbackPage() {
           <Button
             type="submit"
             isDisabled={fetcher.state === "submitting"}
-            className="px-6 py-3 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-6 py-3 bg-blue-500 text-white rounded-sm hover:bg-blue-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {fetcher.state === "submitting"
               ? t("feedbackSubmitting")
@@ -191,7 +191,7 @@ export default function FeedbackPage() {
           </Button>
           <Link
             to="/"
-            className="px-6 py-3 border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition-colors"
+            className="px-6 py-3 border border-gray-300 text-gray-700 rounded-sm hover:bg-gray-50 transition-colors"
           >
             {t("cancel")}
           </Link>

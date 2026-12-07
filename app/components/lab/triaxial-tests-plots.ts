@@ -5,7 +5,7 @@ import {
   createWatermarkMark,
   groupByTest,
   type TranslateFunction,
-} from "../../util/plot-config";
+} from "~/util/plot-config";
 
 interface MohrCircleData {
   sigma3: number; // confining pressure

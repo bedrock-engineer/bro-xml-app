@@ -5,9 +5,9 @@ import {
   getCoordSystemName,
   normalizeEpsg,
   useToWgs84,
-} from "../util/coordinates";
-import { bronhouderNames } from "../util/bronhouders-data";
-import { formatDate, formatMeasure } from "../util/format";
+} from "~/util/coordinates";
+import { bronhouderNames } from "~/util/bronhouders-data";
+import { formatDate, formatMeasure } from "~/util/format";
 import { CopyButton } from "./copy-button";
 
 interface CompactHeaderWrapperProps {
@@ -23,8 +23,11 @@ export function CompactHeaderWrapper({
 
   return (
     <div className="bg-white border border-gray-300 rounded-sm p-4 mb-6">
-      <div className="font-bold text-lg text-gray-900 flex items-center gap-1 mb-3">
-        {testId ?? t("unknownTest")}
+      {/* The object's name heads the detail column; card titles are h3 */}
+      <div className="flex items-center gap-1 mb-3">
+        <h2 className="font-bold text-lg text-gray-900">
+          {testId ?? t("unknownTest")}
+        </h2>
         {testId && (
           <CopyButton value={testId} label={t("copyTestId")} field="test_id" />
         )}

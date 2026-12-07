@@ -1,12 +1,12 @@
 import * as Plot from "@observablehq/plot";
 import { prettifyBroCode } from "@bedrock-engineer/bro-xml-parser/reference-codes";
-import type { GLDObservation } from "../../types/bro-data";
-import { formatDate } from "../../util/format";
+import type { GLDObservation } from "~/types/bro-data";
+import { formatDate } from "~/util/format";
 import {
   CHART_COLORS,
   createWatermarkMark,
   type TranslateFunction,
-} from "../../util/plot-config";
+} from "~/util/plot-config";
 
 /** A single plotted groundwater level measurement. */
 interface GroundwaterPoint {

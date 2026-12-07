@@ -1,9 +1,9 @@
 import type { SaturatedPermeabilityDetermination } from "@bedrock-engineer/bro-xml-parser";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { CodeValue } from "../code-value";
-import type { TranslateFunction } from "../../util/plot-config";
-import { PlotFigure } from "../plot-figure";
+import { CodeValue } from "~/components/code-value";
+import type { TranslateFunction } from "~/util/plot-config";
+import { PlotFigure } from "~/components/plot-figure";
 import {
   buildPermeabilityPlot,
   type PermeabilityPoint,
@@ -57,7 +57,7 @@ export function PermeabilityDisplay({
   );
 
   return (
-    <div className="border border-gray-200 rounded p-4">
+    <div className="border border-gray-200 rounded-sm p-4">
       <h4 className="font-medium mb-3">{t("saturatedPermeability")}</h4>
 
       {data.determinationMethod && (

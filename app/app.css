@@ -11,6 +11,9 @@
 
   --font-condensed:
     "IBM Plex Sans Condensed", ui-sans-serif, system-ui, sans-serif;
+
+  /* The grey of the "Bedrock.engineer" wordmark */
+  --color-wordmark: hsl(110 3% 53%);
 }
 
 html,
@@ -249,6 +252,23 @@ a,
   padding-block: 4px;
   padding-inline: 4px;
   font-size: var(--text-sm);
+}
+
+/* Text link: one colour (blue-700 meets text contrast on white), underline
+   on hover where hover exists, always underlined for touch. */
+.link {
+  color: var(--color-blue-700);
+  text-underline-offset: 2px;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      text-decoration-line: underline;
+    }
+  }
+
+  @media (pointer: coarse) {
+    text-decoration-line: underline;
+  }
 }
 
 .button {

@@ -14,7 +14,7 @@ export function SiteFooter() {
       <div className="max-w-6xl mx-auto px-4">
         <div className="grid md:grid-cols-2 gap-8 mb-8">
           <div className="space-y-3">
-            <h3 className="font-semibold text-gray-700 mb-3">{t("about")}</h3>
+            <h2 className="font-semibold text-gray-700 mb-3">{t("about")}</h2>
 
             <p className="text-sm">{t("appDescription")}</p>
 
@@ -30,12 +30,8 @@ export function SiteFooter() {
             </p>
 
             <a
-              className="hover:underline flex gap-1 items-center text-md mt-2"
+              className="hover:underline flex gap-1 items-center mt-2 font-condensed text-wordmark"
               href="https://bedrock.engineer"
-              style={{
-                color: "hsl(110 3% 53%)",
-                fontFamily: "var(--font-condensed)",
-              }}
             >
               <img
                 src="/bedrock.svg"
@@ -47,7 +43,7 @@ export function SiteFooter() {
             </a>
 
             <a
-              className="text-blue-400 hover:underline flex gap-1 items-center text-sm mt-2"
+              className="link flex gap-1 items-center text-sm mt-2"
               href="https://gef.bedrock.engineer"
             >
               Bedrock.engineer GEF viewer
@@ -55,14 +51,14 @@ export function SiteFooter() {
           </div>
 
           <div className="space-y-4">
-            <h3 className="font-semibold text-gray-700 mb-3">{t("contact")}</h3>
+            <h2 className="font-semibold text-gray-700 mb-3">{t("contact")}</h2>
             <div>
               <p className="text-sm mb-1">
                 {t("needSimilarApp")} {t("contactUs")}
                 {"  "}
                 <a
                   href="mailto:info@bedrock.engineer"
-                  className="text-blue-400 hover:underline font-medium ml-1"
+                  className="link font-medium ml-1"
                 >
                   info@bedrock.engineer
                 </a>
@@ -76,13 +72,13 @@ export function SiteFooter() {
 
               <Link
                 to="/feedback"
-                className="flex gap-1 items-center text-blue-400 hover:underline font-medium"
+                className="link flex gap-1 items-center font-medium"
               >
                 <MessageSquareIcon size={14} /> {t("giveFeedback")}
               </Link>
 
               <a
-                className="flex gap-1 items-center text-blue-400 hover:underline font-medium"
+                className="link flex gap-1 items-center font-medium"
                 href="https://github.com/bedrock-engineer/bro-xml-app/issues"
               >
                 <GithubIcon /> Github Issues
@@ -90,14 +86,14 @@ export function SiteFooter() {
 
               <a
                 href="mailto:jules.blom@bedrock.engineer"
-                className="flex gap-1 items-center text-blue-400 hover:underline font-medium"
+                className="link flex gap-1 items-center font-medium"
               >
                 <MailIcon size={12} /> jules.blom@bedrock.engineer
               </a>
 
               <a
                 href="https://www.linkedin.com/company/bedrock-engineer/"
-                className="flex gap-1 items-center text-blue-400 hover:underline font-medium"
+                className="link flex gap-1 items-center font-medium"
               >
                 <LinkedinIcon /> LinkedIn
               </a>
@@ -106,7 +102,7 @@ export function SiteFooter() {
             <div className="pt-2">
               <Link
                 to="/info"
-                className="flex gap-1 items-center text-blue-400 hover:underline font-medium"
+                className="link flex gap-1 items-center font-medium"
               >
                 <InfoIcon size={14} /> {t("info")}
               </Link>

@@ -1,5 +1,5 @@
 import type { Coded } from "@bedrock-engineer/bro-xml-parser";
-import { describeCode, formatCode } from "../util/format";
+import { describeCode, formatCode } from "~/util/format";
 import { CodeTooltip } from "./code-tooltip";
 
 interface CodeValueProps {

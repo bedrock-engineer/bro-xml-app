@@ -1,16 +1,16 @@
 import type { ConsistencyLimitsDetermination } from "@bedrock-engineer/bro-xml-parser";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { formatMeasure } from "../../util/format";
-import type { TranslateFunction } from "../../util/plot-config";
+import { formatMeasure } from "~/util/format";
+import type { TranslateFunction } from "~/util/plot-config";
 import {
   codedListRow,
   codedRow,
   measureRow,
   TestConditions,
 } from "./test-conditions";
-import { PlotDownloadButtons } from "../plot-download-buttons";
-import { PlotFigure } from "../plot-figure";
+import { PlotDownloadButtons } from "~/components/plot-download-buttons";
+import { PlotFigure } from "~/components/plot-figure";
 import { buildConsistencyLimitsPlot } from "./consistency-limits-plot";
 
 interface ConsistencyLimitsDisplayProps {
@@ -26,7 +26,7 @@ export function ConsistencyLimitsDisplay({
   const plotRef = useRef<HTMLDivElement>(null);
 
   return (
-    <div className="border border-gray-200 rounded p-4">
+    <div className="border border-gray-200 rounded-sm p-4">
       <h4 className="font-medium mb-3">{t("atterbergLimits")}</h4>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

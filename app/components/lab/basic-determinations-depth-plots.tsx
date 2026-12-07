@@ -2,8 +2,8 @@ import type { InvestigatedInterval } from "@bedrock-engineer/bro-xml-parser";
 import { max } from "d3-array";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import type { TranslateFunction } from "../../util/plot-config";
-import { PlotFigure } from "../plot-figure";
+import type { TranslateFunction } from "~/util/plot-config";
+import { PlotFigure } from "~/components/plot-figure";
 import {
   buildDepthProfilesPlot,
   type DeterminationConfig,
@@ -98,7 +98,7 @@ export function BasicDeterminationsDepthPlots({
   }
 
   return (
-    <div className="border border-gray-200 rounded p-4">
+    <div className="border border-gray-200 rounded-sm p-4">
       <h4 className="font-medium mb-3">{t("depthProfiles")}</h4>
 
       <SummaryTable

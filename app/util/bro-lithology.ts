@@ -16,7 +16,7 @@
  * their base lithology when the name contains one (e.g. "leemNietGespecificeerd"
  * → leem), else to a single plain grey band, so nothing regresses.
  */
-import type { BHRGBoreLayer, BoreLayer } from "../types/bro-data";
+import type { BHRGBoreLayer, BoreLayer } from "~/types/bro-data";
 
 /** Default colour when a layer has neither a mapped soil type nor a
  *  recognisable base lithology */

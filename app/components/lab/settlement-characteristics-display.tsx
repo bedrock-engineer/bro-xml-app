@@ -4,10 +4,10 @@ import type {
 } from "@bedrock-engineer/bro-xml-parser";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { formatIndication, formatUom } from "../../util/format";
-import type { TranslateFunction } from "../../util/plot-config";
-import { PlotDownloadButtons } from "../plot-download-buttons";
-import { PlotFigure } from "../plot-figure";
+import { formatIndication, formatUom } from "~/util/format";
+import type { TranslateFunction } from "~/util/plot-config";
+import { PlotDownloadButtons } from "~/components/plot-download-buttons";
+import { PlotFigure } from "~/components/plot-figure";
 import {
   buildSettlementCharacteristicsPlot,
   buildSettlementHeightPlot,
@@ -44,7 +44,7 @@ export function SettlementCharacteristicsDisplay({
   );
 
   return (
-    <div className="border border-gray-200 rounded p-4">
+    <div className="border border-gray-200 rounded-sm p-4">
       <h4 className="font-medium mb-3">{t("settlementCharacteristics")}</h4>
 
       <div className="mb-3 text-sm">

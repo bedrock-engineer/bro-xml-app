@@ -4,8 +4,8 @@ import type {
   Measure,
 } from "@bedrock-engineer/bro-xml-parser";
 import type { TFunction } from "i18next";
-import type { BROData } from "../types/bro-data";
-import type { HeaderItem } from "../types/header-types";
+import type { BROData } from "~/types/bro-data";
+import type { HeaderItem } from "~/types/header-types";
 import { formatKvkParty } from "./bronhouders";
 import {
   codeItem,

@@ -6,7 +6,7 @@ import * as Plot from "@observablehq/plot";
 import {
   createWatermarkMark,
   type TranslateFunction,
-} from "../../util/plot-config";
+} from "~/util/plot-config";
 
 // Size fractions in μm with their corresponding field names, smallest first.
 // BRO allows two sieve series (e.g. 63–90–125 μm vs 63–75–90–106–125 μm); a

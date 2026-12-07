@@ -1,8 +1,8 @@
-import type { BoreLayer } from "../../types/bro-data";
+import type { BoreLayer } from "~/types/bro-data";
 import { max, min } from "d3-array";
 import { useTranslation } from "react-i18next";
 import { sandMedianRange } from "./grain-size";
-import { makeDepthToPixel } from "../../util/plot-config";
+import { makeDepthToPixel } from "~/util/plot-config";
 import {
   getLayerAttributes,
   LAYER_ATTRIBUTE_KEYS,
@@ -11,7 +11,7 @@ import {
   type TranslateFunction,
 } from "./bhr-gt-plot-render";
 import { GrainAxis, GrainCell } from "./grain-cell";
-import { CodeTooltip } from "../code-tooltip";
+import { CodeTooltip } from "~/components/code-tooltip";
 
 /** Height of the table's header band. The chart reserves a matching spacer
  *  above its (flush) plot frame so the bodies line up on the same depths. */

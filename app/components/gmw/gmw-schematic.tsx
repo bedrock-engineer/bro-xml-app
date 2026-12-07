@@ -1,11 +1,11 @@
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import type { GMWData } from "../../types/bro-data";
-import type { TranslateFunction } from "../../util/plot-config";
-import { Card, CardTitle } from "../card";
-import { Legend, LegendItem } from "../legend-item";
-import { PlotDownloadButtons } from "../plot-download-buttons";
-import { PlotFigure } from "../plot-figure";
+import type { GMWData } from "~/types/bro-data";
+import type { TranslateFunction } from "~/util/plot-config";
+import { Card, CardTitle } from "~/components/card";
+import { Legend, LegendItem } from "~/components/legend-item";
+import { PlotDownloadButtons } from "~/components/plot-download-buttons";
+import { PlotFigure } from "~/components/plot-figure";
 import {
   buildGmwSchematic,
   ELECTRODE_COLOR,

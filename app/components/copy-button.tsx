@@ -5,12 +5,13 @@ import { Button } from "react-aria-components";
 
 interface CopyButtonProps {
   value: number | string;
-  label?: string;
+  /** Accessible name, e.g. "Copy BRO ID" */
+  label: string;
   /** Analytics name of what is copied (bro_id, coordinates, ...). */
   field: string;
 }
 
-export function CopyButton({ value, label = "Copy", field }: CopyButtonProps) {
+export function CopyButton({ value, label, field }: CopyButtonProps) {
   const posthog = usePostHog();
   const [isPending, startTransition] = useTransition();
 
@@ -32,7 +33,7 @@ export function CopyButton({ value, label = "Copy", field }: CopyButtonProps) {
       onPress={() => {
         handleCopy().catch(console.error);
       }}
-      className="p-1 hover:bg-gray-200 data-pressed:bg-gray-300 data-pressed:text-gray-950 rounded transition-colors"
+      className="hit-area p-1 hover:bg-gray-200 data-pressed:bg-gray-300 data-pressed:text-gray-950 rounded-sm transition-colors"
     >
       {isPending ? <CheckIcon size={12} /> : <CopyIcon size={12} />}
     </Button>

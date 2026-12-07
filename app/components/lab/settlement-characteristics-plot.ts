@@ -3,12 +3,12 @@ import type {
   SettlementDeterminationStep,
 } from "@bedrock-engineer/bro-xml-parser";
 import * as Plot from "@observablehq/plot";
-import { formatMeasure } from "../../util/format";
+import { formatMeasure } from "~/util/format";
 import {
   CHART_COLORS,
   createWatermarkMark,
   type TranslateFunction,
-} from "../../util/plot-config";
+} from "~/util/plot-config";
 
 interface CompressionDataPoint {
   stress: number;

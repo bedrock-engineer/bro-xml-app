@@ -577,6 +577,23 @@ export default {
     },
 
     // Lab test types
+    determinationType: {
+      waterContentDetermination: "Watergehalte",
+      organicMatterContentDetermination: "Organische stof",
+      carbonateContentDetermination: "Kalkgehalte",
+      volumetricMassDensityDetermination: "Volumieke massa",
+      volumetricMassDensityOfSolidsDetermination: "Volumieke massa vaste delen",
+      particleSizeDistributionDetermination: "Korrelgrootte",
+      consistencyLimitsDetermination: "Atterberg grenzen",
+      settlementCharacteristicsDetermination: "Zetting",
+      saturatedPermeabilityDetermination: "Doorlatendheid",
+      shearStressChangeDuringLoadingDetermination: "Triaxiaal",
+      maximumUndrainedShearStrengthDetermination:
+        "Ongedraineerde schuifsterkte",
+      shearStressChangeDuringHorizontalDeformationDetermination:
+        "Directe schuif",
+    },
+    loadedFiles: "Geladen bestanden",
     labTestType: {
       basic: "Basis (water, dichtheid)",
       particleSize: "Korrelgrootte",

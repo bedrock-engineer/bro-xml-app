@@ -2,12 +2,8 @@ import type { Coded, Measure } from "@bedrock-engineer/bro-xml-parser";
 import type { TFunction } from "i18next";
 import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  formatCodes,
-  formatIndication,
-  formatMeasure,
-} from "../../util/format";
-import { CodeValue } from "../code-value";
+import { formatCodes, formatIndication, formatMeasure } from "~/util/format";
+import { CodeValue } from "~/components/code-value";
 
 export interface ConditionRow {
   label: string;

@@ -14,7 +14,7 @@ import {
   HeaderRow,
   LocationDisplay,
   SurfaceLevelRow,
-} from "../compact-header-parts";
+} from "~/components/compact-header-parts";
 
 interface CompactGefCptHeaderProps {
   filename: string;

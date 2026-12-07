@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import type { HeaderItem, HeaderSection } from "../../types/header-types";
+import type { HeaderItem, HeaderSection } from "~/types/header-types";
 import {
   type BHRGData,
   getDescriptiveLog,
@@ -9,7 +9,7 @@ import {
   getLocation,
   getSurfaceLevel,
   getVerticalDatum,
-} from "../../types/bro-data";
+} from "~/types/bro-data";
 import {
   codeItem,
   describeCode,
@@ -19,11 +19,11 @@ import {
   formatIndication,
   formatMeasure,
   uniqueCodes,
-} from "../../util/format";
-import { getLocationItems } from "../../util/location-info";
-import { getRegistrationItems } from "../../util/registration-info";
-import { formatKvkParty } from "../../util/bronhouders";
-import { CardTitle } from "../card";
+} from "~/util/format";
+import { getLocationItems } from "~/util/location-info";
+import { getRegistrationItems } from "~/util/registration-info";
+import { formatKvkParty } from "~/util/bronhouders";
+import { CardTitle } from "~/components/card";
 import {
   BroIdRow,
   BronhouderRow,
@@ -37,8 +37,8 @@ import {
   QualityRegimeRow,
   ReportDateRow,
   SurfaceLevelRow,
-} from "../compact-header-parts";
-import { HeaderSections } from "../header-section";
+} from "~/components/compact-header-parts";
+import { HeaderSections } from "~/components/header-section";
 
 interface CompactBHRGHeaderProps {
   filename: string;

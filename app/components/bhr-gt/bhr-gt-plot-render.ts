@@ -2,8 +2,8 @@ import * as Plot from "@observablehq/plot";
 import { max, min } from "d3-array";
 import { scaleBand } from "d3-scale";
 import type { Coded } from "@bedrock-engineer/bro-xml-parser";
-import type { BoreLayer } from "../../types/bro-data";
-import { describeCode, formatCode } from "../../util/format";
+import type { BoreLayer } from "~/types/bro-data";
+import { describeCode, formatCode } from "~/util/format";
 import {
   LAB_TEST_CATEGORIES,
   type LabTestCategory,
@@ -14,13 +14,13 @@ import {
   hiddenXAxisConfig,
   createWatermarkMark,
   filterLayersByPixelHeight,
-} from "../../util/plot-config";
+} from "~/util/plot-config";
 import {
   bhrgtLithology,
   buildSoilBands,
   injectHatchPatterns,
   type SoilBand,
-} from "../../util/bro-lithology";
+} from "~/util/bro-lithology";
 
 /** Minimal shape of i18next's t() used here (dynamic keys, returns a string). */
 export type TranslateFunction = (key: string) => string;

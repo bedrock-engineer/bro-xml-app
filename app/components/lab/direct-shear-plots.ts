@@ -5,7 +5,7 @@ import {
   createWatermarkMark,
   groupByTest,
   type TranslateFunction,
-} from "../../util/plot-config";
+} from "~/util/plot-config";
 
 export type DirectShearDetermination = NonNullable<
   InvestigatedInterval["shearStressChangeDuringHorizontalDeformationDetermination"]

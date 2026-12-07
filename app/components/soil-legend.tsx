@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { patternMarkup, type SoilLegendEntry } from "../util/bro-lithology";
-import type { TranslateFunction } from "../util/plot-config";
+import { patternMarkup, type SoilLegendEntry } from "~/util/bro-lithology";
+import type { TranslateFunction } from "~/util/plot-config";
 import { Legend } from "./legend-item";
 
 interface SoilLegendProps {

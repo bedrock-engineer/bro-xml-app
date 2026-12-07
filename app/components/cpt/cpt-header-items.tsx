@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import type { HeaderItem, HeaderSection } from "../../types/header-types";
+import type { HeaderItem, HeaderSection } from "~/types/header-types";
 import {
   type CPTData,
   getFinalDepth,
@@ -8,7 +8,7 @@ import {
   getMeasurements,
   getSurfaceLevel,
   getVerticalDatum,
-} from "../../types/bro-data";
+} from "~/types/bro-data";
 import {
   codeItem,
   describeCode,
@@ -16,10 +16,10 @@ import {
   formatIndication,
   formatMeasure,
   formatQualityClass,
-} from "../../util/format";
-import { getLocationItems } from "../../util/location-info";
-import { getRegistrationItems } from "../../util/registration-info";
-import { CardTitle } from "../card";
+} from "~/util/format";
+import { getLocationItems } from "~/util/location-info";
+import { getRegistrationItems } from "~/util/registration-info";
+import { CardTitle } from "~/components/card";
 import {
   BroIdRow,
   BronhouderRow,
@@ -34,8 +34,8 @@ import {
   ReportDateRow,
   SurfaceLevelRow,
   WaterLevelRow,
-} from "../compact-header-parts";
-import { HeaderSections } from "../header-section";
+} from "~/components/compact-header-parts";
+import { HeaderSections } from "~/components/header-section";
 
 interface CompactCptHeaderProps {
   filename: string;
@@ -79,6 +79,15 @@ export function CompactCptHeader({ filename, data }: CompactCptHeaderProps) {
     </CompactHeaderWrapper>
   );
 }
+
+/** Columns named in the "available columns" summary */
+const SUMMARY_COLUMNS = [
+  "coneResistance",
+  "localFriction",
+  "frictionRatio",
+  "porePressureU2",
+  "inclinationResultant",
+] as const;
 
 function getCptSurveyInfo(data: CPTData, t: TFunction): Array<HeaderItem> {
   const items: Array<HeaderItem> = [];
@@ -336,23 +345,10 @@ function getMeasurementInfo(data: CPTData, t: TFunction): Array<HeaderItem> {
       value: `${firstRow?.penetrationLength.toFixed(2)} - ${lastRow?.penetrationLength.toFixed(2)} m`,
     });
 
-    // Count available columns
-    const availableColumns: Array<string> = [];
-    if (firstRow?.coneResistance !== undefined) {
-      availableColumns.push("Cone Resistance");
-    }
-    if (firstRow?.localFriction !== undefined) {
-      availableColumns.push("Local Friction");
-    }
-    if (firstRow?.frictionRatio !== undefined) {
-      availableColumns.push("Friction Ratio");
-    }
-    if (firstRow?.porePressureU2 !== undefined) {
-      availableColumns.push("Pore Pressure U2");
-    }
-    if (firstRow?.inclinationResultant !== undefined) {
-      availableColumns.push("Inclination");
-    }
+    // The main columns present, by name
+    const availableColumns = SUMMARY_COLUMNS.filter(
+      (key) => firstRow?.[key] !== undefined,
+    ).map((key) => t(`cptColumn.${key}`));
 
     if (availableColumns.length > 0) {
       items.push({

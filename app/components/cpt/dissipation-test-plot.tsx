@@ -7,9 +7,9 @@ import { usePostHog } from "@posthog/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { createWatermarkMark } from "~/util/plot-config";
-import { Card, CardTitle } from "../card";
-import { PlotFigure } from "../plot-figure";
-import { RadioButtonGroup } from "../radio-button-group";
+import { Card, CardTitle } from "~/components/card";
+import { PlotFigure } from "~/components/plot-figure";
+import { RadioButtonGroup } from "~/components/radio-button-group";
 
 type TimeScale = "linear" | "log" | "sqrt";
 

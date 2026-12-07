@@ -5,7 +5,7 @@ import {
   DisclosurePanel,
   Heading,
 } from "react-aria-components";
-import type { HeaderSection } from "../types/header-types";
+import type { HeaderSection } from "~/types/header-types";
 import { CodeTooltip } from "./code-tooltip";
 
 interface HeaderSectionsProps {
@@ -20,7 +20,7 @@ export function HeaderSections({ sections }: HeaderSectionsProps) {
       {sections.map((section) => (
         <Disclosure
           key={section.id}
-          className="border border-gray-200 rounded"
+          className="border border-gray-200 rounded-sm"
           onExpandedChange={(expanded) => {
             if (expanded) {
               posthog.capture("metadata_section_expanded", {
@@ -32,7 +32,7 @@ export function HeaderSections({ sections }: HeaderSectionsProps) {
           <Heading>
             <Button
               slot="trigger"
-              className="w-full px-4 py-3 bg-gray-100 hover:bg-gray-100 flex items-center justify-between text-left transition-color"
+              className="w-full px-4 py-3 bg-gray-100 hover:bg-gray-200 flex items-center justify-between text-left transition-colors"
             >
               <span className="font-medium text-gray-800">{section.title}</span>
               <span className="text-gray-500 data-expanded:hidden">+</span>

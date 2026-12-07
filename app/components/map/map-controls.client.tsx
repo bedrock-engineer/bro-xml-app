@@ -27,7 +27,7 @@ import {
   type PdokSuggestion,
   suggestAddresses,
 } from "~/util/pdok";
-import { RadioButtonGroup } from "../radio-button-group";
+import { RadioButtonGroup } from "~/components/radio-button-group";
 
 export const typeColors: Record<BROFileType, string> = {
   CPT: "#2563eb", // blue
@@ -401,7 +401,7 @@ export function SearchBox({ mapRef, onSearchBroId }: SearchBoxProps) {
                   <span className="min-w-0 flex-1 truncate">{item.label}</span>
                   {isBroRow ? (
                     <kbd
-                      className="ml-auto shrink-0 rounded border border-gray-300 px-1 text-[10px] leading-4 text-gray-500"
+                      className="ml-auto shrink-0 rounded-sm border border-gray-300 px-1 text-[10px] leading-4 text-gray-500"
                       title={t("mapSearchEnterToLocate")}
                     >
                       ↵

@@ -4,7 +4,7 @@ import {
   createWatermarkMark,
   depthYAxis,
   type TranslateFunction,
-} from "../../util/plot-config";
+} from "~/util/plot-config";
 
 export interface DeterminationConfig {
   key: string;

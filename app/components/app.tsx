@@ -635,10 +635,7 @@ function MarketingMessage() {
       <div className="text-sm text-gray-500">
         <p className="mb-2">
           {t("freeToolByBedrock")}{" "}
-          <a
-            href="https://bedrock.engineer"
-            className="text-blue-500 hover:underline font-medium"
-          >
+          <a href="https://bedrock.engineer" className="link font-medium">
             Bedrock.engineer
           </a>
           . {t("weBuild")}
@@ -653,10 +650,7 @@ function MarketingMessage() {
 
         <p className="mt-3">
           {t("emptyStateContact")}{" "}
-          <a
-            href="mailto:info@bedrock.engineer"
-            className="text-blue-500 hover:underline font-medium"
-          >
+          <a href="mailto:info@bedrock.engineer" className="link font-medium">
             {t("contactUs")} info@bedrock.engineer
           </a>
         </p>

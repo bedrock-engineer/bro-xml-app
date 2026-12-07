@@ -2,17 +2,17 @@ import * as Plot from "@observablehq/plot";
 import { usePostHog } from "@posthog/react";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import type { BHRGBoreLayer, BHRGData } from "../../types/bro-data";
-import { getLayers } from "../../types/bro-data";
-import { formatCode } from "../../util/format";
-import { LogSelector, useLogSelection } from "../bore-log";
+import type { BHRGBoreLayer, BHRGData } from "~/types/bro-data";
+import { getLayers } from "~/types/bro-data";
+import { formatCode } from "~/util/format";
+import { LogSelector, useLogSelection } from "~/components/bore-log";
 import {
   bhrgLithology,
   buildSoilBands,
   collectSoilLegend,
   injectHatchPatterns,
   type SoilBand,
-} from "../../util/bro-lithology";
+} from "~/util/bro-lithology";
 import {
   PLOT_MARGINS,
   createWatermarkMark,
@@ -20,12 +20,12 @@ import {
   filterLayersByPixelHeight,
   hiddenXAxisConfig,
   type TranslateFunction,
-} from "../../util/plot-config";
-import { Card, CardTitle } from "../card";
-import { PlotDownloadButtons } from "../plot-download-buttons";
-import { PlotFigure } from "../plot-figure";
-import { Legend, LegendItem } from "../legend-item";
-import { SoilLegend } from "../soil-legend";
+} from "~/util/plot-config";
+import { Card, CardTitle } from "~/components/card";
+import { PlotDownloadButtons } from "~/components/plot-download-buttons";
+import { PlotFigure } from "~/components/plot-figure";
+import { Legend, LegendItem } from "~/components/legend-item";
+import { SoilLegend } from "~/components/soil-legend";
 
 /** BHR-G layers carry their BRO soil name in the NEN5104 field. */
 const soilNameOf = (layer: BHRGBoreLayer): string =>
@@ -124,7 +124,8 @@ export function BHRGPlot({
           y1: "upperBoundary",
           y2: "lowerBoundary",
           fill: "transparent",
-          title: formatBHRGLayerTitle,
+          title: (layer: BHRGBoreLayer) =>
+            formatBHRGLayerTitle(layer, t as TranslateFunction),
           tip: true,
         }),
         // Anthropogenic indicator (hatching pattern simulation with dots)
@@ -253,7 +254,10 @@ export function BHRGPlot({
   );
 }
 
-function formatBHRGLayerTitle(layer: BHRGBoreLayer): string {
+function formatBHRGLayerTitle(
+  layer: BHRGBoreLayer,
+  t: TranslateFunction,
+): string {
   const soil = layer.soil;
   const parts = [
     `${layer.upperBoundary.toFixed(2)} – ${layer.lowerBoundary.toFixed(2)} m`,
@@ -261,13 +265,13 @@ function formatBHRGLayerTitle(layer: BHRGBoreLayer): string {
   ];
 
   const optional: Array<[string, string | null]> = [
-    ["Color", formatCode(soil?.colour)],
-    ["Anthropogenic", layer.anthropogenic],
-    ["Rooted", layer.rooted],
-    ["Organic matter", formatCode(soil?.organicMatterContentClassNEN5104)],
-    ["Carbonate", formatCode(soil?.carbonateContentClass)],
-    ["Gravel", formatCode(soil?.gravelContentClass)],
-    ["Sand median", formatCode(soil?.sandFraction?.sandMedianClass)],
+    [t("colour"), formatCode(soil?.colour)],
+    [t("anthropogenic"), layer.anthropogenic],
+    [t("rooted"), layer.rooted],
+    [t("organicMatter"), formatCode(soil?.organicMatterContentClassNEN5104)],
+    [t("carbonateContent"), formatCode(soil?.carbonateContentClass)],
+    [t("gravel"), formatCode(soil?.gravelContentClass)],
+    [t("sandMedian"), formatCode(soil?.sandFraction?.sandMedianClass)],
   ];
 
   for (const [label, value] of optional) {

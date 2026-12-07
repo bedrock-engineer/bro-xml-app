@@ -1,11 +1,11 @@
 import * as Plot from "@observablehq/plot";
 import { max, min } from "d3-array";
-import type { GMWData, GMWMonitoringTube } from "../../types/bro-data";
-import { formatCode, formatMeasure } from "../../util/format";
+import type { GMWData, GMWMonitoringTube } from "~/types/bro-data";
+import { formatCode, formatMeasure } from "~/util/format";
 import {
   createWatermarkMark,
   type TranslateFunction,
-} from "../../util/plot-config";
+} from "~/util/plot-config";
 
 /** Fills for the three parts of a monitoring tube, reused by the HTML legend. */
 export const PLAIN_TUBE_COLOR = "#cbd5e1"; // slate-300

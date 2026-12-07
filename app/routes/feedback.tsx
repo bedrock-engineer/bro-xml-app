@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link, redirect, useFetcher, useSearchParams } from "react-router";
+import { workerContext } from "~/util/worker-context";
 import { Button, TextArea, Label, Input } from "react-aria-components";
 import type { Route } from "./+types/feedback";
 import { readFormData } from "~/util/form-data";
@@ -36,23 +37,14 @@ export async function action({ request, context }: Route.ActionArgs) {
     userAgent: request.headers.get("user-agent") ?? "",
   };
 
-  // Store in KV if available (context.cloudflare is set in workers/app.ts)
-  const cloudflareContext = context as unknown as {
-    cloudflare?: {
-      env?: {
-        FEEDBACK_KV?: { put(key: string, value: string): Promise<void> };
-      };
-    };
-  };
-  if (cloudflareContext.cloudflare?.env?.FEEDBACK_KV) {
+  const store = context.get(workerContext)?.env.FEEDBACK_KV;
+  if (store) {
     const key = `feedback:${Date.now()}:${crypto.randomUUID()}`;
-    await cloudflareContext.cloudflare.env.FEEDBACK_KV.put(
-      key,
-      JSON.stringify(feedback),
-    );
+    await store.put(key, JSON.stringify(feedback));
   } else {
-    // Log feedback for now if KV is not configured
-    console.log("Feedback received:", feedback);
+    // Without the KV binding (local dev outside the Worker) the submission
+    // is dropped. Not logged: it can hold an email address.
+    console.warn("FEEDBACK_KV is not bound; feedback not stored");
   }
 
   return redirect("/feedback?success=true");

@@ -8,18 +8,15 @@ import {
 } from "~/types/bro-data";
 import { sessionFilesStore } from "~/state/session-files";
 import {
-    type BroRouteErrorData,
-    captureObjectLoaded,
-    captureObjectLoadFailed,
-    type RouteObjectResult,
-    resolveFlight,
+  type BroRouteErrorData,
+  captureObjectLoaded,
+  captureObjectLoadFailed,
+  type RouteObjectResult,
+  resolveFlight,
 } from "~/types/bro-route";
 import { broIdPattern } from "~/util/bro-id";
-import {
-    BROFetchError,
-    fetchBROXml,
-    type WorkerExecutionContext,
-} from "~/util/bro-api.server";
+import { BROFetchError, fetchBROXml } from "~/util/bro-api.server";
+import { workerContext } from "~/util/worker-context";
 import { documentHeaders } from "~/util/cache";
 import { App } from "../components/app";
 import type { Route } from "./+types/home";
@@ -84,22 +81,19 @@ export async function loader({ params, context }: Route.LoaderArgs) {
 
   const broId = rawId.toUpperCase();
   if (!broIdPattern.test(broId)) {
-    throw data(
-      { kind: "invalid", broId: rawId } satisfies BroRouteErrorData,
-      { status: 404, headers: { "Cache-Control": "public, max-age=3600" } },
-    );
+    throw data({ kind: "invalid", broId: rawId } satisfies BroRouteErrorData, {
+      status: 404,
+      headers: { "Cache-Control": "public, max-age=3600" },
+    });
   }
   if (broId !== rawId) {
     throw redirect(`/${broId}`, 308);
   }
 
-  // context.cloudflare is set in workers/app.ts (same pattern as feedback.tsx)
-  const { cloudflare } = context as unknown as {
-    cloudflare?: { ctx: WorkerExecutionContext };
-  };
+  const worker = context.get(workerContext);
 
   try {
-    const xml = await fetchBROXml(broId, cloudflare?.ctx);
+    const xml = await fetchBROXml(broId, worker?.ctx);
     const object = await parseBRO(xml);
     return { object: { broId, data: object } };
   } catch (error) {

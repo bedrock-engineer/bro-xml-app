@@ -1,8 +1,5 @@
-import {
-  BROFetchError,
-  fetchBROXml,
-  type WorkerExecutionContext,
-} from "~/util/bro-api.server";
+import { BROFetchError, fetchBROXml } from "~/util/bro-api.server";
+import { workerContext } from "~/util/worker-context";
 import { broIdPattern } from "~/util/bro-id";
 import type { Route } from "./+types/bro-object-xml";
 
@@ -35,13 +32,10 @@ export async function loader({ params, context, request }: Route.LoaderArgs) {
     });
   }
 
-  // context.cloudflare is set in workers/app.ts (same pattern as feedback.tsx)
-  const { cloudflare } = context as unknown as {
-    cloudflare?: { ctx: WorkerExecutionContext };
-  };
+  const worker = context.get(workerContext);
 
   try {
-    const xml = await fetchBROXml(broId, cloudflare?.ctx);
+    const xml = await fetchBROXml(broId, worker?.ctx);
     return new Response(xml, {
       headers: {
         "Content-Type": "application/xml",

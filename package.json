@@ -22,7 +22,7 @@
   "scripts": {
     "build": "rm -rf build && react-router build",
     "dev": "react-router dev",
-    "typecheck": "react-router typegen && tsc",
+    "typecheck": "react-router typegen && tsc && wrangler types && tsc -p tsconfig.cloudflare.json",
     "lint": "eslint app",
     "format": "prettier -w app",
     "knip": "knip"
@@ -57,7 +57,8 @@
     "react-router": "^8.5.3",
     "remix-i18next": "^8.0.0",
     "svg-crowbar": "^0.7.0",
-    "xpath": "^0.0.35"
+    "xpath": "^0.0.35",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.64.0",

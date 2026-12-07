@@ -1,10 +1,9 @@
 import { PostHog } from "posthog-node";
-import type { RouterContextProvider } from "react-router";
+import { createContext } from "react-router";
 import type { Route } from "../+types/root";
 
-export interface PostHogContext extends RouterContextProvider {
-  posthog?: PostHog;
-}
+/** Server-side PostHog client; null when PostHog is not configured */
+export const posthogContext = createContext<PostHog | null>(null);
 
 export const posthogMiddleware: Route.MiddlewareFunction = async (
   { request, context },
@@ -34,7 +33,7 @@ export const posthogMiddleware: Route.MiddlewareFunction = async (
   const sessionId = request.headers.get("X-POSTHOG-SESSION-ID");
   const distinctId = request.headers.get("X-POSTHOG-DISTINCT-ID");
 
-  (context as PostHogContext).posthog = posthog;
+  context.set(posthogContext, posthog);
 
   return posthog.withContext(
     {

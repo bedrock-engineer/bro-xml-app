@@ -3,8 +3,7 @@ import { createCookie } from "react-router";
 import { createI18nextMiddleware } from "remix-i18next";
 import resources from "~/locales";
 
-const languageCodes = ["nl", "en"];
-// type LanguageCode = (typeof languageCodes)[number];
+export const supportedLanguages: ReadonlyArray<string> = ["nl", "en"];
 
 // This cookie will be used to store the user locale preference
 export const localeCookie = createCookie("lng", {
@@ -16,7 +15,7 @@ export const localeCookie = createCookie("lng", {
 
 export const [i18nextMiddleware, getLocale] = createI18nextMiddleware({
   detection: {
-    supportedLanguages: languageCodes,
+    supportedLanguages: [...supportedLanguages],
     fallbackLanguage: "nl",
     cookie: localeCookie,
     // Cookie first (user's explicit choice), then Accept-Language header

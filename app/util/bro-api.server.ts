@@ -1,3 +1,5 @@
+import type { WorkerExecutionContext } from "./worker-context";
+
 /**
  * Worker-side fetching of BRO XML documents from the public BRO
  * uitgifteservice (publiek.broservices.nl), with edge caching.
@@ -11,20 +13,7 @@
  */
 
 export type BROFetchErrorKind =
-  | "unsupported"
-  | "rejected"
-  | "rate-limited"
-  | "unavailable";
-
-/**
- * The part of Cloudflare's ExecutionContext this module uses. App code
- * typechecks against DOM types (worker-configuration.d.ts is only included
- * for workers/), so the workers globals are typed locally, following the
- * same pattern as the KV access in routes/feedback.tsx.
- */
-export interface WorkerExecutionContext {
-  waitUntil(promise: Promise<unknown>): void;
-}
+  "unsupported" | "rejected" | "rate-limited" | "unavailable";
 
 /** The Workers Cache API: the DOM CacheStorage type lacks `default`. */
 function edgeCache(): Cache {

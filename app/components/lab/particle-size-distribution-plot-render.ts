@@ -178,7 +178,7 @@ export function buildParticleSizeDistributionPlot(
         fill: "#2563eb",
         r: 2,
       }),
-      createWatermarkMark(t("madeWithBedrockBroViewer"), {
+      createWatermarkMark(t("chartWatermark"), {
         frameAnchor: "top-right",
         dx: -5,
         dy: 5,

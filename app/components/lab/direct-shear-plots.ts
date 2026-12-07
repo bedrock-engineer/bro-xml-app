@@ -171,7 +171,7 @@ export function buildStressDisplacementPlot(
           strokeWidth: 2,
         }),
       ),
-      createWatermarkMark(t("madeWithBedrockBroViewer"), {
+      createWatermarkMark(t("chartWatermark"), {
         frameAnchor: "top-right",
         dx: -5,
         dy: 5,
@@ -290,7 +290,7 @@ export function buildFailureEnvelopePlot(
             ),
           ]
         : []),
-      createWatermarkMark(t("madeWithBedrockBroViewer"), {
+      createWatermarkMark(t("chartWatermark"), {
         frameAnchor: "top-right",
         dx: -5,
         dy: 5,
@@ -359,7 +359,7 @@ export function buildHeightChangePlot(
           strokeWidth: 1,
         }),
       ),
-      createWatermarkMark(t("madeWithBedrockBroViewer"), {
+      createWatermarkMark(t("chartWatermark"), {
         frameAnchor: "top-right",
         dx: -5,
         dy: 5,

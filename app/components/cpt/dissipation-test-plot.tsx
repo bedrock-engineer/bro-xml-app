@@ -155,7 +155,7 @@ function DissipationPlot({ test, filename }: DissipationPlotProps) {
           x: "elapsedTime",
           y: "pressure",
         }),
-        createWatermarkMark(t("madeWithBedrockBroViewer"), {
+        createWatermarkMark(t("chartWatermark"), {
           frameAnchor: "top-right",
           dx: -5,
           dy: 5,

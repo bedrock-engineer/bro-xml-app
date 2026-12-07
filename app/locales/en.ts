@@ -1,9 +1,6 @@
 export default {
   translation: {
     // App title and description
-    appTitle: "Geotechnical BRO/XML viewer",
-    appDescription:
-      "View and analyze BRO (Basisregistratie Ondergrond) XML files for CPT soundings, BHR-GT boreholes, geotechnical borehole sample analyses (BHR-GT-BMA), BHR-G, GMW groundwater monitoring wells, and GLD groundwater level data in your browser.",
     privacyNote: "Your data never leaves your browser.",
     offlineNote: "This app also works offline.",
     installInstructionsDesktop:
@@ -14,7 +11,7 @@ export default {
     // File actions
     chooseFiles: "Choose BRO XML or GEF files",
     dropFilesHere:
-      "Drop BRO XML files here or select ground investigation points on the map",
+      "Drop BRO XML or GEF files here, or select ground investigation points on the map",
     loadSampleFiles: "load sample files",
     supportedTypes:
       "Supports CPT, BHR-GT, BHR-G, GMW and GLD registrations, and GEF CPT files.",
@@ -545,7 +542,7 @@ export default {
     downloadSvg: "Download SVG",
     downloadPng: "Download PNG",
     selectDownloadFormat: "Select download format",
-    madeWithBedrockBroViewer: "Made with Bedrock BRO/XML viewer",
+    chartWatermark: "Made with Bedrock.engineer",
 
     // CPT measurement column names
     cptColumn: {
@@ -673,7 +670,7 @@ export default {
 
     // Empty state
     uploadBroFile:
-      "Upload a BRO XML file or pick an investigation on the map to get started",
+      "Upload a BRO XML or GEF file, or pick an investigation on the map, to get started",
 
     // Download
     downloadLocationsGeoJson: "Download locations as GeoJSON",
@@ -703,10 +700,10 @@ export default {
       "This tool is provided for informational purposes only. All geotechnical data should be verified by a qualified geotechnical professional. No rights can be derived from the use of this tool.",
 
     // Info page
-    infoPageTitle: "About BRO XML Viewer",
-    whatIsBroViewer: "What is BRO XML Viewer?",
+    infoPageTitle: "About {{siteName}}",
+    whatIsBroViewer: "What is {{siteName}}?",
     whatIsBroViewerDescription:
-      "BRO XML Viewer is a free tool to view and analyze geotechnical and geological data from the Dutch Basisregistratie Ondergrond (BRO). It supports:",
+      "{{siteName}} is a free tool to view and analyze geotechnical and geological data, from GEF files and from the Dutch Basisregistratie Ondergrond (BRO). It supports:",
     featureCpt:
       "CPT (Cone Penetration Test) data with interactive plots, including dissipation tests",
     featureBhrGt:
@@ -790,7 +787,7 @@ export default {
     // Cookie consent banner
     cookieBannerLabel: "Cookie consent",
     cookieBannerText:
-      "May we use cookies for anonymous usage statistics? This helps improve the BRO Viewer.",
+      "May we use cookies for anonymous usage statistics? This helps us improve the app.",
     cookieBannerAccept: "Accept",
     cookieBannerDecline: "Decline",
 

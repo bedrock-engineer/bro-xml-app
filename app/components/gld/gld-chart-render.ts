@@ -219,7 +219,7 @@ export function buildGldChart({
       Plot.frame(),
       // Sit the watermark in the bottom margin, clear of the x-axis ticks and
       // label (the depth-axis plots have no bottom axis so use the default dy).
-      createWatermarkMark(t("madeWithBedrockBroViewer"), { dy: 36 }),
+      createWatermarkMark(t("chartWatermark"), { dy: 36 }),
     ],
   });
 

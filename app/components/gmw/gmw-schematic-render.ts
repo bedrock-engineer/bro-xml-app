@@ -288,7 +288,7 @@ export function buildGmwSchematic({
         fill: "black",
       }),
       Plot.frame(),
-      createWatermarkMark(t("madeWithBedrockBroViewer")),
+      createWatermarkMark(t("chartWatermark")),
     ],
   });
 

@@ -139,7 +139,7 @@ export function RemovedLayersPlot({
           lineHeight: 1,
         }),
         Plot.frame(),
-        createWatermarkMark(t("madeWithBedrockBroViewer")),
+        createWatermarkMark(t("chartWatermark")),
       ],
     });
 

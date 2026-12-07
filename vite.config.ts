@@ -17,11 +17,7 @@ export default defineConfig({
       outDir: "build/client",
       workbox: {
         globDirectory: "build/client",
-        globPatterns: [
-          "**/*.{js,css,wasm}",
-          "*.{ico,png,svg,gef}",
-          "manifest.*.json",
-        ],
+        globPatterns: ["**/*.{js,css,wasm}", "*.{ico,png,svg,gef}"],
         navigateFallback: null,
         runtimeCaching: [
           {
@@ -66,7 +62,7 @@ export default defineConfig({
           },
         ],
       },
-      // Don't generate manifest - we already have language-specific ones
+      // The manifest is a route (routes/manifest.ts): it varies per site and language
       manifest: false,
     }),
   ],

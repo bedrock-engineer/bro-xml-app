@@ -20,29 +20,7 @@ import { workerContext } from "~/util/worker-context";
 import { documentHeaders } from "~/util/cache";
 import { App } from "~/components/app";
 import type { Route } from "./+types/home";
-
-const siteUrl = "https://bro.bedrock.engineer";
-
-const metaDataTranslations = {
-  en: {
-    title:
-      "BRO XML Viewer - CPT, BHR-G, BHR-GT & Boormonsteranalyses (BHR-GT-BMA) | Bedrock.engineer",
-    description:
-      "Free online BRO XML viewer for geotechnical engineers. View, analyze and export CPT, BHR-GT, geotechnical borehole sample analyses (BHR-GT-BMA) and BHR-G data from Basisregistratie Ondergrond. Works directly in your browser.",
-    siteName: "Bedrock.engineer Geotechnical BRO/XML viewer",
-    imageAlt:
-      "Bedrock.engineer Geotechnical BRO/XML viewer - Geotechnical data visualization",
-  },
-  nl: {
-    title:
-      "BRO XML Viewer - Sonderingen (CPT), Boringen (BHR-GT, BHR-G) & Boormonsteranalyses (BHR-GT-BMA) | Bedrock.engineer",
-    description:
-      "Gratis online BRO XML viewer voor geotechnisch ingenieurs. Bekijk, analyseer, en exporteer CPT, BHR-GT, geotechnische boormonsteranalyses (BHR-GT-BMA) en BHR-G gegevens van de Basisregistratie Ondergrond. Werkt direct in je browser zonder installatie.",
-    siteName: "Bedrock.engineer geotechniek BRO/XML viewer",
-    imageAlt:
-      "Bedrock.engineer geotechniek BRO/XML viewer - Geotechnische data visualisatie",
-  },
-};
+import { siteAndLocale } from "~/site/route-meta";
 
 const objectTypeLabels: Record<BROFileType, { en: string; nl: string }> = {
   CPT: { en: "Cone penetration test (CPT)", nl: "Sondering (CPT)" },
@@ -198,15 +176,17 @@ export async function clientLoader({
 }
 
 export function meta({ matches, loaderData }: Route.MetaArgs) {
-  const locale = matches[0].loaderData.locale as "nl" | "en";
-  const metadata = metaDataTranslations[locale];
+  const { site, locale } = siteAndLocale(matches);
+  const metadata = site.copy[locale];
+  const siteUrl = site.origin;
+  const ogImage = `${siteUrl}${site.ogImage}`;
   const ogLocale = locale === "nl" ? "nl_NL" : "en_US";
   const altLocale = locale === "nl" ? "en_US" : "nl_NL";
 
   const object = loaderData?.object;
   let title = metadata.title;
   let description = metadata.description;
-  let url = siteUrl;
+  let url = `${siteUrl}/`;
   if (object && "data" in object) {
     const typeLabel = objectTypeLabels[getFileType(object.data)][locale];
     title = `${object.broId} – ${typeLabel} | Bedrock.engineer`;
@@ -218,10 +198,8 @@ export function meta({ matches, loaderData }: Route.MetaArgs) {
     { title },
     { name: "description", content: description },
     { name: "robots", content: "index, follow" },
-    {
-      name: "application-name",
-      content: "Bedrock.engineer Geotechnical BRO/XML viewer",
-    },
+    { name: "application-name", content: metadata.siteName },
+    { tagName: "link", rel: "canonical", href: url },
     // Language alternates
     { tagName: "link", rel: "alternate", hrefLang: "nl", href: url },
     { tagName: "link", rel: "alternate", hrefLang: "en", href: url },
@@ -235,18 +213,18 @@ export function meta({ matches, loaderData }: Route.MetaArgs) {
     { property: "og:locale", content: ogLocale },
     { property: "og:locale:alternate", content: altLocale },
     { property: "og:image:type", content: "image/png" },
-    { property: "og:image", content: `${siteUrl}/og-image.png` },
+    { property: "og:image", content: ogImage },
     { property: "og:image:width", content: "1200" },
     { property: "og:image:height", content: "630" },
     { property: "og:image:alt", content: metadata.imageAlt },
     // Twitter
     { name: "twitter:card", content: "summary_large_image" },
-    { property: "twitter:domain", content: "bro.bedrock.engineer" },
+    { property: "twitter:domain", content: new URL(siteUrl).hostname },
     { property: "twitter:url", content: url },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
     { name: "twitter:creator", content: "@Mega_Jules" },
-    { name: "twitter:image", content: `${siteUrl}/og-image.png` },
+    { name: "twitter:image", content: ogImage },
     { name: "twitter:image:alt", content: metadata.imageAlt },
   ];
 }

@@ -21,7 +21,8 @@ export const [i18nextMiddleware, getLocale] = createI18nextMiddleware({
     // Cookie first (user's explicit choice), then Accept-Language header
     order: ["cookie", "header"],
   },
-  i18next: { resources },
+  // React escapes rendered text already
+  i18next: { resources, interpolation: { escapeValue: false } },
   plugins: [initReactI18next],
 });
 

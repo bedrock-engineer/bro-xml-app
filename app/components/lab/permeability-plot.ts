@@ -61,7 +61,7 @@ export function buildPermeabilityPlot(
         dy: -12,
         fontSize: 10,
       }),
-      createWatermarkMark(t("madeWithBedrockBroViewer"), {
+      createWatermarkMark(t("chartWatermark"), {
         frameAnchor: "top-right",
         dx: -5,
         dy: 5,

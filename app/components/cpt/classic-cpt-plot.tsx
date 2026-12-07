@@ -302,7 +302,7 @@ export function ClassicCptPlot({
             fontSize={8}
             fill="gray"
           >
-            {t("madeWithBedrockBroViewer")}
+            {t("chartWatermark")}
           </text>
         </svg>
       </div>

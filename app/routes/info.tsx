@@ -3,34 +3,36 @@ import { Link } from "react-router";
 import type { Route } from "./+types/info";
 import { Card } from "~/components/card";
 import { PageShell } from "~/components/page-shell";
+import { siteAndLocale } from "~/site/route-meta";
+import { useLocale, useSite } from "~/site/use-site";
 
 export const meta: Route.MetaFunction = ({ matches }) => {
-  const parentData = matches[0].loaderData as { locale?: string } | undefined;
-  const locale = parentData?.locale ?? "nl";
-  const title =
-    locale === "nl"
-      ? "Over BRO XML Viewer - CPT, BHR-GT & Boormonsteranalyses (BHR-GT-BMA)"
-      : "About BRO XML Viewer - CPT, BHR-GT & Boormonsteranalyses (BHR-GT-BMA)";
+  const { site, locale } = siteAndLocale(matches);
+  const { siteName } = site.copy[locale];
+  const title = locale === "nl" ? "Over – " + siteName : "About – " + siteName;
   const description =
     locale === "nl"
-      ? "Informatie over de Bedrock.engineer BRO XML Viewer: bekijk CPT sonderingen, BHR-GT boringen en geotechnische boormonsteranalyses (BHR-GT-BMA) uit de Basisregistratie Ondergrond."
-      : "Information about the Bedrock.engineer BRO XML Viewer: view CPT soundings, BHR-GT boreholes and geotechnical borehole sample analyses (BHR-GT-BMA) from the Basisregistratie Ondergrond.";
+      ? "Informatie over de " + siteName
+      : "Information about the " + siteName;
 
   return [{ title }, { name: "description", content: description }];
 };
 
 export default function InfoPage() {
   const { t } = useTranslation();
+  const { siteName } = useSite().copy[useLocale()];
 
   return (
     <PageShell width="3xl">
-      <h1 className="text-3xl mb-8">{t("infoPageTitle")}</h1>
+      <h1 className="text-3xl mb-8">{t("infoPageTitle", { siteName })}</h1>
 
       <div className="space-y-8">
         <Card>
-          <h2 className="text-xl font-medium mb-4">{t("whatIsBroViewer")}</h2>
+          <h2 className="text-xl font-medium mb-4">
+            {t("whatIsBroViewer", { siteName })}
+          </h2>
           <p className="text-gray-700 mb-4">
-            {t("whatIsBroViewerDescription")}
+            {t("whatIsBroViewerDescription", { siteName })}
           </p>
           <ul className="list-disc list-inside space-y-2 text-gray-700">
             <li>

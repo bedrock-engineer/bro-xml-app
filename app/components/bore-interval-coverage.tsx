@@ -210,7 +210,7 @@ function buildCoveragePlot(
         },
       ),
       Plot.frame(),
-      createWatermarkMark(t("madeWithBedrockBroViewer")),
+      createWatermarkMark(t("chartWatermark")),
     ],
   });
 }

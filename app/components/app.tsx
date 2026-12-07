@@ -3,6 +3,7 @@ import type { TFunction } from "i18next";
 import { TrashIcon } from "lucide-react";
 import {
   useEffect,
+  useEffectEvent,
   useMemo,
   useState,
   useSyncExternalStore,
@@ -32,6 +33,7 @@ import {
 } from "~/types/bro-route";
 import { broIdPattern } from "~/util/bro-id";
 import { downloadFile } from "~/util/download";
+import { useSite } from "~/site/use-site";
 import { recordLoadedFiles } from "~/util/person-file-stats";
 import { Card } from "./card";
 import { FileTable } from "./file-table";
@@ -119,6 +121,15 @@ function fileExtension(filename: string): string {
   return match?.[1]?.toLowerCase() ?? "none";
 }
 
+/** File Handling API (Chromium): files the OS opened with the installed app */
+interface LaunchQueue {
+  setConsumer(
+    consumer: (params: {
+      files: ReadonlyArray<{ getFile(): Promise<File> }>;
+    }) => Promise<void>,
+  ): void;
+}
+
 /**
  * Parse a file's text: GEF by extension, BRO XML otherwise
  */
@@ -136,6 +147,7 @@ interface AppProps {
 }
 
 export function App({ routeObject }: AppProps) {
+  const site = useSite();
   const { t } = useTranslation();
   const posthog = usePostHog();
   const [isPending, startTransition] = useTransition();
@@ -184,6 +196,22 @@ export function App({ routeObject }: AppProps) {
   useEffect(() => {
     recordLoadedFiles(posthog, Object.values(broData));
   }, [broData, posthog]);
+
+  // Files opened with the installed app (the manifest's file_handlers)
+  const onLaunchFiles = useEffectEvent((files: Array<File>) => {
+    handleFiles(files, "launch").catch((error: unknown) => {
+      console.error(error);
+    });
+  });
+  useEffect(() => {
+    const { launchQueue } = globalThis as { launchQueue?: LaunchQueue };
+    launchQueue?.setConsumer(async ({ files }) => {
+      const opened = await Promise.all(files.map((handle) => handle.getFile()));
+      if (opened.length > 0) {
+        onLaunchFiles(opened);
+      }
+    });
+  }, []);
 
   // Selection is derived: the URL names the selected registry object; with
   // no object in the URL the upload selection applies. A failed route load
@@ -256,16 +284,7 @@ export function App({ routeObject }: AppProps) {
   }
 
   async function loadSampleFiles() {
-    const sampleFiles = [
-      "example_cpt.xml",
-      "example_bhr_gt.xml",
-      "example_bhr_g.xml",
-      "example_gmw.xml",
-      "example_gld.xml",
-      "example_bhr_gt_triaxial.xml",
-      "example_bhr_gt_vol_mass_density_solids.xml",
-      "example_bhr_gt_max_undrained_shear_strength.xml",
-    ];
+    const { sampleFiles } = site;
 
     const parsedFiles = sampleFiles.map(async (filename) => {
       const response = await fetch(`/${filename}`);
@@ -341,7 +360,7 @@ export function App({ routeObject }: AppProps) {
 
   async function handleFiles(
     fileList: FileList | Array<File> | null,
-    method: "drop" | "picker",
+    method: "drop" | "picker" | "launch",
   ) {
     const files = [...(fileList ?? [])];
 

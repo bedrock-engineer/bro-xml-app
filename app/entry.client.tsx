@@ -10,6 +10,7 @@ import { HydratedRouter } from "react-router/dom";
 import { registerSW } from "virtual:pwa-register";
 import resources from "~/locales";
 import { getCookieConsent } from "~/components/cookie-banner";
+import { siteIdForHost } from "~/site/site-config";
 
 Sentry.init({
   dsn: import.meta.env.VITE_SENTRY_DSN,
@@ -50,6 +51,9 @@ if (posthogToken && posthogHost) {
     // banner's "nothing stored when declined" promise.
     disable_conversations: true,
   });
+  // Both front doors share one PostHog project; tag every event with the
+  // site it came from.
+  posthog.register({ site: siteIdForHost(globalThis.location.hostname) });
 }
 
 // Register service worker for offline support
@@ -78,6 +82,8 @@ async function main() {
       supportedLngs: ["nl", "en"],
       fallbackLng: "nl",
       defaultNS: "translation",
+      // React escapes rendered text already
+      interpolation: { escapeValue: false },
       detection: {
         order: ["htmlTag"],
         caches: [],

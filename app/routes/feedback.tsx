@@ -6,16 +6,17 @@ import type { Route } from "./+types/feedback";
 import { readFormData } from "~/util/form-data";
 import { Card } from "~/components/card";
 import { PageShell } from "~/components/page-shell";
+import { siteAndLocale } from "~/site/route-meta";
 
 export const meta: Route.MetaFunction = ({ matches }) => {
-  const parentData = matches[0].loaderData as { locale?: string } | undefined;
-  const locale = parentData?.locale ?? "nl";
+  const { site, locale } = siteAndLocale(matches);
+  const { siteName } = site.copy[locale];
   const title =
-    locale === "nl" ? "Feedback - BRO XML Viewer" : "Feedback - BRO XML Viewer";
+    locale === "nl" ? "Feedback – " + siteName : "Feedback – " + siteName;
   const description =
     locale === "nl"
-      ? "Geef feedback over de Bedrock BRO XML Viewer"
-      : "Give feedback about the Bedrock BRO XML Viewer";
+      ? "Geef feedback over de " + siteName
+      : "Give feedback about the " + siteName;
 
   return [{ title }, { name: "description", content: description }];
 };

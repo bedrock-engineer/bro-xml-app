@@ -131,7 +131,7 @@ export function buildDepthProfilesPlot({
             `${d.beginDepth.toFixed(2)} – ${d.endDepth.toFixed(2)} m\n${det.label}: ${d.value.toFixed(2)} ${det.unit}`,
           tip: true,
         }),
-        createWatermarkMark(t("madeWithBedrockBroViewer"), { dy: 30 }),
+        createWatermarkMark(t("chartWatermark"), { dy: 30 }),
       ],
     });
 

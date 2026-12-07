@@ -310,7 +310,7 @@ function CptPlot({
           x: xAxis.key,
           y: yAxis.key,
         }),
-        createWatermarkMark(t("madeWithBedrockBroViewer"), {
+        createWatermarkMark(t("chartWatermark"), {
           frameAnchor: "top-right",
           dx: -5,
           dy: 5,

@@ -236,7 +236,7 @@ export function buildBhrgtPlot({
           ]
         : []),
       Plot.frame(),
-      createWatermarkMark(t("madeWithBedrockBroViewer")),
+      createWatermarkMark(t("chartWatermark")),
     ],
   });
 

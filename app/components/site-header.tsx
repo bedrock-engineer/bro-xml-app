@@ -1,6 +1,6 @@
 import { Button } from "react-aria-components";
-import { useTranslation } from "react-i18next";
 import { Link, useFetcher } from "react-router";
+import { useLocale, useSite } from "~/site/use-site";
 
 interface SiteHeaderProps {
   /**
@@ -12,9 +12,10 @@ interface SiteHeaderProps {
 
 /** Logo, app title and language switch, shared by every page. */
 export function SiteHeader({ isHome = false }: SiteHeaderProps) {
-  const { t, i18n } = useTranslation();
+  const site = useSite();
+  const locale = useLocale();
   const fetcher = useFetcher();
-  const otherLanguage = i18n.language === "nl" ? "en" : "nl";
+  const otherLanguage = locale === "nl" ? "en" : "nl";
 
   const title = (
     <Link
@@ -25,7 +26,7 @@ export function SiteHeader({ isHome = false }: SiteHeaderProps) {
       <span className="hidden sm:inline text-wordmark">
         Bedrock.engineer
       </span>{" "}
-      {t("appTitle")}
+      {site.copy[locale].appTitle}
     </Link>
   );
 

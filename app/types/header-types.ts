@@ -1,6 +1,9 @@
+import type { ReactNode } from "react";
+
 export interface HeaderItem {
   label: string;
-  value: string | number | null | undefined;
+  /** Usually text; GEF column and child-file listings are small tables */
+  value: ReactNode;
   /** Longer explanation shown on hover, e.g. the official BRO code description */
   description?: string | null;
 }

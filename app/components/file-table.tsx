@@ -21,7 +21,7 @@ import {
   TableHeader,
 } from "react-aria-components";
 import { useTranslation } from "react-i18next";
-import type { LoadedData, BROFileType } from "~/types/bro-data";
+import type { LoadedData, FileType } from "~/types/bro-data";
 import {
   type DataFormat,
   getFileType,
@@ -54,7 +54,7 @@ interface FileRow {
   id: string;
   filename: string;
   reportDate: string | null;
-  type: BROFileType;
+  type: FileType;
   format: DataFormat;
   finalDepth: number | null;
   /** null for GEF files, which have no BRO quality regime */
@@ -295,15 +295,17 @@ export function FileTable({
   );
 }
 
-const badgeClassNames: Record<BROFileType, string> = {
+const badgeClassNames: Record<FileType, string> = {
   "BHR-GT": "bg-orange-300 text-orange-800",
   "BHR-G": "bg-green-300 text-green-800",
   CPT: "bg-blue-300 text-blue-800",
   GMW: "bg-cyan-300 text-cyan-800",
   GLD: "bg-teal-300 text-teal-800",
+  BORE: "bg-amber-300 text-amber-800",
+  DISS: "bg-pink-300 text-pink-800",
 };
 
-const TypeBadge = ({ type }: { type: BROFileType }) => (
+const TypeBadge = ({ type }: { type: FileType }) => (
   <div className={`p-0.5 rounded-sm w-fit text-xs ${badgeClassNames[type]}`}>
     {type}
   </div>

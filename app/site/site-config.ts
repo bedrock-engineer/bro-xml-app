@@ -59,7 +59,7 @@ const bro: SiteConfig = {
       title:
         "BRO XML Viewer - CPT, BHR-G, BHR-GT & Boormonsteranalyses (BHR-GT-BMA) | Bedrock.engineer",
       description:
-        "Free online BRO XML viewer for geotechnical engineers. View and analyze CPT, BHR-GT, geotechnical borehole sample analyses (BHR-GT-BMA), BHR-G, GMW and GLD data from the Basisregistratie Ondergrond, and GEF CPT files. Works directly in your browser.",
+        "Free online BRO XML viewer for geotechnical engineers. View and analyze CPT, BHR-GT, geotechnical borehole sample analyses (BHR-GT-BMA), BHR-G, GMW and GLD data from the Basisregistratie Ondergrond, and GEF files (CPTs, boreholes and dissipation tests). Works directly in your browser.",
       siteName: "Bedrock.engineer Geotechnical BRO/XML viewer",
       shortName: "BRO/XML viewer",
       imageAlt:
@@ -70,7 +70,7 @@ const bro: SiteConfig = {
       title:
         "BRO XML Viewer - Sonderingen (CPT), Boringen (BHR-GT, BHR-G) & Boormonsteranalyses (BHR-GT-BMA) | Bedrock.engineer",
       description:
-        "Gratis online BRO XML viewer voor geotechnisch ingenieurs. Bekijk en analyseer CPT, BHR-GT, geotechnische boormonsteranalyses (BHR-GT-BMA), BHR-G, GMW en GLD gegevens van de Basisregistratie Ondergrond, en GEF-sonderingen. Werkt direct in je browser zonder installatie.",
+        "Gratis online BRO XML viewer voor geotechnisch ingenieurs. Bekijk en analyseer CPT, BHR-GT, geotechnische boormonsteranalyses (BHR-GT-BMA), BHR-G, GMW en GLD gegevens van de Basisregistratie Ondergrond, en GEF-bestanden (sonderingen, boringen en dissipatieproeven). Werkt direct in je browser zonder installatie.",
       siteName: "Bedrock.engineer geotechniek BRO/XML viewer",
       shortName: "BRO/XML viewer",
       imageAlt:
@@ -84,7 +84,7 @@ const bro: SiteConfig = {
     "View BRO/XML BHR-G files (geological boreholes)",
     "View BRO/XML GMW files (groundwater monitoring wells)",
     "View BRO/XML GLD files (groundwater level data)",
-    "View GEF-CPT files",
+    "View GEF files (CPT, borehole, dissipation test)",
     "Load BRO objects from the map or by BRO ID",
     "CPT data visualization",
     "Bore log visualization",
@@ -92,6 +92,7 @@ const bro: SiteConfig = {
     "Groundwater level time series visualization (grondwaterstandonderzoek)",
     "Laboratory analysis visualization (boormonsteranalyse)",
     "Export charts as SVG and PNG",
+    "Export GEF data as CSV",
     "Export locations to GeoJSON",
     "Browser-based viewer",
   ],
@@ -103,7 +104,7 @@ const gef: SiteConfig = {
   id: "gef",
   origin: "https://gef.bedrock.engineer",
   counterscaleId: "gef-app",
-  sampleFiles: ["example_cpt.gef"],
+  sampleFiles: ["example_cpt.gef", "example_bore.gef", "example_diss.gef"],
   showRegistryLayers: false,
   ogImage: "/og-image-gef.png",
   copy: {
@@ -112,7 +113,7 @@ const gef: SiteConfig = {
       title:
         "GEF File Viewer - Free CPT Data Visualization Tool | Bedrock.engineer",
       description:
-        "Free online GEF viewer for geotechnical engineers. View and analyze GEF CPT sounding data, and BRO XML registrations. Works directly in your browser.",
+        "Free online GEF viewer for geotechnical engineers. View and analyze GEF CPTs, borehole logs and dissipation tests, and BRO XML registrations. Works directly in your browser.",
       siteName: "Bedrock.engineer GEF Viewer",
       shortName: "GEF Viewer",
       imageAlt: "Bedrock.engineer GEF Viewer - Geotechnical data visualization",
@@ -122,7 +123,7 @@ const gef: SiteConfig = {
       title:
         "GEF Bestand Viewer - Gratis Sondering Visualisatie | Bedrock.engineer",
       description:
-        "Gratis online GEF viewer voor geotechnisch ingenieurs. Bekijk en analyseer GEF-sondeergegevens en BRO XML registraties. Werkt direct in je browser zonder installatie.",
+        "Gratis online GEF viewer voor geotechnisch ingenieurs. Bekijk en analyseer GEF-sonderingen, boorstaten en dissipatieproeven, en BRO XML registraties. Werkt direct in je browser zonder installatie.",
       siteName: "Bedrock.engineer GEF Viewer",
       shortName: "GEF Viewer",
       imageAlt: "Bedrock.engineer GEF Viewer - Geotechnische data visualisatie",
@@ -130,14 +131,18 @@ const gef: SiteConfig = {
   },
   featureList: [
     "View GEF-CPT files",
+    "View GEF-BORE files (borehole logs, NEN 5104)",
+    "View GEF-DISS files (dissipation tests)",
     "View BRO/XML files (CPT, BHR-GT, BHR-G, GMW, GLD)",
     "CPT data visualization",
+    "Bore log visualization",
+    "Export data as CSV",
     "Export charts as SVG and PNG",
     "Export locations to GeoJSON",
     "Browser-based viewer",
   ],
   keywords:
-    "GEF, gef bestand, gef file, sondering, CPT, grondonderzoek, BRO, DOV, geotechniek, geotechnical engineering, sondeergegevens",
+    "GEF, gef bestand, gef file, sondering, CPT, boring, boorstaat, dissipatieproef, NEN 5104, grondonderzoek, BRO, DOV, geotechniek, geotechnical engineering, sondeergegevens",
 };
 
 export const SITES: Record<SiteId, SiteConfig> = { bro, gef };

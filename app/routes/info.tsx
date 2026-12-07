@@ -70,6 +70,8 @@ export default function InfoPage() {
                 {t("featureGld")}
               </a>
             </li>
+
+            <li>{t("featureGef")}</li>
           </ul>
           <p className="text-gray-500 text-sm mt-4 italic">
             {t("otherBroTypesNote")}

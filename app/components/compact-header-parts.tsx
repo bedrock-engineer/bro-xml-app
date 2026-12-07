@@ -13,11 +13,14 @@ import { CopyButton } from "./copy-button";
 interface CompactHeaderWrapperProps {
   testId: string | null;
   children: ReactNode;
+  /** Buttons below the summary, e.g. data downloads */
+  actions?: ReactNode;
 }
 
 export function CompactHeaderWrapper({
   testId,
   children,
+  actions,
 }: CompactHeaderWrapperProps) {
   const { t } = useTranslation();
 
@@ -35,6 +38,7 @@ export function CompactHeaderWrapper({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 text-sm">
         {children}
       </div>
+      {actions && <div className="flex flex-wrap gap-2 mt-4">{actions}</div>}
     </div>
   );
 }

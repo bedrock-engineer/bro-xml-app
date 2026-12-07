@@ -83,7 +83,8 @@ const CPT_COLUMN_METADATA: Record<
   magneticFieldStrengthTotal: { unit: "nT", fixedDomain: [0, 75_000] },
   magneticInclination: { unit: "°", fixedDomain: [0, 90] },
   magneticDeclination: { unit: "°", fixedDomain: [-30, 30] },
-  electricalConductivity: { unit: "mS/m", fixedDomain: [0, 500] },
+  // S/m in both BRO and GEF. Fresh-water sand is ~0.01, seawater ~5
+  electricalConductivity: { unit: "S/m", fixedDomain: [0, 5] },
   temperature: { unit: "°C", fixedDomain: [0, 25] },
 };
 

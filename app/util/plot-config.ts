@@ -21,7 +21,7 @@ export const PLOT_MARGINS = {
   top: 30,
 } as const;
 
-const MIN_LAYER_HEIGHT_PX = 15;
+export const MIN_LAYER_HEIGHT_PX = 15;
 
 /** y-scale options for a depth axis, depth increasing downward */
 export function depthYAxis(t: TranslateFunction) {

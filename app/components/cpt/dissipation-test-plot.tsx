@@ -166,6 +166,47 @@ function DissipationPlot({ test, filename }: DissipationPlotProps) {
     return plot;
   }
 
+  function renderConeResistance() {
+    const excludeZero = timeScale !== "linear";
+    const points = test.measurements.flatMap((m) =>
+      m.coneResistance === null || (excludeZero && m.elapsedTime <= 0)
+        ? []
+        : [{ elapsedTime: m.elapsedTime, coneResistance: m.coneResistance }],
+    );
+    if (points.length === 0) {
+      return null;
+    }
+
+    return Plot.plot({
+      width: 640,
+      height: 300,
+      marginRight: 40,
+      style: {
+        backgroundColor: "white",
+        overflow: "visible",
+      },
+      x: getXScaleConfig(timeScale, t("elapsedTimeSeconds")),
+      y: {
+        label: `${t("cptColumn.coneResistance")} (MPa)`,
+        grid: true,
+      },
+      marks: [
+        Plot.frame(),
+        Plot.line(points, { x: "elapsedTime", y: "coneResistance" }),
+        Plot.crosshair(points, { x: "elapsedTime", y: "coneResistance" }),
+        createWatermarkMark(t("chartWatermark"), {
+          frameAnchor: "top-right",
+          dx: -5,
+          dy: 5,
+        }),
+      ],
+    });
+  }
+
+  const hasConeResistance = test.measurements.some(
+    (m) => m.coneResistance !== null,
+  );
+
   const options = [
     { value: "log", label: t("scaleLog") },
     { value: "sqrt", label: t("scaleSqrt") },
@@ -193,6 +234,13 @@ function DissipationPlot({ test, filename }: DissipationPlotProps) {
         deps={[test, t, timeScale]}
         filename={filename}
       />
+      {hasConeResistance && (
+        <PlotFigure
+          render={renderConeResistance}
+          deps={[test, t, timeScale]}
+          filename={`${filename}-qc`}
+        />
+      )}
     </div>
   );
 }

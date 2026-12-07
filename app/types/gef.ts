@@ -1,7 +1,15 @@
-import type { GefCptData, GefData } from "@bedrock-engineer/gef-parser";
+import type {
+  GefBoreData,
+  GefCptData,
+  GefData,
+  GefDissData,
+} from "@bedrock-engineer/gef-parser";
 import type {
   CPTMeasurement,
+  DissipationMeasurement,
+  DissipationTest,
   Location,
+  Measure,
 } from "@bedrock-engineer/bro-xml-parser";
 
 /**
@@ -10,11 +18,29 @@ import type {
  * measurements are converted to the BRO CPT row shape so the CPT charts work
  * the same for both formats.
  */
-export interface GefCPTData {
+export interface GefCPTFile {
   dataType: "GEF-CPT";
   gef: GefCptData;
   measurements: Array<CPTMeasurement>;
 }
+
+/** A borehole log (boorstaat) loaded from a GEF-BORE file. */
+interface GefBoreFile {
+  dataType: "GEF-BORE";
+  gef: GefBoreData;
+}
+
+/**
+ * A dissipation test loaded from a GEF-DISS file. The data is converted to
+ * the BRO dissipation test shape, so it shares the BRO CPT dissipation plot.
+ */
+interface GefDissFile {
+  dataType: "GEF-DISS";
+  gef: GefDissData;
+  test: DissipationTest;
+}
+
+export type GefFile = GefCPTFile | GefBoreFile | GefDissFile;
 
 /**
  * GEF CPT column quantity numbers (GEF-CPT-Report spec) and the BRO CPT
@@ -101,14 +127,80 @@ function toCptMeasurements(gef: GefCptData): Array<CPTMeasurement> {
   return measurements;
 }
 
+/** GEF-DISS column quantity numbers (GEF-CPT-Report spec) */
+const DISS_QUANTITY_TO_FIELD: Partial<
+  Record<number, keyof DissipationMeasurement>
+> = {
+  2: "coneResistance",
+  5: "porePressureU1",
+  6: "porePressureU2",
+  7: "porePressureU3",
+  12: "elapsedTime",
+};
+
 /**
- * Parse a GEF file. Only CPTs are supported so far; GEF boreholes and
- * dissipation tests throw "unsupportedGefFileType".
+ * Convert a GEF dissipation test to the BRO shape. Rows without an elapsed
+ * time are dropped. The test depth is the parent CPT reference's depth.
  */
+function toDissipationTest(gef: GefDissData): DissipationTest {
+  const fields: Array<
+    [columnName: string, field: keyof DissipationMeasurement]
+  > = [];
+  const taken = new Set<keyof DissipationMeasurement>();
+  for (const column of gef.columnInfo) {
+    const field = DISS_QUANTITY_TO_FIELD[column.quantityNumber];
+    if (field !== undefined && !taken.has(field)) {
+      fields.push([column.name, field]);
+      taken.add(field);
+    }
+  }
+
+  const measurements: Array<DissipationMeasurement> = [];
+  for (const row of gef.data) {
+    const measurement: DissipationMeasurement = {
+      elapsedTime: Number.NaN,
+      coneResistance: null,
+      porePressureU1: null,
+      porePressureU2: null,
+      porePressureU3: null,
+    };
+    for (const [columnName, field] of fields) {
+      const value = numeric(row[columnName]);
+      if (field === "elapsedTime") {
+        measurement.elapsedTime = value ?? Number.NaN;
+      } else {
+        measurement[field] = value;
+      }
+    }
+    if (Number.isFinite(measurement.elapsedTime)) {
+      measurements.push(measurement);
+    }
+  }
+
+  return {
+    penetrationLength: getGefDissDepth(gef),
+    phenomenonTime: gef.processed.startDate ?? null,
+    measurements,
+  };
+}
+
+/**
+ * Depth of a dissipation test, from its parent CPT reference. Files spell the
+ * unit out in various ways ("m", "m (meter)"); only the symbol is kept.
+ */
+function getGefDissDepth(gef: GefDissData): Measure | null {
+  const { parent } = gef.processed;
+  if (parent?.value === undefined) {
+    return null;
+  }
+  return { value: parent.value, uom: parent.unit?.split(" ")[0] ?? "m" };
+}
+
+/** Parse a GEF file (CPT, borehole or dissipation test). */
 export async function parseGEF(
   text: string,
   filename: string,
-): Promise<GefCPTData> {
+): Promise<GefFile> {
   // Zod must be configured before gef-parser builds its schemas (see
   // zod-config.ts), and both are split out of the initial bundle.
   await import("~/util/zod-config");
@@ -121,10 +213,17 @@ export async function parseGEF(
       ? new Error("wasmUnsupported", { cause: error })
       : error;
   }
-  if (gef.fileType !== "CPT") {
-    throw new Error("unsupportedGefFileType");
+  switch (gef.fileType) {
+    case "CPT": {
+      return { dataType: "GEF-CPT", gef, measurements: toCptMeasurements(gef) };
+    }
+    case "BORE": {
+      return { dataType: "GEF-BORE", gef };
+    }
+    case "DISS": {
+      return { dataType: "GEF-DISS", gef, test: toDissipationTest(gef) };
+    }
   }
-  return { dataType: "GEF-CPT", gef, measurements: toCptMeasurements(gef) };
 }
 
 /**
@@ -158,7 +257,7 @@ export function isGefFilename(filename: string): boolean {
 }
 
 /** The file's location in its own coordinate system, when it has one. */
-export function getGefLocation(data: GefCPTData): Location | null {
+export function getGefLocation(data: GefFile): Location | null {
   const location = data.gef.processed.location;
   const epsg = location?.coordinateSystem?.epsg;
   if (
@@ -173,7 +272,7 @@ export function getGefLocation(data: GefCPTData): Location | null {
 
 /** Surface elevation and its height system abbreviation (e.g. NAP). */
 export function getGefSurfaceLevel(
-  data: GefCPTData,
+  data: GefFile,
 ): { value: number; datum: string | null } | null {
   const elevation = data.gef.processed.elevation;
   if (elevation?.surfaceElevation === undefined) {
@@ -187,19 +286,34 @@ export function getGefSurfaceLevel(
 
 /**
  * Final depth in metres: the end depth the file reports, else the deepest
- * penetration length in its data.
+ * row or layer in its data. Dissipation tests have none.
  */
-export function getGefFinalDepth(data: GefCPTData): number | null {
-  const reported =
-    data.gef.processed.measurements.endDepthOfPenetrationTest?.value;
-  if (reported !== undefined) {
-    return reported;
-  }
-  let deepest: number | null = null;
-  for (const row of data.measurements) {
-    if (deepest === null || row.penetrationLength > deepest) {
-      deepest = row.penetrationLength;
+export function getGefFinalDepth(data: GefFile): number | null {
+  switch (data.dataType) {
+    case "GEF-CPT": {
+      return (
+        data.gef.processed.measurements.endDepthOfPenetrationTest?.value ??
+        deepest(data.measurements.map((row) => row.penetrationLength))
+      );
+    }
+    case "GEF-BORE": {
+      return (
+        data.gef.processed.measurements.einddiepte?.value ??
+        deepest(data.gef.layers.map((layer) => layer.depthBottom))
+      );
+    }
+    case "GEF-DISS": {
+      return null;
     }
   }
-  return deepest;
+}
+
+function deepest(depths: Array<number>): number | null {
+  let result: number | null = null;
+  for (const depth of depths) {
+    if (result === null || depth > result) {
+      result = depth;
+    }
+  }
+  return result;
 }

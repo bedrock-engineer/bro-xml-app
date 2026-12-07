@@ -20,7 +20,7 @@ import {
   Popover,
 } from "react-aria-components";
 import { useTranslation } from "react-i18next";
-import type { BROFileType } from "~/types/bro-data";
+import type { FileType } from "~/types/bro-data";
 import { type BROLocationLayer, broIdPattern } from "~/util/bro-id";
 import {
   lookupAddress,
@@ -29,7 +29,7 @@ import {
 } from "~/util/pdok";
 import { RadioButtonGroup } from "~/components/radio-button-group";
 
-export const typeColors: Record<BROFileType, string> = {
+export const typeColors: Record<FileType, string> = {
   CPT: "#2563eb", // blue
   "BHR-GT": "#ea580c", // orange
   "BHR-G": "#16a34a", // green
@@ -37,6 +37,9 @@ export const typeColors: Record<BROFileType, string> = {
   // GLD has no location of its own (it references a GMW well) so it never
   // appears on the map; a colour is required only to keep the map exhaustive.
   GLD: "#0d9488", // teal
+  // GEF boreholes and dissipation tests only appear as loaded files
+  BORE: "#ca8a04", // amber
+  DISS: "#db2777", // pink
 };
 
 export const selectedColor = "#dc2626"; // red

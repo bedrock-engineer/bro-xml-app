@@ -24,7 +24,7 @@ import {
   type LoadedData,
   parseBRO,
 } from "~/types/bro-data";
-import { isGefFilename, parseGEF } from "~/types/gef-cpt";
+import { isGefFilename, parseGEF } from "~/types/gef";
 import {
   type RouteObjectResult,
   registerFlight,
@@ -66,7 +66,7 @@ function translateError(error: string, t: TFunction): string {
   if (error === "UNKNOWN_DATA_TYPE" || error === "unknownBROFileType") {
     return t("unknownBROFileType");
   }
-  if (error === "unsupportedGefFileType" || error === "wasmUnsupported") {
+  if (error === "wasmUnsupported") {
     return t(error);
   }
   if (error === "INVALID_XML" || error === "invalidXML") {
@@ -96,11 +96,7 @@ function parseErrorCode(reason: unknown): string {
     return reason.code;
   }
   if (reason instanceof Error) {
-    return [
-      "unknownBROFileType",
-      "unsupportedGefFileType",
-      "wasmUnsupported",
-    ].includes(reason.message)
+    return ["unknownBROFileType", "wasmUnsupported"].includes(reason.message)
       ? reason.message
       : reason.name;
   }

@@ -198,8 +198,10 @@ export function injectHatchPatterns(svg: SVGElement): void {
 // A sub-band within a soil composition: a base lithology and the fraction of
 // the layer width it occupies. `hatch: false` overrides the base lithology's
 // default hatch (brodata draws the silt sub-band of uiterstSiltigeKlei plain).
-interface SubBand {
-  soil: keyof typeof COLOR;
+export type BaseLithology = keyof typeof COLOR;
+
+export interface SubBand {
+  soil: BaseLithology;
   width: number;
   hatch?: false;
 }
@@ -385,31 +387,52 @@ function layerBands(layer: LithologyLayer): Array<SoilBand> {
       ];
     }
     // No recognisable lithology: one plain grey band.
-    return [
-      {
-        x1: 0,
-        x2: 1,
-        y1,
-        y2,
-        color: DEFAULT_LAYER_COLOR,
-        legendKey: `other:${soilName}`,
-      },
-    ];
+    return [unknownLithologyBand(y1, y2, soilName)];
   }
 
+  return compositionBands(y1, y2, spec, layer.sandMedianClass);
+}
+
+/**
+ * Stack sub-bands of base lithologies side by side across x ∈ [0, 1], each
+ * `width` wide, for a layer spanning depths y1–y2.
+ */
+export function compositionBands(
+  y1: number,
+  y2: number,
+  spec: ReadonlyArray<SubBand>,
+  sandMedianClass?: string | null,
+): Array<SoilBand> {
   let x = 0;
   return spec.map((band) => {
     const x1 = x;
     x += band.width;
     const isSand = band.soil === "zand";
-    const color = isSand ? sandColor(layer.sandMedianClass) : COLOR[band.soil];
+    const color = isSand ? sandColor(sandMedianClass) : COLOR[band.soil];
     const hatchId =
       band.hatch === false || !HATCH_SHAPE[band.soil]
         ? undefined
         : hatchPatternId(band.soil);
-    const legendKey = isSand ? sandLegendKey(layer.sandMedianClass) : band.soil;
+    const legendKey = isSand ? sandLegendKey(sandMedianClass) : band.soil;
     return { x1, x2: x, y1, y2, color, hatchId, legendKey };
   });
+}
+
+/** One full-width grey band for a layer of no recognisable lithology,
+ *  labelled in the legend by its raw name. */
+export function unknownLithologyBand(
+  y1: number,
+  y2: number,
+  label: string,
+): SoilBand {
+  return {
+    x1: 0,
+    x2: 1,
+    y1,
+    y2,
+    color: DEFAULT_LAYER_COLOR,
+    legendKey: `other:${label}`,
+  };
 }
 
 /** Flatten all layers into horizontally-stacked composition bands. */
@@ -485,7 +508,9 @@ export function collectSoilLegend(
 
 /** Legend entries for a set of bands: known buckets in canonical order, extras
  *  (legendKey "other:<label>") appended alphabetically in their band colour. */
-function legendFromBands(bands: Array<SoilBand>): Array<SoilLegendEntry> {
+export function legendFromBands(
+  bands: Array<SoilBand>,
+): Array<SoilLegendEntry> {
   // Record the first band seen per legend bucket (for the extras' colour).
   const present = new Map<string, SoilBand>();
   for (const band of bands) {
@@ -566,14 +591,7 @@ export function buildRemovedLayerBands(
     const y1 = layer.upperBoundary;
     const y2 = layer.lowerBoundary;
     if (!soil) {
-      return {
-        x1: 0,
-        x2: 1,
-        y1,
-        y2,
-        color: DEFAULT_LAYER_COLOR,
-        legendKey: `other:${layer.description ?? "?"}`,
-      };
+      return unknownLithologyBand(y1, y2, layer.description ?? "?");
     }
     return {
       x1: 0,

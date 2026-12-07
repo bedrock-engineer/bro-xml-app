@@ -5,7 +5,7 @@ import {
   getFileType,
   getLocation,
   type LoadedData,
-  type BROFileType,
+  type FileType,
 } from "~/types/bro-data";
 import { type ToWgs84, getCoordSystemName } from "~/util/coordinates";
 
@@ -13,7 +13,7 @@ export interface LocationInfo {
   filename: string;
   lat: number;
   lon: number;
-  fileType: BROFileType;
+  fileType: FileType;
   broId: string | null;
   epsg: string;
   x: number;

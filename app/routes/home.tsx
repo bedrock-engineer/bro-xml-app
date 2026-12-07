@@ -1,11 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { data, isRouteErrorResponse, Link, redirect } from "react-router";
-import {
-  type BROFileType,
-  getFileType,
-  isGefCPTData,
-  parseBRO,
-} from "~/types/bro-data";
+import { type BROFileType, isGefFile, parseBRO } from "~/types/bro-data";
 import { sessionFilesStore } from "~/state/session-files";
 import {
   type BroRouteErrorData,
@@ -140,7 +135,7 @@ export async function clientLoader({
 
   const cached = sessionFilesStore.get(broId);
   // A file named like a BRO ID is BRO XML; GEF files keep their .gef name
-  if (cached && !isGefCPTData(cached.data)) {
+  if (cached && !isGefFile(cached.data)) {
     resolveFlight(broId, cached.data);
     return { object: { broId, data: cached.data } };
   }
@@ -188,7 +183,7 @@ export function meta({ matches, loaderData }: Route.MetaArgs) {
   let description = metadata.description;
   let url = `${siteUrl}/`;
   if (object && "data" in object) {
-    const typeLabel = objectTypeLabels[getFileType(object.data)][locale];
+    const typeLabel = objectTypeLabels[object.data.meta.dataType][locale];
     title = `${object.broId} – ${typeLabel} | Bedrock.engineer`;
     description = `${typeLabel} ${object.broId} – ${metadata.description}`;
     url = `${siteUrl}/${object.broId}`;

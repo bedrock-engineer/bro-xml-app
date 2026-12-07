@@ -10,11 +10,12 @@ import type {
   ParseMeta,
 } from "@bedrock-engineer/bro-xml-parser";
 import {
-  type GefCPTData,
+  type GefCPTFile,
+  type GefFile,
   getGefFinalDepth,
   getGefLocation,
   getGefSurfaceLevel,
-} from "./gef-cpt";
+} from "./gef";
 
 /**
  * bro-xml-parser 0.6.0 parses an absent optional element to `null` (e.g. a
@@ -59,32 +60,42 @@ export type GLDObservation = GLDData["observation"][number];
  */
 export type BROData = CPTData | BHRGTData | BHRGData | GMWData | GLDData;
 export type BROFileType = "CPT" | "BHR-GT" | "BHR-G" | "GMW" | "GLD";
+/** Every object type the app shows: the BRO types plus GEF boreholes and
+ *  dissipation tests (GEF CPTs are "CPT") */
+export type FileType = BROFileType | "BORE" | "DISS";
 
 /**
- * Everything the app can load: BRO objects (XML upload or registry) and CPTs
- * from GEF files. GEF CPTs share the CPT views; helpers below dispatch on the
- * format so callers rarely need to.
+ * Everything the app can load: BRO objects (XML upload or registry) and GEF
+ * files. GEF CPTs share the CPT views; helpers below dispatch on the format so
+ * callers rarely need to.
  */
-export type LoadedData = BROData | GefCPTData;
+export type LoadedData = BROData | GefFile;
 export type DataFormat = "BRO" | "GEF";
 
+const GEF_DATA_TYPES = new Set(["GEF-CPT", "GEF-BORE", "GEF-DISS"]);
+
+/** Narrow to any GEF file */
+export function isGefFile(data: LoadedData): data is GefFile {
+  return "dataType" in data && GEF_DATA_TYPES.has(data.dataType);
+}
+
 /** Narrow to a GEF-file CPT */
-export function isGefCPTData(data: LoadedData): data is GefCPTData {
+function isGefCPTData(data: LoadedData): data is GefCPTFile {
   return "dataType" in data && data.dataType === "GEF-CPT";
 }
 
 export function getFormat(data: LoadedData): DataFormat {
-  return isGefCPTData(data) ? "GEF" : "BRO";
+  return isGefFile(data) ? "GEF" : "BRO";
 }
 
 /** BRO ID of a registry object; null for GEF files and unregistered XML */
 export function getBroId(data: LoadedData): string | null {
-  return isGefCPTData(data) ? null : (data.broId ?? null);
+  return isGefFile(data) ? null : (data.broId ?? null);
 }
 
 /** BRO quality regime; GEF files have none */
 export function getQualityRegime(data: LoadedData): string | null {
-  return isGefCPTData(data) ? null : (data.qualityRegime ?? null);
+  return isGefFile(data) ? null : (data.qualityRegime ?? null);
 }
 
 /**
@@ -92,7 +103,7 @@ export function getQualityRegime(data: LoadedData): string | null {
  * datetime string.
  */
 export function getReportDate(data: LoadedData): string | null {
-  if (isGefCPTData(data)) {
+  if (isGefFile(data)) {
     return data.gef.processed.startDate ?? null;
   }
   return "researchReportDate" in data
@@ -160,8 +171,21 @@ export function isGLDData(data: LoadedData): data is GLDData {
 /**
  * The data type, narrowed to the types the app displays
  */
-export function getFileType(data: LoadedData): BROFileType {
-  return isGefCPTData(data) ? "CPT" : data.meta.dataType;
+export function getFileType(data: LoadedData): FileType {
+  if (!isGefFile(data)) {
+    return data.meta.dataType;
+  }
+  switch (data.dataType) {
+    case "GEF-CPT": {
+      return "CPT";
+    }
+    case "GEF-BORE": {
+      return "BORE";
+    }
+    case "GEF-DISS": {
+      return "DISS";
+    }
+  }
 }
 
 /**
@@ -169,7 +193,7 @@ export function getFileType(data: LoadedData): BROFileType {
  * GMW and GLD have no single survey depth, so they return null.
  */
 export function getFinalDepth(data: LoadedData): Measure | null {
-  if (isGefCPTData(data)) {
+  if (isGefFile(data)) {
     const depth = getGefFinalDepth(data);
     return depth === null ? null : { value: depth, uom: "m" };
   }
@@ -187,7 +211,7 @@ export function getFinalDepth(data: LoadedData): Measure | null {
  * GLD has no location of its own (it references a GMW well), so returns null.
  */
 export function getLocation(data: LoadedData): Location | null {
-  if (isGefCPTData(data)) {
+  if (isGefFile(data)) {
     return getGefLocation(data);
   }
   if ("deliveredLocation" in data) {
@@ -208,7 +232,7 @@ export function getLocation(data: LoadedData): Location | null {
  * level. For CPT/BHR the delivered vertical `offset` is the surface level.
  */
 export function getSurfaceLevel(data: LoadedData): Measure | null {
-  if (isGefCPTData(data)) {
+  if (isGefFile(data)) {
     const level = getGefSurfaceLevel(data);
     return level === null ? null : { value: level.value, uom: "m" };
   }
@@ -229,7 +253,7 @@ export function getSurfaceLevel(data: LoadedData): Measure | null {
  * Vertical datum code (e.g. "NAP")
  */
 export function getVerticalDatum(data: LoadedData): string | null {
-  if (isGefCPTData(data)) {
+  if (isGefFile(data)) {
     return getGefSurfaceLevel(data)?.datum ?? null;
   }
   if ("deliveredVerticalPosition" in data) {
@@ -239,7 +263,7 @@ export function getVerticalDatum(data: LoadedData): string | null {
 }
 
 /** A CPT from either source: BRO XML or a GEF file */
-export type AnyCPTData = CPTData | GefCPTData;
+export type AnyCPTData = CPTData | GefCPTFile;
 
 /** True for a CPT from either source */
 export function isAnyCPTData(data: LoadedData): data is AnyCPTData {

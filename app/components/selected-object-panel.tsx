@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import { memo, useMemo } from "react";
+import { lazy, memo, Suspense, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
   type LoadedData,
@@ -10,7 +10,7 @@ import {
   isBHRGTData,
   isAnyCPTData,
   isCPTData,
-  isGefCPTData,
+  isGefFile,
   isGLDData,
   isGMWData,
 } from "~/types/bro-data";
@@ -30,13 +30,15 @@ import { BHRGTPlot } from "./bhr-gt/bhr-gt-plot";
 import { LaboratoryAnalysis } from "./bhr-gt/laboratory-analysis";
 import { CompactCptHeader, DetailedCptHeaders } from "./cpt/cpt-header-items";
 import { CptPlots } from "./cpt/cpt-plot";
-import { CompactGefCptHeader } from "./cpt/gef-cpt-header";
 import { DissipationTestPlots } from "./cpt/dissipation-test-plot";
 import { RemovedLayersPlot } from "./cpt/removed-layers-plot";
 import { GldChart } from "./gld/gld-chart";
 import { CompactGldHeader, DetailedGldHeaders } from "./gld/gld-header-items";
 import { CompactGmwHeader, DetailedGmwHeaders } from "./gmw/gmw-header-items";
 import { GmwSchematic } from "./gmw/gmw-schematic";
+
+// GEF views load with the GEF parser's spec tables, only once a GEF file is open
+const GefFileView = lazy(() => import("./gef/gef-file-view"));
 
 function translateWarning(warning: string, t: TFunction): string {
   const parts = warning.split(":");
@@ -74,7 +76,7 @@ export const SelectedObjectPanel = memo(function SelectedObjectPanel({
   filename,
 }: SelectedObjectPanelProps) {
   const { t } = useTranslation();
-  const baseFilename = filename.replace(/\.xml$/i, "");
+  const baseFilename = filename.replace(/\.(xml|gef)$/i, "");
 
   // Memoized because detectChartAxes maps the measurement rows (adding the
   // derived NAP elevation column); a fresh array every render would remake
@@ -86,7 +88,7 @@ export const SelectedObjectPanel = memo(function SelectedObjectPanel({
 
   const warnings = useMemo(
     () =>
-      isGefCPTData(file)
+      isGefFile(file)
         ? file.gef.warnings.map((warning) => translateGefWarning(warning, t))
         : file.meta.warnings.map((warning) => translateWarning(warning, t)),
     [file, t],
@@ -121,11 +123,15 @@ export const SelectedObjectPanel = memo(function SelectedObjectPanel({
         </div>
       )}
 
-      {isGefCPTData(file) && (
-        <>
-          <CompactGefCptHeader filename={filename} data={file} />
-          {cptPlots}
-        </>
+      {isGefFile(file) && (
+        <Suspense fallback={null}>
+          <GefFileView
+            file={file}
+            filename={filename}
+            baseFilename={baseFilename}
+            cptPlots={cptPlots}
+          />
+        </Suspense>
       )}
 
       {isCPTData(file) && (

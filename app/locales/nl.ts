@@ -533,6 +533,9 @@ export default {
     axisRanges: "Asbereik",
     fixedDomains: "Vaste as",
     autoDomains: "Automatische as",
+    customDomains: "Aangepaste as",
+    rangeMin: "min",
+    rangeMax: "max",
     legend: "Legenda",
     labTestSamples: "Laboratoriummonsters",
     depthM: "Diepte (m)",
@@ -657,7 +660,7 @@ export default {
     broErrorRetry: "Opnieuw proberen",
     broErrorBackToApp: "Terug naar de app",
 
-    mapBasemapLabel: "Ondergrond",
+    mapBasemapLabel: "Achtergrondkaart",
     mapBasemapTopo: "Topografie (BRT)",
     mapBasemapAerial: "Luchtfoto",
     mapBasemapOsm: "OpenStreetMap",

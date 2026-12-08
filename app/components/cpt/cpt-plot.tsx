@@ -1,4 +1,5 @@
 import * as Plot from "@observablehq/plot";
+import { extent as d3Extent } from "d3-array";
 import { usePostHog } from "@posthog/react";
 import { useState } from "react";
 import {
@@ -6,9 +7,11 @@ import {
   CheckboxButton,
   CheckboxField,
   CheckboxGroup,
+  Input,
   Label,
   ListBox,
   ListBoxItem,
+  NumberField,
   Popover,
   Select,
   SelectValue,
@@ -20,9 +23,21 @@ import { useStickyState } from "~/util/use-sticky-state";
 import { Card, CardTitle } from "~/components/card";
 import { PlotFigure } from "~/components/plot-figure";
 import { RadioButtonGroup } from "~/components/radio-button-group";
-import { ClassicCptPlot } from "./classic-cpt-plot";
+import { CLASSIC_KEYS, ClassicCptPlot } from "./classic-cpt-plot";
 
 const Y_AXIS_STORAGE_KEY = "cpt_y_axis";
+const RANGE_MODE_STORAGE_KEY = "cpt_axis_range_mode";
+const CUSTOM_RANGES_STORAGE_KEY = "cpt_axis_ranges";
+
+type RangeMode = "auto" | "fixed" | "custom";
+
+/** User-set ends of an x-axis; a missing end falls back to the data extent. */
+interface CustomRange {
+  min?: number;
+  max?: number;
+}
+
+type CustomRanges = Partial<Record<keyof CPTChartRow, CustomRange>>;
 
 function isDepthChartColumn(col: ChartColumn): boolean {
   return (
@@ -65,7 +80,15 @@ export function CptPlots({
     initialYAxis.key,
   );
   const [showClassic, setShowClassic] = useState(false);
-  const [fixedDomains, setFixedDomains] = useState(false);
+  // Sticky so the next CPT is drawn on the same scales, for comparison.
+  const [rangeMode, setRangeMode] = useStickyState<RangeMode>(
+    RANGE_MODE_STORAGE_KEY,
+    "auto",
+  );
+  const [customRanges, setCustomRanges] = useStickyState<CustomRanges>(
+    CUSTOM_RANGES_STORAGE_KEY,
+    {},
+  );
 
   const xAxisOptions = availableChartColumns.filter(
     (col) => !isDepthChartColumn(col),
@@ -73,6 +96,47 @@ export function CptPlots({
 
   const currentYAxis =
     yAxisOptions.find((opt) => opt.key === selectedYAxis) ?? initialYAxis;
+
+  function dataExtent(col: ChartColumn) {
+    return d3Extent(data, (d) => d[col.key]);
+  }
+
+  function domainFor(col: ChartColumn): [number, number] | undefined {
+    if (rangeMode === "fixed") {
+      return col.fixedDomain;
+    }
+    const range = customRanges[col.key];
+    if (rangeMode === "auto" || range === undefined) {
+      return undefined;
+    }
+    const [dataMin, dataMax] = dataExtent(col);
+    const min = range.min ?? dataMin;
+    const max = range.max ?? dataMax;
+    // An inverted or empty range would draw nothing; ignore it until fixed.
+    if (min === undefined || max === undefined || min >= max) {
+      return undefined;
+    }
+    return [min, max];
+  }
+
+  function setCustomRange(
+    key: keyof CPTChartRow,
+    end: keyof CustomRange,
+    value: number,
+  ) {
+    setCustomRanges((previous) => ({
+      ...previous,
+      // NumberField reports a cleared input as NaN: back to the data extent.
+      [key]: {
+        ...previous[key],
+        [end]: Number.isNaN(value) ? undefined : value,
+      },
+    }));
+  }
+
+  const rangeColumns = showClassic
+    ? xAxisOptions.filter((col) => CLASSIC_KEYS.includes(col.key))
+    : xAxisOptions.filter((col) => selectedAxes.includes(col.key));
 
   return (
     <Card>
@@ -99,23 +163,67 @@ export function CptPlots({
           />
 
           <RadioButtonGroup
-            value={fixedDomains ? "fixed" : "auto"}
+            value={rangeMode}
             onChange={(v) => {
               posthog.capture("chart_option_changed", {
                 chart: "cpt",
                 option: "axis_ranges",
                 value: v,
               });
-              setFixedDomains(v === "fixed");
+              setRangeMode(v);
             }}
             label={t("axisRanges")}
             options={[
               { value: "auto", label: t("autoDomains") },
               { value: "fixed", label: t("fixedDomains") },
+              { value: "custom", label: t("customDomains") },
             ]}
             className="text-sm text-gray-12"
           />
         </div>
+
+        {rangeMode === "custom" && rangeColumns.length > 0 && (
+          <div className="grid grid-cols-[auto_auto_auto] justify-start items-center gap-x-3 gap-y-1 text-sm text-gray-12">
+            <span />
+            <span className="text-gray-11">
+              {showClassic ? "" : t("rangeMin")}
+            </span>
+            <span className="text-gray-11">{t("rangeMax")}</span>
+            {rangeColumns.map((col) => {
+              const [dataMin, dataMax] = dataExtent(col);
+              const range = customRanges[col.key];
+              return (
+                <div key={col.key} className="contents">
+                  <span>
+                    {col.name} ({col.unit})
+                  </span>
+                  {/* The classic chart's scales all start at 0, so only the
+                      max applies there. */}
+                  {showClassic ? (
+                    <span />
+                  ) : (
+                    <RangeInput
+                      label={`${col.name} ${t("rangeMin")}`}
+                      value={range?.min}
+                      placeholder={dataMin}
+                      onChange={(v) => {
+                        setCustomRange(col.key, "min", v);
+                      }}
+                    />
+                  )}
+                  <RangeInput
+                    label={`${col.name} ${t("rangeMax")}`}
+                    value={range?.max}
+                    placeholder={dataMax}
+                    onChange={(v) => {
+                      setCustomRange(col.key, "max", v);
+                    }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        )}
 
         <CheckboxGroup
           value={selectedAxes}
@@ -214,7 +322,7 @@ export function CptPlots({
             availableChartColumns={xAxisOptions}
             height={height}
             baseFilename={baseFilename}
-            fixedDomains={fixedDomains}
+            domainFor={rangeMode === "auto" ? undefined : domainFor}
           />
         </div>
       ) : (
@@ -235,7 +343,7 @@ export function CptPlots({
                   yAxis={currentYAxis}
                   xAxis={xAxis}
                   reverseY={!currentYAxis.increasesUpward}
-                  fixedDomain={fixedDomains ? xAxis.fixedDomain : undefined}
+                  xDomain={domainFor(xAxis)}
                   filename={`${baseFilename}-${xAxis.name}`}
                 />
               </div>
@@ -257,7 +365,7 @@ interface CptPlotProps {
   /** Base filename for the SVG/PNG download */
   filename: string;
   /** When set, the x-scale uses this domain instead of the data extent. */
-  fixedDomain?: [number, number];
+  xDomain?: [number, number];
 }
 
 function CptPlot({
@@ -268,7 +376,7 @@ function CptPlot({
   data,
   reverseY = true,
   filename,
-  fixedDomain,
+  xDomain,
 }: CptPlotProps) {
   const { t } = useTranslation();
 
@@ -288,7 +396,7 @@ function CptPlot({
       x: {
         label: `${xAxis.name} (${xAxis.unit})`,
         grid: true,
-        domain: fixedDomain,
+        domain: xDomain,
       },
       y: {
         grid: true,
@@ -302,9 +410,9 @@ function CptPlot({
           y: yAxis.key,
           filter: (d: CPTChartRow) =>
             d[xAxis.key] != null && d[yAxis.key] != null,
-          // Values outside a fixed domain (e.g. qc spikes above 30 MPa)
+          // Values outside a set domain (e.g. qc spikes above 30 MPa)
           // should clip at the frame instead of drawing past the axis.
-          clip: fixedDomain !== undefined,
+          clip: xDomain !== undefined,
         }),
         Plot.crosshair(data, {
           x: xAxis.key,
@@ -322,8 +430,34 @@ function CptPlot({
   return (
     <PlotFigure
       render={render}
-      deps={[data, xAxis, yAxis, width, height, reverseY, fixedDomain, t]}
+      deps={[data, xAxis, yAxis, width, height, reverseY, xDomain, t]}
       filename={filename}
     />
+  );
+}
+
+interface RangeInputProps {
+  label: string;
+  value: number | undefined;
+  /** The data-extent end shown while the input is empty. */
+  placeholder: number | undefined;
+  onChange: (value: number) => void;
+}
+
+function RangeInput({ label, value, placeholder, onChange }: RangeInputProps) {
+  return (
+    <NumberField
+      aria-label={label}
+      value={value ?? Number.NaN}
+      onChange={onChange}
+      formatOptions={{ maximumFractionDigits: 4 }}
+    >
+      <Input
+        placeholder={placeholder?.toLocaleString(undefined, {
+          maximumFractionDigits: 3,
+        })}
+        className="w-24 px-2 py-1 bg-gray-1 border border-gray-6 rounded-sm text-sm text-gray-12 tabular-nums placeholder:text-gray-9"
+      />
+    </NumberField>
   );
 }

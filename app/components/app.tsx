@@ -439,7 +439,7 @@ export function App({ routeObject }: AppProps) {
     <div className="pancake">
       <SiteHeader isHome />
 
-      <main className="main-grid px-2">
+      <main className="main-grid px-2 pt-6 pb-12">
         <div className="mb-2">
           <UploadCard
             isPending={isPending}

@@ -760,9 +760,9 @@ export default {
 
     // Info page
     infoPageTitle: "Over {{siteName}}",
-    whatIsBroViewer: "Wat is {{siteName}}?",
+    supportedDataTitle: "Ondersteunde gegevens",
     whatIsBroViewerDescription:
-      "{{siteName}} is een gratis tool om geotechnische en geologische gegevens uit GEF-bestanden en de Basisregistratie Ondergrond (BRO) te bekijken en analyseren. Ondersteund worden:",
+      "{{siteName}} is een gratis tool om geotechnische en geologische gegevens uit GEF-bestanden en de Basisregistratie Ondergrond (BRO) te bekijken en analyseren.",
     featureCpt:
       "CPT (sonderingen) met interactieve grafieken, inclusief dissipatietests",
     featureBhrGt:

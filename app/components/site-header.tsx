@@ -52,7 +52,7 @@ export function SiteHeader({ isHome = false }: SiteHeaderProps) {
   );
 
   return (
-    <header className="sticky top-0 z-[100] mb-6 border-b border-gray-4 bg-gray-1">
+    <header className="sticky top-0 z-[100] border-b border-gray-4 bg-gray-1">
       <div className="mx-auto flex max-w-[1800px] items-center gap-2 px-2 py-(--space-xs)">
         {isHome ? (
           <h1 className="min-w-0 me-auto">{title}</h1>

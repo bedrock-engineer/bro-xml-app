@@ -738,3 +738,98 @@ a,
     border-inline: 1px solid var(--color-footer-border);
   }
 }
+
+/* Page sections, as on bedrock.engineer: a full-width band (optionally
+   textured in the margins) around a bordered column on the surface colour */
+@layer components {
+  .section-wrapper {
+    max-width: var(--container-wide);
+    margin-inline: auto;
+    border: 1px solid var(--color-border-subtle);
+    border-block-start: none;
+  }
+
+  .section {
+    max-width: var(--container-md);
+    margin-inline: auto;
+    padding-block: var(--section-padding-block);
+    padding-inline: var(--section-padding-inline);
+    border-inline: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  /* Below the column width the side borders would sit at the screen edge.
+     Keep in sync with --container-md: media queries can't read it. */
+  @media (max-width: 1200px) {
+    .section-wrapper,
+    .section {
+      border-inline: none;
+    }
+  }
+
+  .texture-607 {
+    background: url("/textures/607.svg");
+    background-size: 70px;
+  }
+
+  .texture-232-k {
+    background: url("/textures/232-K.svg");
+    background-size: 80px;
+  }
+
+  .texture-620 {
+    background: url("/textures/620.svg");
+    background-size: 100px;
+  }
+
+  .paragraph-xl {
+    font-size: var(--text-xl);
+    line-height: var(--leading-relaxed);
+    max-width: var(--measure);
+  }
+
+  /* Readable line length for the text in a section; the section's own
+     bordered column stays full width */
+  .prose-column {
+    line-height: var(--leading-relaxed);
+
+    & > * {
+      max-width: 70ch;
+    }
+
+    & p + p,
+    & p + ul,
+    & ul + p {
+      margin-block-start: var(--space-s);
+    }
+
+    & h3 {
+      font-family: var(--font-condensed);
+      font-size: var(--text-xl);
+      font-weight: var(--font-semibold);
+      margin-block: var(--space-l) var(--space-xs);
+    }
+  }
+
+  /* Square-bullet list from the website's marketing pages */
+  .feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+
+    & li {
+      position: relative;
+      padding-inline-start: var(--space-m);
+    }
+
+    & li::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block-start: 0.65em;
+      width: 8px;
+      height: 8px;
+      background: var(--color-primary);
+    }
+  }
+}

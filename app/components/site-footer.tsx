@@ -16,7 +16,7 @@ export function SiteFooter() {
   const locale = useLocale();
 
   return (
-    <footer className="site-footer mt-12">
+    <footer className="site-footer">
       <div className="site-footer-texture">
         <div className="site-footer-content">
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-(--space-xl) mb-(--space-l)">

@@ -3,8 +3,12 @@ import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 
 type PageShellProps = PropsWithChildren<{
-  /** Tailwind max-width of the main column. */
-  width?: "2xl" | "3xl";
+  /**
+   * "2xl" and "3xl": a centered text column of that Tailwind max-width.
+   * "sections": full-width bands like bedrock.engineer's pages; the children
+   * bring their own .section-wrapper / .section.
+   */
+  width?: "2xl" | "3xl" | "sections";
 }>;
 
 const mainWidth = {
@@ -13,18 +17,21 @@ const mainWidth = {
 } as const;
 
 /**
- * Site header and footer around a centered text column, for the secondary
- * pages (info, feedback). The home page uses the same header and footer
- * around its own grid.
+ * Site header and footer around the secondary pages (info, feedback). The
+ * home page uses the same header and footer around its own grid.
  */
 export function PageShell({ width = "2xl", children }: PageShellProps) {
   return (
     <div className="pancake">
       <SiteHeader />
 
-      <main className={`${mainWidth[width]} mx-auto px-4 py-8`}>
-        {children}
-      </main>
+      {width === "sections" ? (
+        <main>{children}</main>
+      ) : (
+        <main className={`${mainWidth[width]} mx-auto px-4 pt-8 pb-12`}>
+          {children}
+        </main>
+      )}
 
       <SiteFooter />
     </div>

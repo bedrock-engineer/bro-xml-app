@@ -759,9 +759,9 @@ export default {
 
     // Info page
     infoPageTitle: "About {{siteName}}",
-    whatIsBroViewer: "What is {{siteName}}?",
+    supportedDataTitle: "Supported data",
     whatIsBroViewerDescription:
-      "{{siteName}} is a free tool to view and analyze geotechnical and geological data, from GEF files and from the Dutch Basisregistratie Ondergrond (BRO). It supports:",
+      "{{siteName}} is a free tool to view and analyze geotechnical and geological data, from GEF files and from the Dutch Basisregistratie Ondergrond (BRO).",
     featureCpt:
       "CPT (Cone Penetration Test) data with interactive plots, including dissipation tests",
     featureBhrGt:

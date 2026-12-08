@@ -2,7 +2,6 @@ import { InfoIcon, MailIcon, MessageSquareIcon } from "lucide-react";
 import { Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { otherSite } from "~/site/site-config";
 import { useLocale, useSite } from "~/site/use-site";
 import { GithubIcon, LinkedinIcon } from "./brand-icons";
 import { InstallInstructions } from "./install-instructions";
@@ -14,7 +13,6 @@ import { InstallInstructions } from "./install-instructions";
 export function SiteFooter() {
   const { t } = useTranslation();
   const site = useSite();
-  const other = otherSite(site);
   const locale = useLocale();
 
   return (
@@ -82,9 +80,6 @@ export function SiteFooter() {
                   <Link to="/info">
                     <InfoIcon size={14} aria-hidden="true" /> {t("info")}
                   </Link>
-                </li>
-                <li>
-                  <a href={other.origin}>{other.copy[locale].siteName}</a>
                 </li>
                 <li>
                   <a href="https://bedrock.engineer" className="font-condensed">

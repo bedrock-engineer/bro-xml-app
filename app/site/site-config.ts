@@ -155,8 +155,3 @@ export const SITES: Record<SiteId, SiteConfig> = { bro, gef };
 export function siteIdForHost(hostname: string): SiteId {
   return hostname.startsWith("gef.") ? "gef" : "bro";
 }
-
-/** The other front door, for the footer's cross-link */
-export function otherSite(site: SiteConfig): SiteConfig {
-  return site.id === "bro" ? gef : bro;
-}

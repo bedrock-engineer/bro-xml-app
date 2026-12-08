@@ -58,10 +58,10 @@ export function PermeabilityDisplay({
 
   return (
     <div className="border border-gray-5 rounded-sm p-4">
-      <h4 className="font-medium mb-3">{t("saturatedPermeability")}</h4>
+      <h4 className="font-medium mbe-3">{t("saturatedPermeability")}</h4>
 
       {data.determinationMethod && (
-        <p className="text-sm text-gray-11 mb-3">
+        <p className="text-sm text-gray-11 mbe-3">
           {t("method")}: <CodeValue coded={data.determinationMethod} />
         </p>
       )}
@@ -129,8 +129,8 @@ function PermeabilitySection({
   const { t } = useTranslation();
 
   return (
-    <div className="mb-4">
-      <h5 className="text-sm font-medium mb-2 text-center">{title}</h5>
+    <div className="mbe-4">
+      <h5 className="text-sm font-medium mbe-2 text-center">{title}</h5>
       <PlotFigure
         render={() =>
           buildPermeabilityPlot(points, xAxisLabel, t as TranslateFunction)
@@ -139,22 +139,22 @@ function PermeabilitySection({
         filename={filename}
       />
 
-      <table className="w-full text-sm mt-4">
+      <table className="w-full text-sm mbs-4">
         <thead>
-          <tr className="border-b border-gray-5">
-            <th scope="col" className="py-2 text-left text-gray-11">
+          <tr className="border-be border-gray-5">
+            <th scope="col" className="py-2 text-start text-gray-11">
               {xHeader}
             </th>
-            <th scope="col" className="py-2 text-right text-gray-11">
+            <th scope="col" className="py-2 text-end text-gray-11">
               k (m/s)
             </th>
           </tr>
         </thead>
         <tbody>
           {points.map((item, index) => (
-            <tr key={index} className="border-b border-gray-4">
+            <tr key={index} className="border-be border-gray-4">
               <td className="py-2">{item.x}</td>
-              <td className="py-2 text-right font-mono">
+              <td className="py-2 text-end font-mono">
                 {item.saturatedPermeability.toExponential(2)}
               </td>
             </tr>

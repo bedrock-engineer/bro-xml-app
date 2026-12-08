@@ -80,7 +80,7 @@ export function DownloadGeoJSONButton({ broData }: DownloadGeoJSONButtonProps) {
 
   return (
     <Button
-      className="button mt-2 ml-auto"
+      className="button mbs-2 ms-auto"
       onPress={() => {
         downloadAsGeoJSON(broData);
         const files = Object.values(broData);

@@ -73,7 +73,7 @@ export function PlotDownloadButtons({
   };
 
   return (
-    <div className="split-button mt-3">
+    <div className="split-button mbs-3">
       <Button
         className="button split-button-action"
         onPress={() => {

@@ -64,9 +64,9 @@ export default function FeedbackPage() {
       <PageShell>
         <Card>
           <div className="text-center py-8">
-            <div className="heading-1 mb-4">&#10003;</div>
-            <h1 className="heading-3 mb-4">{t("feedbackThankYou")}</h1>
-            <p className="text-gray-11 mb-6">{t("feedbackThankYouMessage")}</p>
+            <div className="heading-1 mbe-4">&#10003;</div>
+            <h1 className="heading-3 mbe-4">{t("feedbackThankYou")}</h1>
+            <p className="text-gray-11 mbe-6">{t("feedbackThankYouMessage")}</p>
             <Link to="/" className="cta-button">
               {t("backToViewer")}
             </Link>
@@ -78,15 +78,15 @@ export default function FeedbackPage() {
 
   return (
     <PageShell>
-      <h1 className="heading-2 mb-2">{t("feedbackTitle")}</h1>
-      <p className="text-gray-11 mb-8">{t("feedbackSubtitle")}</p>
+      <h1 className="heading-2 mbe-2">{t("feedbackTitle")}</h1>
+      <p className="text-gray-11 mbe-8">{t("feedbackSubtitle")}</p>
 
       <fetcher.Form method="post" className="space-y-6">
         <Card>
           <div className="space-y-6">
             {/* Question 1: Current tools */}
             <div>
-              <Label className="block text-sm font-medium text-gray-12 mb-2">
+              <Label className="block text-sm font-medium text-gray-12 mbe-2">
                 {t("feedbackQ1")} <span className="text-red-500">*</span>
               </Label>
               <TextArea
@@ -99,7 +99,7 @@ export default function FeedbackPage() {
 
             {/* Question 2: Improvements */}
             <div>
-              <Label className="block text-sm font-medium text-gray-12 mb-2">
+              <Label className="block text-sm font-medium text-gray-12 mbe-2">
                 {t("feedbackQ2")} <span className="text-red-500">*</span>
               </Label>
               <TextArea
@@ -112,7 +112,7 @@ export default function FeedbackPage() {
 
             {/* Question 3: Interest in custom tools */}
             <div>
-              <Label className="block text-sm font-medium text-gray-12 mb-2">
+              <Label className="block text-sm font-medium text-gray-12 mbe-2">
                 {t("feedbackQ3")} <span className="text-red-500">*</span>
               </Label>
               <div className="space-y-2">
@@ -149,7 +149,7 @@ export default function FeedbackPage() {
 
             {/* Email capture */}
             <div>
-              <Label className="block text-sm font-medium text-gray-12 mb-2">
+              <Label className="block text-sm font-medium text-gray-12 mbe-2">
                 {t("feedbackEmail")}
               </Label>
               <Input
@@ -158,14 +158,14 @@ export default function FeedbackPage() {
                 className="w-full p-3 border border-gray-6 rounded-sm"
                 placeholder={t("feedbackEmailPlaceholder")}
               />
-              <p className="text-xs text-gray-11 mt-1">
+              <p className="text-xs text-gray-11 mbs-1">
                 {t("feedbackEmailNote")}
               </p>
             </div>
 
             {/* Additional comments */}
             <div>
-              <Label className="block text-sm font-medium text-gray-12 mb-2">
+              <Label className="block text-sm font-medium text-gray-12 mbe-2">
                 {t("feedbackAdditional")}
               </Label>
               <TextArea

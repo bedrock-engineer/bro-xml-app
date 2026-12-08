@@ -25,16 +25,18 @@ export default function InfoPage() {
     <PageShell width="sections">
       <header className="section-wrapper texture-607">
         <section className="section">
-          <h1 className="heading-2 mb-(--space-s)">
+          <h1 className="heading-2 mbe-(--space-s)">
             {t("infoPageTitle", { siteName })}
           </h1>
           <p className="paragraph-xl">
             {t("whatIsBroViewerDescription", { siteName })}
           </p>
-          <div className="mt-(--space-m) flex flex-wrap gap-3">
+
+          <div className="mbs-(--space-m) flex flex-wrap gap-3">
             <Link to="/" className="cta-button">
               {t("backToViewer")}
             </Link>
+
             <Link to="/feedback" className="cta-button-secondary">
               {t("giveFeedback")}
             </Link>
@@ -44,7 +46,7 @@ export default function InfoPage() {
 
       <div className="section-wrapper">
         <section className="section prose-column">
-          <h2 className="heading-2 mb-(--space-m)">
+          <h2 className="heading-2 mbe-(--space-m)">
             {t("supportedDataTitle")}
           </h2>
           <ul className="feature-list">
@@ -98,7 +100,7 @@ export default function InfoPage() {
             </li>
             <li>{t("featureGef")}</li>
           </ul>
-          <p className="mt-(--space-s) text-sm text-gray-11 italic">
+          <p className="mbs-(--space-s) text-sm text-gray-11 italic">
             {t("otherBroTypesNote")}
           </p>
 
@@ -124,7 +126,7 @@ export default function InfoPage() {
 
       <div className="section-wrapper texture-232-k">
         <section className="section prose-column">
-          <h2 className="heading-2 mb-(--space-m)">{t("privacyTitle")}</h2>
+          <h2 className="heading-2 mbe-(--space-m)">{t("privacyTitle")}</h2>
           <p>{t("privacyDescription")}</p>
           <ul className="feature-list">
             <li>{t("privacyBullet1")}</li>
@@ -137,8 +139,18 @@ export default function InfoPage() {
 
       <div className="section-wrapper">
         <section className="section prose-column">
-          <h2 className="heading-2 mb-(--space-m)">{t("aboutBro")}</h2>
-          <p>{t("aboutBroDescription")}</p>
+          <h2 className="heading-2 mbe-(--space-m)">{t("aboutBro")}</h2>
+          <p>
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link"
+              href="https://basisregistratieondergrond.nl/"
+            >
+              {t("bro")}
+            </a>{" "}
+            {t("aboutBroDescription")}
+          </p>
 
           <h3>{t("getBroXmlTitle")}</h3>
           <ul className="feature-list">
@@ -158,16 +170,54 @@ export default function InfoPage() {
         </section>
       </div>
 
+      <div className="section-wrapper">
+        <section className="section prose-column">
+          <h2 className="heading-2 mbe-(--space-m)">{t("aboutGef")}</h2>
+          <p>{t("aboutGefDescription")}</p>
+          <ul className="feature-list">
+            <li>
+              <a
+                href="https://bedrock.engineer/docs/concepts/formats/gef-cpt/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link"
+              >
+                {t("readAboutGefCpt")}
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://bedrock.engineer/docs/concepts/formats/gef-bore/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link"
+              >
+                {t("readAboutGefBore")}
+              </a>
+            </li>
+          </ul>
+        </section>
+      </div>
+
       <div className="section-wrapper texture-620">
         <section className="section prose-column">
-          <h2 className="heading-2 mb-(--space-m)">{t("aboutBedrock")}</h2>
+          <h2 className="heading-2 mbe-(--space-m) flex items-center gap-[0.4em]">
+            <img
+              src="/bedrock.svg"
+              width={44}
+              height={48}
+              alt=""
+              className="h-[1.2em] w-auto flex-none"
+            />
+            {t("aboutBedrock")}
+          </h2>
           <p>{t("aboutBedrockDescription")}</p>
           <ul className="feature-list">
             <li>{t("customWebApps")}</li>
             <li>{t("bimCadIntegrations")}</li>
             <li>{t("pythonAutomation")}</li>
           </ul>
-          <p className="mt-(--space-m)">
+          <p className="mbs-(--space-m)">
             <a
               href="https://bedrock.engineer"
               target="_blank"

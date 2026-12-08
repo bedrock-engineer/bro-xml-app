@@ -209,7 +209,7 @@ export function GefBorePlot({
       />
 
       {specimens.length > 0 && (
-        <Legend className="mt-2">
+        <Legend className="mbs-2">
           <LegendItem
             label={t("specimen")}
             swatch={

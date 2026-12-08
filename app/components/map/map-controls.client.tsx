@@ -350,13 +350,13 @@ export function SearchBox({ mapRef, onSearchBroId }: SearchBoxProps) {
         menuTrigger="input"
         aria-label={t("mapSearchPlaceholder")}
       >
-        <Group className="relative flex items-center rounded-sm border border-gray-6 bg-gray-1 focus-within:border-gray-8">
+        <Group className="relative flex items-center rounded-sm border border-gray-6 bg-gray-1 focus-within:border-gray-8 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--color-focus)">
           <Input
             type="search"
             placeholder={t("mapSearchPlaceholder")}
             autoComplete="off"
             spellCheck={false}
-            className="w-full min-w-0 rounded-sm bg-transparent py-1 pr-2 pl-2 text-xs text-gray-12 outline-none"
+            className="w-full min-w-0 rounded-sm bg-transparent py-1 px-2 text-xs text-gray-12 outline-hidden"
             onKeyDown={(event) => {
               // The ComboBox doesn't auto-focus the single "go to" row, so
               // Enter alone wouldn't select it. Trigger the lookup directly
@@ -369,14 +369,14 @@ export function SearchBox({ mapRef, onSearchBroId }: SearchBoxProps) {
             }}
           />
           {(loading || isSearchingBroId) && (
-            <span className="pointer-events-none absolute top-1/2 right-1.5 -translate-y-1/2 text-[10px] text-gray-9">
+            <span className="pointer-events-none absolute inset-bs-1/2 inset-e-1.5 -translate-y-1/2 text-[10px] text-gray-9">
               …
             </span>
           )}
         </Group>
         <Popover className="w-(--trigger-width) rounded-sm bg-gray-1 shadow-lg">
           <ListBox<PdokSuggestion>
-            className="max-h-64 overflow-auto text-xs text-gray-12 outline-none"
+            className="max-h-64 overflow-auto text-xs text-gray-12 outline-hidden"
             renderEmptyState={() => (
               <div className="px-2.5 py-1.5 text-gray-9">
                 {emptyStateMessage()}
@@ -389,7 +389,7 @@ export function SearchBox({ mapRef, onSearchBroId }: SearchBoxProps) {
                 <ListBoxItem
                   id={item.id}
                   textValue={item.label}
-                  className="flex cursor-pointer items-center gap-1.5 border-b border-gray-4 px-2.5 py-1.5 outline-none data-focused:bg-green-2 data-selected:bg-green-2"
+                  className="flex cursor-pointer items-center gap-1.5 border-be border-gray-4 px-2.5 py-1.5 outline-hidden data-focused:bg-green-2 data-selected:bg-green-2"
                 >
                   {isBroRow ? (
                     <BroResultMarker
@@ -404,13 +404,13 @@ export function SearchBox({ mapRef, onSearchBroId }: SearchBoxProps) {
                   <span className="min-w-0 flex-1 truncate">{item.label}</span>
                   {isBroRow ? (
                     <kbd
-                      className="ml-auto shrink-0 rounded-sm border border-gray-6 px-1 text-[10px] leading-4 text-gray-11"
+                      className="ms-auto shrink-0 rounded-sm border border-gray-6 px-1 text-[10px] leading-4 text-gray-11"
                       title={t("mapSearchEnterToLocate")}
                     >
                       ↵
                     </kbd>
                   ) : (
-                    <span className="ml-1.5 shrink-0 text-[10px] text-gray-9">
+                    <span className="ms-1.5 shrink-0 text-[10px] text-gray-9">
                       {item.type}
                     </span>
                   )}
@@ -421,12 +421,12 @@ export function SearchBox({ mapRef, onSearchBroId }: SearchBoxProps) {
         </Popover>
       </ComboBox>
       {notFound && (
-        <p className="px-1 pt-1 text-[11px] text-red-600">
+        <p className="px-1 pbs-1 text-[11px] text-red-600">
           {t("mapSearchBroIdNotFound", { broId })}
         </p>
       )}
       {!notFound && partialBroId && (
-        <p className="px-1 pt-1 text-[11px] text-gray-11">
+        <p className="px-1 pbs-1 text-[11px] text-gray-11">
           {t("mapSearchBroIdProgress", {
             prefix: partialBroId.prefix,
             digits: partialBroId.digits,
@@ -517,7 +517,7 @@ export function MapLayersPanel({
           value: definition.id,
           label: t(definition.labelKey),
         }))}
-        className="border-t border-gray-5 pt-1"
+        className="border-bs border-gray-5 pbs-1"
       />
     </div>
   );
@@ -569,7 +569,7 @@ function LegendDot({
         <polygon
           points="1,2 11,2 6,10.5"
           fill={color}
-          stroke="rgba(0,0,0,0.25)"
+          stroke="oklch(0 0 none / 0.25)"
           strokeWidth={1}
           strokeLinejoin="round"
         />
@@ -584,8 +584,8 @@ function LegendDot({
         width: 10,
         height: 10,
         backgroundColor: color,
-        border: "1px solid #ffffff",
-        boxShadow: "0 0 0 1px rgba(0,0,0,0.25)",
+        border: "1px solid oklch(1 0 none)",
+        boxShadow: "0 0 0 1px oklch(0 0 none / 0.25)",
       }}
     />
   );

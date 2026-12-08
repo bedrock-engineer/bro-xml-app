@@ -44,7 +44,7 @@ function SortIndicator({ column, sortDescriptor }: SortIndicatorProps) {
     sortDescriptor.direction === "ascending" ? ChevronUpIcon : ChevronDownIcon;
 
   return (
-    <Icon size={14} className={`inline ml-1 ${isActive ? "" : "opacity-0"}`} />
+    <Icon size={14} className={`inline ms-1 ${isActive ? "" : "opacity-0"}`} />
   );
 }
 

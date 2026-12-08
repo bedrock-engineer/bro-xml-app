@@ -268,7 +268,7 @@ function BoreIntervalCoverageCard({
         containerRef={containerRef}
       />
 
-      <Legend className="mt-2">
+      <Legend className="mbs-2">
         {lanes.map((lane) => (
           <LegendItem key={lane.label} color={lane.color} label={lane.label} />
         ))}

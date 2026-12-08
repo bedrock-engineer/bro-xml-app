@@ -19,7 +19,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="site-footer-texture">
         <div className="site-footer-content">
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-(--space-xl) mb-(--space-l)">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-(--space-xl) mbe-(--space-l)">
             <div className="space-y-3">
               <h2>{t("about")}</h2>
               <p>{site.copy[locale].description}</p>
@@ -34,7 +34,7 @@ export function SiteFooter() {
 
             <div>
               <h2>{t("contact")}</h2>
-              <p className="mb-3">
+              <p className="mbe-3">
                 {t("needSimilarApp")} {t("contactUs")}:
               </p>
               <ul className="space-y-1">
@@ -51,7 +51,7 @@ export function SiteFooter() {
                 </li>
               </ul>
 
-              <p className="mt-4 mb-3">{t("feedbackOrRequests")}</p>
+              <p className="mbs-4 mbe-3">{t("feedbackOrRequests")}</p>
               <ul className="space-y-1">
                 <li>
                   <Link to="/feedback">
@@ -91,7 +91,7 @@ export function SiteFooter() {
             </div>
           </div>
 
-          <div className="border-t border-(--color-footer-border) pt-6 space-y-2 text-xs">
+          <div className="border-bs border-(--color-footer-border) pbs-6 space-y-2 text-xs">
             <p>{t("disclaimer")}</p>
             <p>© {new Date().getFullYear()} Bedrock Technologies B.V.</p>
           </div>

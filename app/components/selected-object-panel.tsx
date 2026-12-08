@@ -109,7 +109,7 @@ export const SelectedObjectPanel = memo(function SelectedObjectPanel({
     <div className="space-y-6 max-w-full">
       {warnings.length > 0 && (
         <div className="p-4 bg-amber-50 border border-amber-200 rounded-sm">
-          <h2 className="text-amber-800 font-semibold mb-2">
+          <h2 className="text-amber-800 font-semibold mbe-2">
             {t("warning", { count: warnings.length })}
           </h2>
 

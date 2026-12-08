@@ -47,8 +47,8 @@ export function MapSection({
   const { t } = useTranslation();
 
   return (
-    <div className="mb-6 mt-2">
-      <h2 className="heading-4 mb-1">{t("map")}</h2>
+    <div className="mbe-6 mbs-2">
+      <h2 className="heading-4 mbe-1">{t("map")}</h2>
 
       <ErrorBoundary
         fallback={
@@ -76,7 +76,7 @@ export function MapSection({
       </ErrorBoundary>
 
       {pendingBroId !== null && (
-        <p className="text-xs text-green-11 mb-1">
+        <p className="text-xs text-green-11 mbe-1">
           {t("fetchingFromBro", { broIds: pendingBroId })}
         </p>
       )}

@@ -43,19 +43,19 @@ export function TriaxialTestsDisplay({
 
   return (
     <div className="border border-gray-5 rounded-sm p-4">
-      <h4 className="font-medium mb-3">{t("triaxialTests")}</h4>
+      <h4 className="font-medium mbe-3">{t("triaxialTests")}</h4>
 
-      <p className="text-sm text-gray-11 mb-4">
+      <p className="text-sm text-gray-11 mbe-4">
         {tests.length} {t("testsPerformed")}
       </p>
 
       {testsWithData.length > 0 && (
         <>
           {/* Two charts side by side */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mbe-4">
             {/* Stress-strain chart */}
             <div>
-              <h5 className="text-sm font-medium mb-2 text-center">
+              <h5 className="text-sm font-medium mbe-2 text-center">
                 {t("stressStrainCurves")}
               </h5>
 
@@ -71,7 +71,7 @@ export function TriaxialTestsDisplay({
             {/* Mohr circles chart */}
             {mohrCircles.length > 0 && (
               <div>
-                <h5 className="text-sm font-medium mb-2 text-center">
+                <h5 className="text-sm font-medium mbe-2 text-center">
                   {t("mohrCircles")}
                 </h5>
 
@@ -91,7 +91,7 @@ export function TriaxialTestsDisplay({
             {/* Pore pressure chart (undrained tests) */}
             {hasPorePressureData && (
               <div>
-                <h5 className="text-sm font-medium mb-2 text-center">
+                <h5 className="text-sm font-medium mbe-2 text-center">
                   {t("porePressure")}
                 </h5>
 
@@ -108,7 +108,7 @@ export function TriaxialTestsDisplay({
             {/* Effective stress paths (needs pore pressure) */}
             {hasPorePressureData && (
               <div>
-                <h5 className="text-sm font-medium mb-2 text-center">
+                <h5 className="text-sm font-medium mbe-2 text-center">
                   {t("effectiveStressPaths")}
                 </h5>
 
@@ -124,7 +124,7 @@ export function TriaxialTestsDisplay({
           </div>
 
           {/* Legend */}
-          <div className="flex flex-wrap gap-4 justify-center text-sm mb-4">
+          <div className="flex flex-wrap gap-4 justify-center text-sm mbe-4">
             {testsWithData.map((test, index) => {
               const cellPressure =
                 test.loadStage?.shearStressChangeDuringLoading[0]?.cellPressure;
@@ -153,7 +153,7 @@ export function TriaxialTestsDisplay({
       )}
 
       {/* Test details */}
-      <div className="mt-4 space-y-3">
+      <div className="mbs-4 space-y-3">
         {tests.map((test, index) => {
           const circle = mohrCircles.find((c) => c.testIndex === index);
           const saturation = test.saturationStageAtLoading;
@@ -161,7 +161,7 @@ export function TriaxialTestsDisplay({
           const specimen = test.madeSpecimenForLoading;
           return (
             <div key={index} className="p-3 bg-gray-2 rounded-sm text-sm">
-              <div className="flex items-center gap-2 mb-2">
+              <div className="flex items-center gap-2 mbe-2">
                 <div
                   aria-hidden="true"
                   className="size-3 rounded-full"

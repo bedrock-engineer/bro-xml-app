@@ -99,14 +99,14 @@ export function BasicDeterminationsDepthPlots({
 
   return (
     <div className="border border-gray-5 rounded-sm p-4">
-      <h4 className="font-medium mb-3">{t("depthProfiles")}</h4>
+      <h4 className="font-medium mbe-3">{t("depthProfiles")}</h4>
 
       <SummaryTable
         intervals={intervals}
         determinations={availableDeterminations}
       />
 
-      <div className="mt-4 overflow-x-auto">
+      <div className="mbs-4 overflow-x-auto">
         <PlotFigure
           render={() =>
             buildDepthProfilesPlot({
@@ -145,10 +145,10 @@ function SummaryTable({ intervals, determinations }: SummaryTableProps) {
     <div className="overflow-x-auto">
       <table className="w-full text-sm border-collapse">
         <thead>
-          <tr className="border-b border-gray-6">
+          <tr className="border-be border-gray-6">
             <th
               scope="col"
-              className="py-2 px-2 text-left text-gray-11 font-medium"
+              className="py-2 px-2 text-start text-gray-11 font-medium"
             >
               {t("depth")} (m)
             </th>
@@ -156,7 +156,7 @@ function SummaryTable({ intervals, determinations }: SummaryTableProps) {
               <th
                 key={det.key}
                 scope="col"
-                className="py-2 px-2 text-right text-gray-11 font-medium"
+                className="py-2 px-2 text-end text-gray-11 font-medium"
               >
                 {det.label}
                 <br />
@@ -167,7 +167,7 @@ function SummaryTable({ intervals, determinations }: SummaryTableProps) {
         </thead>
         <tbody>
           {intervalsWithData.map((interval, index) => (
-            <tr key={index} className="border-b border-gray-4">
+            <tr key={index} className="border-be border-gray-4">
               <td className="py-2 px-2 font-mono text-gray-12">
                 {interval.beginDepth?.value.toFixed(2) ?? "–"} –{" "}
                 {interval.endDepth?.value.toFixed(2) ?? "–"}
@@ -175,7 +175,7 @@ function SummaryTable({ intervals, determinations }: SummaryTableProps) {
               {determinations.map((det) => {
                 const value = det.getValue(interval);
                 return (
-                  <td key={det.key} className="py-2 px-2 text-right font-mono">
+                  <td key={det.key} className="py-2 px-2 text-end font-mono">
                     {value == null ? "–" : value.toFixed(2)}
                   </td>
                 );

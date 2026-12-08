@@ -54,9 +54,9 @@ export function CookieBanner() {
   return (
     <Dialog
       aria-label={t("cookieBannerLabel")}
-      className="fixed bottom-4 left-4 z-50 max-w-xs bg-gray-1 border border-gray-4 rounded-sm shadow-(--shadow-md) p-4 outline-none"
+      className="fixed inset-be-4 inset-s-4 z-50 max-w-xs bg-gray-1 border border-gray-4 rounded-sm shadow-(--shadow-md) p-4 outline-hidden"
     >
-      <p className="text-sm text-gray-12 mb-3">{t("cookieBannerText")}</p>
+      <p className="text-sm text-gray-12 mbe-3">{t("cookieBannerText")}</p>
       <div className="flex gap-2">
         <Button
           className="cta-button flex-1 px-3 py-2 text-sm"

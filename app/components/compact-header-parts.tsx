@@ -25,9 +25,9 @@ export function CompactHeaderWrapper({
   const { t } = useTranslation();
 
   return (
-    <div className="bg-gray-1 border border-gray-5 rounded-sm p-4 mb-6">
+    <div className="bg-gray-1 border border-gray-5 rounded-sm p-4 mbe-6">
       {/* The object's name heads the detail column; card titles are h3 */}
-      <div className="flex items-center gap-1 mb-3">
+      <div className="flex items-center gap-1 mbe-3">
         <h2 className="heading-4">{testId ?? t("unknownTest")}</h2>
         {testId && (
           <CopyButton value={testId} label={t("copyTestId")} field="test_id" />
@@ -36,7 +36,7 @@ export function CompactHeaderWrapper({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 text-sm">
         {children}
       </div>
-      {actions && <div className="flex flex-wrap gap-2 mt-4">{actions}</div>}
+      {actions && <div className="flex flex-wrap gap-2 mbs-4">{actions}</div>}
     </div>
   );
 }
@@ -248,7 +248,7 @@ export function LocationDisplay({ location }: LocationDisplayProps) {
 
         {wgs84 && (
           <>
-            <div className="mt-2">
+            <div className="mbs-2">
               <span className="font-semibold">WGS84</span>
               <span className="text-gray-9 text-sm"> (EPSG:4326)</span>
             </div>

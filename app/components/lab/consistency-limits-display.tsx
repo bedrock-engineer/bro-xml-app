@@ -27,7 +27,7 @@ export function ConsistencyLimitsDisplay({
 
   return (
     <div className="border border-gray-5 rounded-sm p-4">
-      <h4 className="font-medium mb-3">{t("atterbergLimits")}</h4>
+      <h4 className="font-medium mbe-3">{t("atterbergLimits")}</h4>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Values table */}
@@ -35,40 +35,40 @@ export function ConsistencyLimitsDisplay({
           <table className="w-full text-sm">
             <tbody>
               {data.liquidLimit !== null && (
-                <tr className="border-b border-gray-4">
+                <tr className="border-be border-gray-4">
                   <th
                     scope="row"
-                    className="py-2 text-left font-normal text-gray-11"
+                    className="py-2 text-start font-normal text-gray-11"
                   >
                     {t("liquidLimit")} (LL)
                   </th>
-                  <td className="py-2 text-right font-mono">
+                  <td className="py-2 text-end font-mono">
                     {formatMeasure(data.liquidLimit, 1)}
                   </td>
                 </tr>
               )}
               {data.plasticLimit !== null && (
-                <tr className="border-b border-gray-4">
+                <tr className="border-be border-gray-4">
                   <th
                     scope="row"
-                    className="py-2 text-left font-normal text-gray-11"
+                    className="py-2 text-start font-normal text-gray-11"
                   >
                     {t("plasticLimit")} (PL)
                   </th>
-                  <td className="py-2 text-right font-mono">
+                  <td className="py-2 text-end font-mono">
                     {formatMeasure(data.plasticLimit, 1)}
                   </td>
                 </tr>
               )}
               {data.plasticityIndex !== null && (
-                <tr className="border-b border-gray-4">
+                <tr className="border-be border-gray-4">
                   <th
                     scope="row"
-                    className="py-2 text-left font-normal text-gray-11"
+                    className="py-2 text-start font-normal text-gray-11"
                   >
                     {t("plasticityIndex")} (PI)
                   </th>
-                  <td className="py-2 text-right font-mono">
+                  <td className="py-2 text-end font-mono">
                     {formatMeasure(data.plasticityIndex, 1)}
                   </td>
                 </tr>

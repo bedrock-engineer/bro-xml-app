@@ -17,6 +17,16 @@
    A local copy until the tokens are published. */
 @import "./styles/bedrock-tokens.css";
 
+/* Tailwind's hover: only checks (hover: hover); also require a fine pointer so
+   a tap on a hybrid touch device doesn't leave the hover state stuck */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
 @theme {
   /* Tailwind's greys, greens and teals give way to the Bedrock scales below,
      so an off-brand bg-slate-100 or text-emerald-700 doesn't exist. Red and
@@ -112,7 +122,7 @@
   --radius-lg: var(--border-radius-lg);
 }
 
-/* Layered, so Tailwind utilities (outline-none, bg-white …) still win */
+/* Layered, so Tailwind utilities (outline-hidden, bg-white …) still win */
 @layer base {
   :root {
     /* Native checkboxes, radios and range inputs in the brand colour */
@@ -249,8 +259,8 @@ a,
   mask-image: linear-gradient(
     to right,
     transparent,
-    #000 var(--fade-start),
-    #000 calc(100% - var(--fade-end)),
+    oklch(0 0 none) var(--fade-start),
+    oklch(0 0 none) calc(100% - var(--fade-end)),
     transparent
   );
 }
@@ -261,25 +271,24 @@ a,
     content: "";
     z-index: 9999;
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+    inset-block-start: 0;
+    inset-inline: 0;
     height: env(safe-area-inset-top);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     mask: linear-gradient(
       to bottom,
-      black,
-      black 50%,
-      rgba(0, 0, 0, 0.7) 75%,
-      rgba(0, 0, 0, 0) 100%
+      oklch(0 0 none),
+      oklch(0 0 none) 50%,
+      oklch(0 0 none / 0.7) 75%,
+      oklch(0 0 none / 0) 100%
     );
     -webkit-mask: linear-gradient(
       to bottom,
-      black,
-      black 50%,
-      rgba(0, 0, 0, 0.7) 75%,
-      rgba(0, 0, 0, 0) 100%
+      oklch(0 0 none),
+      oklch(0 0 none) 50%,
+      oklch(0 0 none / 0.7) 75%,
+      oklch(0 0 none / 0) 100%
     );
   }
 }
@@ -349,7 +358,7 @@ a,
 
 /* File Table styles */
 .file-table-dropzone {
-  margin-bottom: var(--spacing-4);
+  margin-block-end: var(--spacing-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background-color: var(--color-surface);
@@ -365,26 +374,26 @@ a,
 }
 
 .file-table-header {
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-block-end: 1px solid var(--color-border-subtle);
 }
 
 .file-table-column {
-  text-align: left;
+  text-align: start;
   background-color: var(--color-surface-raised);
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-block-end: 1px solid var(--color-border-subtle);
   padding-block: 4px;
   padding-inline: 4px;
   font-weight: var(--font-normal);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
   position: sticky;
-  top: 0;
+  inset-block-start: 0;
   z-index: 2;
   white-space: nowrap;
 }
 
 .file-table-row {
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-block-end: 1px solid var(--color-border-subtle);
   cursor: pointer;
   transition: background-color var(--duration-instant);
 
@@ -393,6 +402,10 @@ a,
     &:hover {
       background-color: var(--green-2);
     }
+  }
+
+  &[data-pressed] {
+    background-color: var(--green-3);
   }
 
   &[data-selected] {
@@ -427,6 +440,10 @@ a,
 
   @media (pointer: coarse) {
     text-decoration-line: underline;
+  }
+
+  &:active {
+    color: var(--green-12);
   }
 }
 
@@ -536,14 +553,16 @@ a,
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-md);
-  outline: none;
+  outline: 2px solid transparent;
 
-  &[data-entering] {
-    animation: popover-slide var(--duration-fast) ease-out;
-  }
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-entering] {
+      animation: popover-slide var(--duration-fast) ease-out;
+    }
 
-  &[data-exiting] {
-    animation: popover-slide var(--duration-fast) ease-in reverse;
+    &[data-exiting] {
+      animation: popover-slide var(--duration-fast) ease-out reverse;
+    }
   }
 }
 
@@ -559,7 +578,7 @@ a,
 }
 
 .split-button-menu {
-  outline: none;
+  outline: 2px solid transparent;
   padding: 4px;
   min-width: 120px;
 }
@@ -571,7 +590,7 @@ a,
   padding: 6px 8px;
   border-radius: var(--radius-xs);
   cursor: pointer;
-  outline: none;
+  outline: 2px solid transparent;
   font-size: var(--text-sm);
 
   &[data-focused] {

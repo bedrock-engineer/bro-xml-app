@@ -225,7 +225,7 @@ export function BHRGPlot({
 
       {/* Special indicators legend */}
       {(hasAnthropogenic || hasRooted) && (
-        <Legend className="mt-2">
+        <Legend className="mbs-2">
           {hasAnthropogenic && (
             <LegendItem color="#a0522d" label={t("anthropogenic")} />
           )}

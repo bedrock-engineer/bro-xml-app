@@ -32,7 +32,7 @@ export function HeaderSections({ sections }: HeaderSectionsProps) {
           <Heading>
             <Button
               slot="trigger"
-              className="w-full px-4 py-3 bg-gray-3 hover:bg-gray-4 flex items-center justify-between text-left transition-colors"
+              className="w-full px-4 py-3 bg-gray-3 hover:bg-gray-4 flex items-center justify-between text-start transition-colors"
             >
               <span className="font-medium text-gray-12">{section.title}</span>
               <span className="text-gray-11 data-expanded:hidden">+</span>

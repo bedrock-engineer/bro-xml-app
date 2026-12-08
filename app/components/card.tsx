@@ -8,5 +8,5 @@ export const Card = (props: PropsWithChildren) => (
 );
 
 export const CardTitle = (props: PropsWithChildren) => (
-  <h3 className="heading-4 mb-4" {...props} />
+  <h3 className="heading-4 mbe-4" {...props} />
 );

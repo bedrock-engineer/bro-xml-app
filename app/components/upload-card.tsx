@@ -19,7 +19,7 @@ export function UploadCard({
   const supportedTypesId = useId();
 
   return (
-    <div className="mb-8">
+    <div className="mbe-8">
       <FileTrigger
         acceptedFileTypes={[".xml", ".XML", ".gef", ".GEF"]}
         allowsMultiple
@@ -62,7 +62,7 @@ export function UploadCard({
         </Button>
       </FileTrigger>
 
-      <div className="text-xs mt-1 text-center">
+      <div className="text-xs mbs-1 text-center">
         <span className=" text-gray-11">{t("or")} </span>
         <Button className="link" onPress={onLoadSamples}>
           {t("loadSampleFiles")}
@@ -71,7 +71,7 @@ export function UploadCard({
 
       <p
         id={supportedTypesId}
-        className="text-xs mt-2 text-center text-gray-11"
+        className="text-xs mbs-2 text-center text-gray-11"
       >
         {t("supportedTypes")}
       </p>

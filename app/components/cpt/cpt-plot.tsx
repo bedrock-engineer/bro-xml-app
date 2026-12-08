@@ -78,7 +78,7 @@ export function CptPlots({
     <Card>
       <CardTitle>{t("graphs")}</CardTitle>
 
-      <div className="mb-4 grid gap-2">
+      <div className="mbe-4 grid gap-2">
         <div className="flex flex-wrap gap-x-6 gap-y-1">
           <RadioButtonGroup
             value={showClassic ? "classic" : "columns"}
@@ -130,14 +130,14 @@ export function CptPlots({
           isDisabled={showClassic}
           className="data-disabled:opacity-50"
         >
-          <Label className="block text-sm font-medium text-gray-12 mb-2">
+          <Label className="block text-sm font-medium text-gray-12 mbe-2">
             {t("columns")}
           </Label>
           <div className="flex flex-wrap gap-x-4 gap-y-1">
             {xAxisOptions.map((x) => (
               <CheckboxField key={x.key} value={x.key}>
                 <CheckboxButton className="flex items-center gap-2 group data-disabled:cursor-not-allowed">
-                  <div className="size-4 border-2 border-gray-6 rounded-sm flex items-center justify-center group-data-selected:bg-green-9 group-data-selected:border-green-9 group-data-hovered:border-gray-8 group-data-selected:group-data-hovered:bg-green-10 group-data-pressed:scale-95 transition-all">
+                  <div className="size-4 border-2 border-gray-6 rounded-sm flex items-center justify-center group-data-selected:bg-green-9 group-data-selected:border-green-9 group-data-hovered:border-gray-8 group-data-selected:group-data-hovered:bg-green-10 group-data-pressed:scale-95 transition-colors motion-safe:transition-[color,background-color,border-color,scale]">
                     <svg
                       viewBox="0 0 18 18"
                       className="size-3 fill-none stroke-white stroke-2 opacity-0 group-data-selected:opacity-100"
@@ -169,11 +169,11 @@ export function CptPlots({
               }}
               className="w-full max-w-2xs"
             >
-              <Label className="block text-sm font-medium text-gray-12 mb-1">
+              <Label className="block text-sm font-medium text-gray-12 mbe-1">
                 {t("yAxisVertical")}
               </Label>
 
-              <Button className="w-full px-3 py-2 bg-gray-1 border border-gray-6 rounded-sm text-sm text-gray-12 text-left flex justify-between items-center hover:bg-gray-2">
+              <Button className="w-full px-3 py-2 bg-gray-1 border border-gray-6 rounded-sm text-sm text-gray-12 text-start flex justify-between items-center hover:bg-gray-2">
                 <SelectValue />
                 <span aria-hidden="true">▼</span>
               </Button>
@@ -194,7 +194,7 @@ export function CptPlots({
             </Select>
           ) : (
             <div>
-              <span className="block text-sm font-medium text-gray-12 mb-1">
+              <span className="block text-sm font-medium text-gray-12 mbe-1">
                 {t("yAxisVertical")}
               </span>
 

@@ -33,7 +33,7 @@ import {
 } from "~/types/bro-route";
 import { broIdPattern } from "~/util/bro-id";
 import { downloadFile } from "~/util/download";
-import { useSite } from "~/site/use-site";
+import { useLocale, useSite } from "~/site/use-site";
 import { recordLoadedFiles } from "~/util/person-file-stats";
 import { Card } from "./card";
 import { FileTable } from "./file-table";
@@ -439,8 +439,8 @@ export function App({ routeObject }: AppProps) {
     <div className="pancake">
       <SiteHeader isHome />
 
-      <main className="main-grid px-2 pt-6 pb-12">
-        <div className="mb-2">
+      <main className="main-grid px-2 pbs-6 pbe-12">
+        <div className="mbe-2">
           <UploadCard
             isPending={isPending}
             onFiles={(files) => {
@@ -456,8 +456,8 @@ export function App({ routeObject }: AppProps) {
           />
 
           {failedFiles.length > 0 && (
-            <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-sm">
-              <h2 className="text-red-800 font-semibold mb-2">
+            <div className="mbe-4 p-4 bg-red-50 border border-red-200 rounded-sm">
+              <h2 className="text-red-800 font-semibold mbe-2">
                 {t("failedToParse", { count: failedFiles.length })}
               </h2>
               <ul className="space-y-1">
@@ -532,7 +532,7 @@ export function App({ routeObject }: AppProps) {
 
           {Object.keys(broData).length > 0 && (
             <Button
-              className="button mt-2 ml-auto"
+              className="button mbs-2 ms-auto"
               onPress={() => {
                 const loadedFiles = Object.values(broData);
                 posthog.capture("files_cleared", {
@@ -643,30 +643,54 @@ function RouteLoadError({
 
 function MarketingMessage() {
   const { t } = useTranslation();
+  // The Dutch BRO/XML page speaks to this viewer's audience directly; there
+  // is no English version, so English visitors get the general services page
+  const servicesUrl =
+    useLocale() === "nl"
+      ? "https://bedrock.engineer/nl/bro-xml/"
+      : "https://bedrock.engineer/services/";
+
   return (
     <Card>
-      <p className="text-gray-11 mb-4">{t("uploadBroFile")}</p>
+      <p className="text-gray-11 mbe-4">{t("uploadBroFile")}</p>
 
-      <div className="text-sm text-gray-11">
-        <p className="mb-2">
-          {t("freeToolByBedrock")}{" "}
-          <a href="https://bedrock.engineer" className="link font-medium">
-            Bedrock.engineer
-          </a>
-          . {t("weBuild")}
+      <div className="border-bs border-gray-6 pbs-4 text-sm text-gray-11">
+        <a
+          href="https://bedrock.engineer"
+          className="mbe-3 inline-flex items-center gap-2 font-condensed text-xl leading-none text-gray-12 transition-colors hover:text-green-11 active:text-green-12"
+        >
+          <img
+            src="/bedrock.svg"
+            width={29}
+            height={32}
+            alt=""
+            className="h-[1.6em] w-auto flex-none"
+          />
+          Bedrock.engineer
+        </a>
+
+        <p className="mbe-2 font-medium text-gray-12">
+          {t("emptyStateTagline")}
         </p>
-
-        <ul className="list-disc list-inside space-y-1 ">
-          <li>{t("customWebApps")}</li>
-          <li>{t("broXmlPdfReports")}</li>
-          <li>{t("bimCadIntegrations")}</li>
-          <li>{t("pythonAutomation")}</li>
+        <ul className="mbe-3 list-disc list-inside space-y-1">
+          <li>{t("emptyStateBullet1")}</li>
+          <li>{t("emptyStateBullet2")}</li>
+          <li>{t("emptyStateBullet3")}</li>
+          <li>{t("emptyStateBullet4")}</li>
         </ul>
 
-        <p className="mt-3">
-          {t("emptyStateContact")}{" "}
+        <p className="flex flex-wrap gap-x-4 gap-y-1">
+          <a href={servicesUrl} className="link font-medium">
+            {t("emptyStateServices")}
+          </a>
+          <a
+            href="https://bedrock.engineer/demos/"
+            className="link font-medium"
+          >
+            {t("emptyStateDemos")}
+          </a>
           <a href="mailto:info@bedrock.engineer" className="link font-medium">
-            {t("contactUs")} info@bedrock.engineer
+            {t("emptyStateContact")}
           </a>
         </p>
       </div>

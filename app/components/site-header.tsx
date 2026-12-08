@@ -30,7 +30,7 @@ export function SiteHeader({ isHome = false }: SiteHeaderProps) {
   const appTitle = site.copy[locale].appTitle;
 
   return (
-    <header className="sticky top-0 z-[100] border-b border-gray-4 bg-gray-1">
+    <header className="sticky inset-bs-0 z-[100] border-be border-gray-4 bg-gray-1">
       <div className="mx-auto flex max-w-[1800px] items-center gap-2 px-2 py-(--space-xs)">
         <div className="flex min-w-0 me-auto items-center gap-2 font-condensed text-xl leading-tight">
           {/* The company mark goes to the company site */}

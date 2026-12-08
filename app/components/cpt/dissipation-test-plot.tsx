@@ -48,12 +48,12 @@ export function DissipationTestPlots({
         {tests.map((test, index) => {
           return (
             <div key={index}>
-              <h4 className="text-sm font-medium text-gray-12 mb-2">
+              <h4 className="text-sm font-medium text-gray-12 mbe-2">
                 {t("dissipationTestAtDepth", {
                   depth: test.penetrationLength?.value ?? "?",
                 })}
                 {test.phenomenonTime && (
-                  <span className="text-gray-11 ml-2">
+                  <span className="text-gray-11 ms-2">
                     ({new Date(test.phenomenonTime).toLocaleDateString()})
                   </span>
                 )}
@@ -227,7 +227,7 @@ function DissipationPlot({ test, filename }: DissipationPlotProps) {
         }}
         label={t("timeScale")}
         options={options}
-        className="mb-3 text-sm text-gray-12"
+        className="mbe-3 text-sm text-gray-12"
       />
       <PlotFigure
         render={render}

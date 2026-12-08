@@ -12,7 +12,7 @@ export default {
     // File actions
     chooseFiles: "Kies BRO XML- of GEF-bestanden",
     dropFilesHere:
-      "Sleep BRO XML- of GEF-bestanden hierheen, of selecteer onderzoekspunten op de kaart",
+      "Sleep BRO XML- of GEF-bestanden hierheen, of selecteer BRO onderzoekspunten op de kaart",
     loadSampleFiles: "laad voorbeeldbestanden",
     supportedTypes:
       "Ondersteunt CPT-, BHR-GT-, BHR-G-, GMW- en GLD-registraties, en GEF-sonderingen, -boringen en -dissipatieproeven.",
@@ -686,16 +686,23 @@ export default {
     contactUs: "Neem contact op",
 
     // Empty state CTA
-    freeToolByBedrock: "Gratis tool van",
-    weBuild: "Wij bouwen:",
+    emptyStateTagline:
+      "Bedrock.engineer is een softwarestudio voor ondergronddata.",
+    emptyStateBullet1:
+      "3D-webviewers voor boringen, sonderingen en ondergrondmodellen",
+    emptyStateBullet2:
+      "Geotechnische data in BIM en CAD (Civil 3D, Revit, Rhino)",
+    emptyStateBullet3: "Python-automatisering voor BRO-data en rapportage",
+    emptyStateBullet4: "Open standaarden, zodat je data van jou blijft",
+    emptyStateServices: "Wat we bouwen",
+    emptyStateDemos: "Bekijk demo's",
     customWebApps:
       "Webapps op maat voor BRO/XML dataverwerking en visualisatie",
-    broXmlPdfReports: "Geautomatiseerde PDF-rapportage vanuit BRO/XML",
     pythonAutomation:
       "Python scripts voor geautomatiseerde BRO data-extractie, analyse en rapportage",
     bimCadIntegrations:
       "Geotechnische data-integratie in BIM software zoals Civil3D, Revit, Rhino3D, en Grasshopper",
-    emptyStateContact: "Geïnteresseerd?",
+    emptyStateContact: "Neem contact op",
 
     // Disclaimer
     disclaimer:
@@ -800,17 +807,23 @@ export default {
       "We gebruiken PostHog voor anonieme gebruiksstatistieken en foutrapportage. Cookies worden alleen geplaatst als je die accepteert in de cookiebanner; anders wordt er niets op je apparaat opgeslagen",
     privacyBullet2: "Kan geinstalleerd worden en offline gebruikt worden",
     aboutBro: "Wat is de BRO?",
+    bro: "De BRO",
     aboutBroDescription:
-      "De Basisregistratie Ondergrond (BRO) is het Nederlandse nationale register voor ondergrondgegevens. Het bevat geotechnische en geologische gegevens van grondonderzoeken, een waardevolle bron voor bouw-, infrastructuur- en milieuprojecten in Nederland.",
+      "is het Nederlandse nationale register voor ondergrondgegevens. Het bevat geotechnische en geologische gegevens van grondonderzoeken, een waardevolle bron voor bouw-, infrastructuur- en milieuprojecten in Nederland.",
     visitBroLoket: "Bezoek BRO Loket",
     getBroXmlTitle: "Hoe kom je aan BRO XML-bestanden?",
     getBroXmlLoket:
       "Zoek objecten op in het BRO Loket en download ze als XML. De viewer leest die bestanden ongewijzigd in.",
     getBroXmlDirect:
       "Of sla het downloaden over: plak een BRO-ID in het zoekveld op de kaart, of open het via de URL, en de viewer haalt het object zelf op.",
+    aboutGef: "Wat is GEF?",
+    aboutGefDescription:
+      "Het Geotechnical Exchange Format (GEF) is een verouderd tekstformaat voor sonderingen, boorstaten en labproeven. Het bestond al voor de BRO en is nog steeds het formaat waarin veel Nederlandse aannemers en laboratoria hun gegevens aanleveren. Sleep een GEF-bestand op de viewer en hij leest het in.",
+    readAboutGefCpt: "GEF-CPT: het formaat voor sonderingen",
+    readAboutGefBore: "GEF-BORE: het formaat voor boorstaten",
     aboutBedrock: "Over Bedrock.engineer",
     aboutBedrockDescription:
-      "Bedrock.engineer bouwt tools en software voor geotechnisch ingenieurs. Wij zijn gespecialiseerd in:",
+      "Bedrock.engineer is een softwarestudio voor ondergronddata.. Wij zijn gespecialiseerd in:",
     backToViewer: "Terug naar viewer",
     giveFeedback: "Geef feedback",
 

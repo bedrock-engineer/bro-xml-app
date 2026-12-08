@@ -34,7 +34,7 @@ export function SpecimenTable({ specimens }: SpecimenTableProps) {
       <CardTitle>{t("specimensCount", { count: specimens.length })}</CardTitle>
 
       {remarks.length > 0 && (
-        <ul className="mb-4 list-disc list-inside text-sm text-gray-12">
+        <ul className="mbe-4 list-disc list-inside text-sm text-gray-12">
           {remarks.map((remark, index) => (
             <li key={index}>{remark}</li>
           ))}
@@ -44,7 +44,7 @@ export function SpecimenTable({ specimens }: SpecimenTableProps) {
       <div className="overflow-x-auto">
         <table className="w-full text-sm border-collapse tabular-nums">
           <thead>
-            <tr className="border-b border-gray-6 text-left">
+            <tr className="border-be border-gray-6 text-start">
               <th scope="col" className={th}>
                 #
               </th>
@@ -54,10 +54,10 @@ export function SpecimenTable({ specimens }: SpecimenTableProps) {
               <th scope="col" className={th}>
                 {t("depthRange")} (m)
               </th>
-              <th scope="col" className={`${th} text-right`}>
+              <th scope="col" className={`${th} text-end`}>
                 {t("diameterSampleMm")}
               </th>
-              <th scope="col" className={`${th} text-right`}>
+              <th scope="col" className={`${th} text-end`}>
                 {t("diameterApparatusMm")}
               </th>
               <th scope="col" className={th}>
@@ -78,7 +78,7 @@ export function SpecimenTable({ specimens }: SpecimenTableProps) {
             {specimens.map((specimen) => (
               <tr
                 key={specimen.specimenNumber}
-                className="border-b border-gray-4 last:border-0"
+                className="border-be border-gray-4 last:border-0"
               >
                 <td className={td}>{specimen.specimenNumber}</td>
                 <td className={td}>{specimen.monstercode ?? "–"}</td>
@@ -86,10 +86,10 @@ export function SpecimenTable({ specimens }: SpecimenTableProps) {
                   {specimen.depthTop.toFixed(2)} –{" "}
                   {specimen.depthBottom.toFixed(2)}
                 </td>
-                <td className={`${td} text-right`}>
+                <td className={`${td} text-end`}>
                   {specimen.diameterMonster ?? "–"}
                 </td>
-                <td className={`${td} text-right`}>
+                <td className={`${td} text-end`}>
                   {specimen.diameterMonstersteekapparaat ?? "–"}
                 </td>
                 <td className={`${td} whitespace-nowrap`}>

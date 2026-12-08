@@ -307,12 +307,12 @@ function ColumnTable({ columns, minMax }: ColumnTableProps) {
     <table className="tabular-nums">
       <thead>
         <tr>
-          <th className={`${cell} text-left`}>{t("name")}</th>
-          <th className={`${cell} text-left`}>{t("unit")}</th>
+          <th className={`${cell} text-start`}>{t("name")}</th>
+          <th className={`${cell} text-start`}>{t("unit")}</th>
           {minMax.size > 0 && (
             <>
-              <th className={`${cell} text-right`}>Min</th>
-              <th className={`${cell} text-right`}>Max</th>
+              <th className={`${cell} text-end`}>Min</th>
+              <th className={`${cell} text-end`}>Max</th>
             </>
           )}
         </tr>
@@ -326,8 +326,8 @@ function ColumnTable({ columns, minMax }: ColumnTableProps) {
               <td className={cell}>{column.unit}</td>
               {minMax.size > 0 && (
                 <>
-                  <td className={`${cell} text-right`}>{range?.min}</td>
-                  <td className={`${cell} text-right`}>{range?.max}</td>
+                  <td className={`${cell} text-end`}>{range?.min}</td>
+                  <td className={`${cell} text-end`}>{range?.max}</td>
                 </>
               )}
             </tr>
@@ -468,10 +468,10 @@ function childItems(headers: GefCptHeaders, t: TFunction): Array<HeaderItem> {
         <table className="tabular-nums">
           <thead>
             <tr>
-              <th className={`${cell} text-left`}>#</th>
-              <th className={`${cell} text-left`}>{t("reference")}</th>
-              <th className={`${cell} text-right`}>{t("depth")}</th>
-              <th className={`${cell} text-left`}>{t("description")}</th>
+              <th className={`${cell} text-start`}>#</th>
+              <th className={`${cell} text-start`}>{t("reference")}</th>
+              <th className={`${cell} text-end`}>{t("depth")}</th>
+              <th className={`${cell} text-start`}>{t("description")}</th>
             </tr>
           </thead>
           <tbody>
@@ -479,7 +479,7 @@ function childItems(headers: GefCptHeaders, t: TFunction): Array<HeaderItem> {
               <tr key={child.index}>
                 <td className={cell}>{child.index}</td>
                 <td className={cell}>{child.reference}</td>
-                <td className={`${cell} text-right`}>
+                <td className={`${cell} text-end`}>
                   {child.value === undefined
                     ? ""
                     : `${child.value} ${child.unit ?? ""}`}

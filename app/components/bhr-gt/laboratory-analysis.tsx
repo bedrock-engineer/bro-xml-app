@@ -59,7 +59,7 @@ export function LaboratoryAnalysis({
       <CardTitle>{t("laboratoryAnalysis")}</CardTitle>
 
       {/* Analysis metadata */}
-      <div className="mb-4 p-3 bg-gray-2 rounded-sm text-sm">
+      <div className="mbe-4 p-3 bg-gray-2 rounded-sm text-sm">
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
           {analysis.analysisReportDate && (
             <>
@@ -87,7 +87,7 @@ export function LaboratoryAnalysis({
       />
 
       {/* Interval selector */}
-      <div className="mb-4 mt-6">
+      <div className="mbe-4 mbs-6">
         <Select
           value={selectedInterval}
           onChange={(key) => {
@@ -100,11 +100,11 @@ export function LaboratoryAnalysis({
           }}
           className="w-full max-w-md"
         >
-          <Label className="block text-sm font-medium text-gray-12 mb-1">
+          <Label className="block text-sm font-medium text-gray-12 mbe-1">
             {t("selectInterval")}
           </Label>
 
-          <Button className="w-full px-3 py-2 bg-gray-1 border border-gray-6 rounded-sm text-sm text-gray-12 text-left flex justify-between items-center hover:bg-gray-2">
+          <Button className="w-full px-3 py-2 bg-gray-1 border border-gray-6 rounded-sm text-sm text-gray-12 text-start flex justify-between items-center hover:bg-gray-2">
             <SelectValue />
             <span aria-hidden="true">▼</span>
           </Button>
@@ -154,7 +154,7 @@ function IntervalDetails({
     <div className="space-y-6">
       {/* Interval header */}
       <div className="p-3 bg-green-2 rounded-sm text-sm">
-        <h4 className="font-medium mb-2">
+        <h4 className="font-medium mbe-2">
           {t("interval")}: {interval.beginDepth?.value.toFixed(2) ?? "–"} -{" "}
           {formatMeasure(interval.endDepth, 2) ?? "–"}
         </h4>
@@ -342,18 +342,18 @@ function BasicDeterminationsTable({ interval }: BasicDeterminationsTableProps) {
 
   return (
     <div className="border border-gray-5 rounded-sm p-4">
-      <h4 className="font-medium mb-3">{t("basicDeterminations")}</h4>
+      <h4 className="font-medium mbe-3">{t("basicDeterminations")}</h4>
       <table className="w-full text-sm">
         <tbody>
           {rows.map((row, index) => (
-            <tr key={index} className="border-b border-gray-4 last:border-0">
+            <tr key={index} className="border-be border-gray-4 last:border-0">
               <th
                 scope="row"
-                className="py-2 text-left font-normal text-gray-11"
+                className="py-2 text-start font-normal text-gray-11"
               >
                 {row.label}
               </th>
-              <td className="py-2 text-right font-mono">{row.value}</td>
+              <td className="py-2 text-end font-mono">{row.value}</td>
             </tr>
           ))}
         </tbody>

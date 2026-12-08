@@ -90,11 +90,11 @@ export function TestConditions({ rows }: TestConditionsProps) {
   }
 
   return (
-    <details className="mt-3 text-sm">
+    <details className="mbs-3 text-sm">
       <summary className="cursor-pointer text-gray-11 hover:text-gray-12 select-none">
         {t("testConditions")} ({filled.length})
       </summary>
-      <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 pl-4">
+      <dl className="mbs-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 ps-4">
         <ConditionRows rows={filled} />
       </dl>
     </details>

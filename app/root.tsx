@@ -183,7 +183,7 @@ function ErrorFeedbackButton() {
       ref={buttonRef}
       type="button"
       hidden={!attached}
-      className="cta-button-secondary mt-4"
+      className="cta-button-secondary mbs-4"
     >
       {t("reportProblem")}
     </button>
@@ -209,7 +209,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <main className="pt-16 p-4 container mx-auto">
+    <main className="pbs-16 p-4 container mx-auto">
       <h1 className="heading-3">{message}</h1>
       <p>{details}</p>
       {!isNotFound && <ErrorFeedbackButton />}

@@ -171,7 +171,7 @@ export function RemovedLayersPlot({
     <Card>
       <CardTitle>{t("preExcavation")}</CardTitle>
 
-      <p className="text-sm text-gray-11 mb-4">
+      <p className="text-sm text-gray-11 mbe-4">
         {t("preExcavationDescription")}
       </p>
 
@@ -184,8 +184,8 @@ export function RemovedLayersPlot({
 
         <table className="text-sm">
           <thead>
-            <tr className="border-b border-gray-5 text-left text-gray-11">
-              <th className="py-2 pr-6 font-medium">{t("depthRange")} (m)</th>
+            <tr className="border-be border-gray-5 text-start text-gray-11">
+              <th className="py-2 pe-6 font-medium">{t("depthRange")} (m)</th>
               <th className="py-2 font-medium">{t("description")}</th>
             </tr>
           </thead>
@@ -193,9 +193,9 @@ export function RemovedLayersPlot({
             {sorted.map((layer) => (
               <tr
                 key={layer.sequenceNumber}
-                className="border-b border-gray-4 last:border-0"
+                className="border-be border-gray-4 last:border-0"
               >
-                <td className="py-2 pr-6 font-mono">
+                <td className="py-2 pe-6 font-mono">
                   {layer.upperBoundary.toFixed(2)} –{" "}
                   {layer.lowerBoundary.toFixed(2)}
                 </td>

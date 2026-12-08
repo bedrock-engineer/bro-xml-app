@@ -126,7 +126,7 @@ export function BhrgtDetailsTable({
     >
       {/* Column headers — a fixed band above the (flush) body. */}
       <div
-        className="grid items-end divide-x divide-gray-5 border-b border-gray-6 pb-0.5 text-[10px] font-semibold text-gray-11"
+        className="grid items-end divide-x divide-gray-5 border-be border-gray-6 pbe-0.5 text-[10px] font-semibold text-gray-11"
         style={{ height: DETAILS_HEADER_HEIGHT, gridTemplateColumns }}
         role="row"
       >
@@ -170,7 +170,7 @@ export function BhrgtDetailsTable({
           {rows.map(({ layer, byKey }) => (
             <div
               key={`${layer.upperBoundary}-${layer.lowerBoundary}`}
-              className="grid items-stretch divide-x divide-gray-5 border-t border-gray-5 text-[11px] leading-tight"
+              className="grid items-stretch divide-x divide-gray-5 border-bs border-gray-5 text-[11px] leading-tight"
               style={{ gridTemplateColumns, minHeight: ROW_MIN_HEIGHT }}
               role="row"
             >
@@ -241,8 +241,12 @@ export function BhrgtDetailsTable({
             return (
               <div
                 key={`${layer.upperBoundary}-${layer.lowerBoundary}`}
-                className="absolute inset-x-0 grid items-center overflow-hidden border-t border-gray-5 text-[11px] leading-tight"
-                style={{ top, height: rowHeight, gridTemplateColumns }}
+                className="absolute inset-x-0 grid items-center overflow-clip border-bs border-gray-5 text-[11px] leading-tight"
+                style={{
+                  insetBlockStart: top,
+                  height: rowHeight,
+                  gridTemplateColumns,
+                }}
                 role="row"
               >
                 <span

@@ -78,7 +78,7 @@ export function BROMap({
           portals.panel,
         )}
 
-      <p className="text-xs text-gray-11 mt-1">{t("mapPickHint")}</p>
+      <p className="text-xs text-gray-11 mbs-1">{t("mapPickHint")}</p>
     </>
   );
 }

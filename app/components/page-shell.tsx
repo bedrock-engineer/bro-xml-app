@@ -28,7 +28,7 @@ export function PageShell({ width = "2xl", children }: PageShellProps) {
       {width === "sections" ? (
         <main>{children}</main>
       ) : (
-        <main className={`${mainWidth[width]} mx-auto px-4 pt-8 pb-12`}>
+        <main className={`${mainWidth[width]} mx-auto px-4 pbs-8 pbe-12`}>
           {children}
         </main>
       )}

@@ -67,7 +67,7 @@ export function GmwSchematic({
         containerRef={containerRef}
       />
 
-      <Legend className="mt-2">
+      <Legend className="mbs-2">
         {legendEntries.map((entry) => (
           <LegendItem
             key={entry.label}

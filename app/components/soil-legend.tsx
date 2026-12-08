@@ -19,8 +19,8 @@ export function SoilLegend({ soils, idPrefix }: SoilLegendProps) {
   }
 
   return (
-    <div className="mt-4">
-      <h4 className="text-sm font-medium text-gray-12 mb-2">
+    <div className="mbs-4">
+      <h4 className="text-sm font-medium text-gray-12 mbe-2">
         {t("soilTypes")}
       </h4>
       <Legend>

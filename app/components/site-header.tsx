@@ -6,8 +6,8 @@ import { useLocale, useSite } from "~/site/use-site";
 
 interface SiteHeaderProps {
   /**
-   * On the home page the app title is the page's h1. Other pages have their
-   * own h1, so there the title is only a link home.
+   * On the home page the app title is the page's h1 and not a link. Other
+   * pages have their own h1, so there the title is a link home.
    */
   isHome?: boolean;
 }
@@ -27,38 +27,36 @@ export function SiteHeader({ isHome = false }: SiteHeaderProps) {
   const locale = useLocale();
   const fetcher = useFetcher();
 
-  const title = (
-    <Link
-      to="/"
-      className="group flex gap-2 items-center min-w-0 font-condensed text-xl leading-tight"
-    >
-      <img
-        src="/bedrock.svg"
-        width={24}
-        height={24}
-        alt=""
-        className="shrink-0"
-      />
-      <span className="hidden sm:inline text-gray-12 transition-colors group-hover:text-green-11">
-        Bedrock.engineer
-      </span>
-      <span aria-hidden="true" className="hidden sm:inline text-gray-7">
-        /
-      </span>
-      <span className="truncate text-gray-11 transition-colors group-hover:text-green-11">
-        {site.copy[locale].appTitle}
-      </span>
-    </Link>
-  );
+  const appTitle = site.copy[locale].appTitle;
 
   return (
     <header className="sticky top-0 z-[100] border-b border-gray-4 bg-gray-1">
       <div className="mx-auto flex max-w-[1800px] items-center gap-2 px-2 py-(--space-xs)">
-        {isHome ? (
-          <h1 className="min-w-0 me-auto">{title}</h1>
-        ) : (
-          <div className="min-w-0 me-auto">{title}</div>
-        )}
+        <div className="flex min-w-0 me-auto items-center gap-2 font-condensed text-xl leading-tight">
+          {/* The company mark goes to the company site */}
+          <a
+            href="https://bedrock.engineer"
+            className="flex shrink-0 items-center gap-2 text-gray-12 transition-colors hover:text-green-11"
+          >
+            <img src="/bedrock.svg" width={24} height={24} alt="" />
+            <span className="sr-only sm:not-sr-only">Bedrock.engineer</span>
+          </a>
+          <span aria-hidden="true" className="hidden sm:inline text-gray-7">
+            /
+          </span>
+          {/* The app title is the home page's h1; elsewhere it leads back
+              there. On the home page it is not a link to itself. */}
+          {isHome ? (
+            <h1 className="truncate text-gray-11">{appTitle}</h1>
+          ) : (
+            <Link
+              to="/"
+              className="truncate text-gray-11 transition-colors hover:text-green-11"
+            >
+              {appTitle}
+            </Link>
+          )}
+        </div>
 
         <nav
           aria-label={t("siteNavigation")}

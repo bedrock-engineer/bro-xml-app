@@ -5,6 +5,7 @@ import {
   type Key,
   type RefObject,
   useEffect,
+  useId,
   useRef,
   useState,
   useTransition,
@@ -469,6 +470,7 @@ export function MapLayersPanel({
 }: MapLayersPanelProps) {
   const { t } = useTranslation();
   const posthog = usePostHog();
+  const broHeadingId = useId();
 
   const toggleLayer = (layer: BROLocationLayer, visible: boolean) => {
     posthog.capture("layer_toggled", { layer, visible });
@@ -477,31 +479,36 @@ export function MapLayersPanel({
 
   return (
     <div className="rounded-sm border border-gray-6 bg-gray-1/90 px-2 py-1.5 text-xs space-y-1">
-      <LayerToggle
-        color={typeColors.CPT}
-        shape="triangle"
-        label={t("mapLegendCpt")}
-        checked={visibility.cpt}
-        onChange={(checked) => {
-          toggleLayer("cpt", checked);
-        }}
-      />
-      <LayerToggle
-        color={typeColors["BHR-GT"]}
-        label={t("mapLegendBhrgt")}
-        checked={visibility.bhrgt}
-        onChange={(checked) => {
-          toggleLayer("bhrgt", checked);
-        }}
-      />
-      <LayerToggle
-        color={typeColors["BHR-G"]}
-        label={t("mapLegendBhrg")}
-        checked={visibility.bhrg}
-        onChange={(checked) => {
-          toggleLayer("bhrg", checked);
-        }}
-      />
+      <div role="group" aria-labelledby={broHeadingId} className="space-y-1">
+        <span id={broHeadingId} className="block font-medium">
+          BRO
+        </span>
+        <LayerToggle
+          color={typeColors.CPT}
+          shape="triangle"
+          label={t("mapLegendCpt")}
+          checked={visibility.cpt}
+          onChange={(checked) => {
+            toggleLayer("cpt", checked);
+          }}
+        />
+        <LayerToggle
+          color={typeColors["BHR-GT"]}
+          label={t("mapLegendBhrgt")}
+          checked={visibility.bhrgt}
+          onChange={(checked) => {
+            toggleLayer("bhrgt", checked);
+          }}
+        />
+        <LayerToggle
+          color={typeColors["BHR-G"]}
+          label={t("mapLegendBhrg")}
+          checked={visibility.bhrg}
+          onChange={(checked) => {
+            toggleLayer("bhrg", checked);
+          }}
+        />
+      </div>
 
       <RadioButtonGroup
         value={basemap}
@@ -511,7 +518,7 @@ export function MapLayersPanel({
           });
           onBasemapChange(id);
         }}
-        aria-label={t("mapBasemapLabel")}
+        label={t("mapBasemapLabel")}
         orientation="vertical"
         options={basemaps.map((definition) => ({
           value: definition.id,

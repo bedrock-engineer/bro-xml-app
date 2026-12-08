@@ -1,7 +1,7 @@
 import * as Plot from "@observablehq/plot";
 import { prettifyBroCode } from "@bedrock-engineer/bro-xml-parser/reference-codes";
 import type { GLDObservation } from "~/types/bro-data";
-import { formatDate } from "~/util/format";
+import { formatDate } from "~/util/format-date";
 import {
   CHART_COLORS,
   createWatermarkMark,

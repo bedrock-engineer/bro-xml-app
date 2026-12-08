@@ -30,7 +30,7 @@ import {
   getQualityRegime,
   getReportDate,
 } from "~/types/bro-data";
-import { formatDate } from "~/util/format";
+import { formatDate } from "~/util/format-date";
 
 interface SortIndicatorProps {
   column: string;

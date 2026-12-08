@@ -17,7 +17,8 @@ import {
 import { useTranslation } from "react-i18next";
 import { Card, CardTitle } from "~/components/card";
 import { CodeValue } from "~/components/code-value";
-import { formatCode, formatDate, formatMeasure } from "~/util/format";
+import { formatCode, formatMeasure } from "~/util/format";
+import { formatDate } from "~/util/format-date";
 import {
   booleanRow,
   codedListRow,

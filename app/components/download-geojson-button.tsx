@@ -17,7 +17,7 @@ import {
 } from "~/types/bro-data";
 import { toWgs84 } from "~/util/coordinates";
 import { downloadFile } from "~/util/download";
-import { formatDate } from "~/util/format";
+import { formatDate } from "~/util/format-date";
 
 function createGeoJSON(broData: Record<string, LoadedData>): FeatureCollection {
   const features: Array<Feature> = [];

@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/react-router/cloudflare";
 import { type ComponentProps, lazy, Suspense, use } from "react";
-import { browser } from "react-dom";
+import { browser, preconnect } from "react-dom";
 import { ErrorBoundary } from "react-error-boundary";
 import { useTranslation } from "react-i18next";
 import type { LoadedData } from "~/types/bro-data";
@@ -45,6 +45,11 @@ export function MapSection({
   onSearchBroId,
 }: MapSectionProps) {
   const { t } = useTranslation();
+
+  // Open the tile connections while the map chunk is still loading. MapLibre
+  // fetches tiles with fetch(), so these are CORS (anonymous) connections.
+  preconnect("https://service.pdok.nl", { crossOrigin: "anonymous" });
+  preconnect("https://r2.eu.bedrock.engineer", { crossOrigin: "anonymous" });
 
   return (
     <div className="mbe-6 mbs-2">

@@ -2,6 +2,8 @@ import { usePostHog } from "@posthog/react";
 import type { TFunction } from "i18next";
 import { TrashIcon } from "lucide-react";
 import {
+  lazy,
+  Suspense,
   useEffect,
   useEffectEvent,
   useMemo,
@@ -38,10 +40,19 @@ import { recordLoadedFiles } from "~/util/person-file-stats";
 import { Card } from "./card";
 import { FileTable } from "./file-table";
 import { MapSection } from "./map-section";
-import { SelectedObjectPanel } from "./selected-object-panel";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 import { UploadCard } from "./upload-card";
+
+// The detail views pull in Observable Plot, d3 and every data type's plots
+// (~1.3 MB). None of it is needed until a file is open, so it is its own
+// chunk, preloaded once the browser is idle after the first render.
+const loadSelectedObjectPanel = () => import("./selected-object-panel");
+const SelectedObjectPanel = lazy(() =>
+  loadSelectedObjectPanel().then((module) => ({
+    default: module.SelectedObjectPanel,
+  })),
+);
 
 function translateError(error: string, t: TFunction): string {
   // Classified /:broId loader failures (the BRO's own rejection reasons are
@@ -192,6 +203,22 @@ export function App({ routeObject }: AppProps) {
   useEffect(() => {
     recordLoadedFiles(posthog, Object.values(broData));
   }, [broData, posthog]);
+
+  // Warm the detail-view chunk while the user is still choosing a file
+  useEffect(() => {
+    if ("requestIdleCallback" in globalThis) {
+      const id = requestIdleCallback(() => void loadSelectedObjectPanel(), {
+        timeout: 5000,
+      });
+      return () => {
+        cancelIdleCallback(id);
+      };
+    }
+    const id = setTimeout(() => void loadSelectedObjectPanel(), 2000);
+    return () => {
+      clearTimeout(id);
+    };
+  }, []);
 
   // Files opened with the installed app (the manifest's file_handlers)
   const onLaunchFiles = useEffectEvent((files: Array<File>) => {
@@ -575,12 +602,6 @@ export function App({ routeObject }: AppProps) {
   );
 }
 
-/**
- * Shown in the detail area when the URL names a BRO object that failed to
- * load during a client navigation. The URL deliberately stays on the failed
- * ID (a shared link to it shows the equivalent full-page error), and retry
- * revalidates the route, which re-runs the loaders.
- */
 /** The right-hand column: the selected file, a load error, or the intro. */
 function DetailColumn({
   selectedFile,
@@ -593,7 +614,9 @@ function DetailColumn({
 }) {
   if (selectedFile) {
     return (
-      <SelectedObjectPanel file={selectedFile} filename={selectedFileName} />
+      <Suspense fallback={null}>
+        <SelectedObjectPanel file={selectedFile} filename={selectedFileName} />
+      </Suspense>
     );
   }
   if (routeError) {
@@ -602,6 +625,12 @@ function DetailColumn({
   return <MarketingMessage />;
 }
 
+/**
+ * Shown in the detail area when the URL names a BRO object that failed to
+ * load during a client navigation. The URL deliberately stays on the failed
+ * ID (a shared link to it shows the equivalent full-page error), and retry
+ * revalidates the route, which re-runs the loaders.
+ */
 function RouteLoadError({
   result,
 }: {

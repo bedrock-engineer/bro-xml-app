@@ -15,11 +15,11 @@ import {
   codeItem,
   formatCode,
   formatCodes,
-  formatDate,
   formatIndication,
   formatMeasure,
   uniqueCodes,
 } from "~/util/format";
+import { formatDate } from "~/util/format-date";
 import { getLocationItems } from "~/util/location-info";
 import { getRegistrationItems } from "~/util/registration-info";
 import { formatKvkParty } from "~/util/bronhouders";

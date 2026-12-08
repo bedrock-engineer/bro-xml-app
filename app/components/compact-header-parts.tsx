@@ -7,7 +7,8 @@ import {
   useToWgs84,
 } from "~/util/coordinates";
 import { bronhouderNames } from "~/util/bronhouders-data";
-import { formatDate, formatMeasure } from "~/util/format";
+import { formatMeasure } from "~/util/format";
+import { formatDate } from "~/util/format-date";
 import { CopyButton } from "./copy-button";
 
 interface CompactHeaderWrapperProps {

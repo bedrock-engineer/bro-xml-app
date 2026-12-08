@@ -21,7 +21,8 @@ export class PortalControl implements IControl {
     element.addEventListener("mousedown", swallowEvent);
     element.addEventListener("pointerdown", swallowEvent);
     element.addEventListener("dblclick", swallowEvent);
-    element.addEventListener("wheel", swallowEvent);
+    // Passive: it only stops propagation, never preventDefault
+    element.addEventListener("wheel", swallowEvent, { passive: true });
     this.element = element;
   }
 

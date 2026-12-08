@@ -11,17 +11,6 @@ import {
 } from "@bedrock-engineer/bro-xml-parser/reference-codes";
 
 /**
- * Format a BRO date or dateTime to its calendar date (YYYY-MM-DD).
- * BRO dates are ISO strings that may be partial (YYYY-MM, YYYY); those are
- * returned as-is. The calendar date of a dateTime is its Dutch-local date,
- * so we cut the string rather than converting through Date (which would
- * shift late-evening times to the previous UTC day).
- */
-export function formatDate(date: string): string {
-  return date.split("T")[0] ?? date;
-}
-
-/**
  * Short readable label for a BRO coded value ("kleiigZand" → "Kleiig zand").
  * Codes with acronyms or numbers ("ISO22476D1", "RTKGPS5tot10cm") are
  * identifiers readers know verbatim, so those are kept as-is.

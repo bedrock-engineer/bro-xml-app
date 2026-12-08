@@ -8,7 +8,14 @@ const COOKIE_CONSENT_KEY = "cookie_consent";
 type CookieConsent = "accepted" | "declined";
 
 export function getCookieConsent(): CookieConsent | undefined {
-  const value = localStorage.getItem(COOKIE_CONSENT_KEY);
+  let value: string | null;
+  try {
+    value = localStorage.getItem(COOKIE_CONSENT_KEY);
+  } catch {
+    // Storage blocked (site data disabled): treat as undecided, which keeps
+    // PostHog cookieless. This runs at app start, so it must not throw.
+    return;
+  }
   if (value === "accepted" || value === "declined") {
     return value;
   }
@@ -44,7 +51,11 @@ export function CookieBanner() {
   }
 
   function decide(consent: CookieConsent) {
-    localStorage.setItem(COOKIE_CONSENT_KEY, consent);
+    try {
+      localStorage.setItem(COOKIE_CONSENT_KEY, consent);
+    } catch {
+      // Storage blocked: the choice holds for this page view only
+    }
     if (consent === "accepted") {
       posthog.set_config({ persistence: "localStorage+cookie" });
     }

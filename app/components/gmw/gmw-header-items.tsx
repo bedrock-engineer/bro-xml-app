@@ -12,10 +12,10 @@ import {
   codeItem,
   describeCode,
   formatCode,
-  formatDate,
   formatIndication,
   formatMeasure,
 } from "~/util/format";
+import { formatDate } from "~/util/format-date";
 import { getLocationItems } from "~/util/location-info";
 import { getRegistrationItems } from "~/util/registration-info";
 import { CardTitle } from "~/components/card";

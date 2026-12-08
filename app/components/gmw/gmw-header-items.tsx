@@ -55,7 +55,7 @@ export function CompactGmwHeader({ filename, data }: CompactGmwHeaderProps) {
         <HeaderRow label={t("wellCode")} value={data.wellCode} />
         {data.removed === true && (
           <>
-            <dt className="text-gray-500">{t("wellRemoved")}</dt>
+            <dt className="text-gray-11">{t("wellRemoved")}</dt>
             <dd className="font-semibold text-red-700">
               {formatIndication(true, t)}
               {data.wellHistory?.wellRemovalDate &&

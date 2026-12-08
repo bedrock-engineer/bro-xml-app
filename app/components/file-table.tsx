@@ -229,7 +229,7 @@ export function FileTable({
         <TableBody
           items={sortedRows}
           renderEmptyState={() => (
-            <div className="py-8 text-center text-gray-500">
+            <div className="py-8 text-center text-gray-11">
               {t("dropFilesHere")}
             </div>
           )}
@@ -244,7 +244,7 @@ export function FileTable({
                 <div className="flex items-center gap-1">
                   <TypeBadge type={row.type} />
                   {row.format === "GEF" && (
-                    <span className="text-xs text-gray-500">GEF</span>
+                    <span className="text-xs text-gray-11">GEF</span>
                   )}
                 </div>
               </Cell>
@@ -266,7 +266,7 @@ export function FileTable({
                     onPress={() => {
                       onFileDownload(row.filename);
                     }}
-                    className="hit-area p-1 hover:bg-gray-200 rounded-sm text-gray-500 hover:text-gray-700"
+                    className="hit-area p-1 hover:bg-gray-4 rounded-sm text-gray-11 hover:text-gray-12"
                     aria-label={
                       row.format === "GEF"
                         ? t("downloadGefFile")
@@ -280,7 +280,7 @@ export function FileTable({
                     onPress={() => {
                       onFileRemove(row.filename);
                     }}
-                    className="hit-area p-1 hover:bg-gray-200 rounded-sm text-gray-500 hover:text-gray-700"
+                    className="hit-area p-1 hover:bg-gray-4 rounded-sm text-gray-11 hover:text-gray-12"
                     aria-label={t("removeFile")}
                   >
                     <XIcon size={14} />
@@ -297,10 +297,10 @@ export function FileTable({
 
 const badgeClassNames: Record<FileType, string> = {
   "BHR-GT": "bg-orange-300 text-orange-800",
-  "BHR-G": "bg-green-300 text-green-800",
+  "BHR-G": "bg-green-5 text-green-11",
   CPT: "bg-blue-300 text-blue-800",
   GMW: "bg-cyan-300 text-cyan-800",
-  GLD: "bg-teal-300 text-teal-800",
+  GLD: "bg-teal-5 text-teal-11",
   BORE: "bg-amber-300 text-amber-800",
   DISS: "bg-pink-300 text-pink-800",
 };

@@ -95,7 +95,7 @@ export function CptPlots({
               { value: "columns", label: t("columnCharts") },
               { value: "classic", label: t("classicCptChart") },
             ]}
-            className="text-sm text-gray-700"
+            className="text-sm text-gray-12"
           />
 
           <RadioButtonGroup
@@ -113,7 +113,7 @@ export function CptPlots({
               { value: "auto", label: t("autoDomains") },
               { value: "fixed", label: t("fixedDomains") },
             ]}
-            className="text-sm text-gray-700"
+            className="text-sm text-gray-12"
           />
         </div>
 
@@ -130,14 +130,14 @@ export function CptPlots({
           isDisabled={showClassic}
           className="data-disabled:opacity-50"
         >
-          <Label className="block text-sm font-medium text-gray-700 mb-2">
+          <Label className="block text-sm font-medium text-gray-12 mb-2">
             {t("columns")}
           </Label>
           <div className="flex flex-wrap gap-x-4 gap-y-1">
             {xAxisOptions.map((x) => (
               <CheckboxField key={x.key} value={x.key}>
                 <CheckboxButton className="flex items-center gap-2 group data-disabled:cursor-not-allowed">
-                  <div className="size-4 border-2 border-gray-300 rounded-sm flex items-center justify-center group-data-selected:bg-blue-600 group-data-selected:border-blue-600 group-data-hovered:border-gray-400 group-data-selected:group-data-hovered:bg-blue-700 group-data-pressed:scale-95 transition-all">
+                  <div className="size-4 border-2 border-gray-6 rounded-sm flex items-center justify-center group-data-selected:bg-green-9 group-data-selected:border-green-9 group-data-hovered:border-gray-8 group-data-selected:group-data-hovered:bg-green-10 group-data-pressed:scale-95 transition-all">
                     <svg
                       viewBox="0 0 18 18"
                       className="size-3 fill-none stroke-white stroke-2 opacity-0 group-data-selected:opacity-100"
@@ -146,7 +146,7 @@ export function CptPlots({
                     </svg>
                   </div>
 
-                  <span className="text-sm text-gray-700">
+                  <span className="text-sm text-gray-12">
                     {x.name} ({x.unit})
                   </span>
                 </CheckboxButton>
@@ -169,22 +169,22 @@ export function CptPlots({
               }}
               className="w-full max-w-2xs"
             >
-              <Label className="block text-sm font-medium text-gray-700 mb-1">
+              <Label className="block text-sm font-medium text-gray-12 mb-1">
                 {t("yAxisVertical")}
               </Label>
 
-              <Button className="w-full px-3 py-2 bg-white border border-gray-300 rounded-sm text-sm text-gray-700 text-left flex justify-between items-center hover:bg-gray-50">
+              <Button className="w-full px-3 py-2 bg-white border border-gray-6 rounded-sm text-sm text-gray-12 text-left flex justify-between items-center hover:bg-gray-2">
                 <SelectValue />
                 <span aria-hidden="true">▼</span>
               </Button>
 
-              <Popover className="w-[--trigger-width] bg-white border border-gray-300 rounded-sm shadow-lg">
+              <Popover className="w-[--trigger-width] bg-white border border-gray-6 rounded-sm shadow-lg">
                 <ListBox className="max-h-60 overflow-auto p-1">
                   {yAxisOptions.map((opt) => (
                     <ListBoxItem
                       key={opt.key}
                       id={opt.key}
-                      className="px-3 py-2 text-sm text-gray-700 cursor-pointer hover:bg-blue-50 rounded-sm data-selected:bg-blue-100"
+                      className="px-3 py-2 text-sm text-gray-12 cursor-pointer hover:bg-green-2 rounded-sm data-selected:bg-green-3"
                     >
                       {opt.name} ({opt.unit})
                     </ListBoxItem>
@@ -194,11 +194,11 @@ export function CptPlots({
             </Select>
           ) : (
             <div>
-              <span className="block text-sm font-medium text-gray-700 mb-1">
+              <span className="block text-sm font-medium text-gray-12 mb-1">
                 {t("yAxisVertical")}
               </span>
 
-              <div className="px-3 py-2 bg-gray-50 border border-gray-300 rounded-sm text-sm text-gray-700">
+              <div className="px-3 py-2 bg-gray-2 border border-gray-6 rounded-sm text-sm text-gray-12">
                 {currentYAxis.name} ({currentYAxis.unit})
               </div>
             </div>

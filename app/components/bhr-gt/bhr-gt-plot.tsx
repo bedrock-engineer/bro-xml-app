@@ -173,7 +173,7 @@ export function BHRGTPlot({
             frame lines up with the table body on the same depths. */}
         <div className="flex flex-col">
           <div
-            className="flex items-end px-1 pb-0.5 text-[10px] font-semibold text-gray-500"
+            className="flex items-end px-1 pb-0.5 text-[10px] font-semibold text-gray-11"
             style={{ height: DETAILS_HEADER_HEIGHT }}
           >
             {napMode ? "m NAP" : "m -mv"}
@@ -217,7 +217,7 @@ export function BHRGTPlot({
       {/* Lab test sample legend */}
       {sampleLines.length > 0 && (
         <div className="mt-4">
-          <h4 className="text-sm font-medium text-gray-700 mb-2">
+          <h4 className="text-sm font-medium text-gray-12 mb-2">
             {t("labTestSamples")}
           </h4>
 

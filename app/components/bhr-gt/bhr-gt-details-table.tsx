@@ -126,7 +126,7 @@ export function BhrgtDetailsTable({
     >
       {/* Column headers — a fixed band above the (flush) body. */}
       <div
-        className="grid items-end divide-x divide-gray-200 border-b border-gray-300 pb-0.5 text-[10px] font-semibold text-gray-500"
+        className="grid items-end divide-x divide-gray-5 border-b border-gray-6 pb-0.5 text-[10px] font-semibold text-gray-11"
         style={{ height: DETAILS_HEADER_HEIGHT, gridTemplateColumns }}
         role="row"
       >
@@ -170,22 +170,22 @@ export function BhrgtDetailsTable({
           {rows.map(({ layer, byKey }) => (
             <div
               key={`${layer.upperBoundary}-${layer.lowerBoundary}`}
-              className="grid items-stretch divide-x divide-gray-200 border-t border-gray-200 text-[11px] leading-tight"
+              className="grid items-stretch divide-x divide-gray-5 border-t border-gray-5 text-[11px] leading-tight"
               style={{ gridTemplateColumns, minHeight: ROW_MIN_HEIGHT }}
               role="row"
             >
               <span
-                className="flex flex-col justify-center px-1 font-mono text-[10px] text-gray-400"
+                className="flex flex-col justify-center px-1 font-mono text-[10px] text-gray-9"
                 role="cell"
               >
                 <span>{formatDepth(layer.upperBoundary)}</span>
-                <span className="text-gray-300">
+                <span className="text-gray-8">
                   {formatDepth(layer.lowerBoundary)}
                 </span>
               </span>
 
               <span
-                className="flex items-center truncate px-1 font-medium text-gray-700"
+                className="flex items-center truncate px-1 font-medium text-gray-12"
                 title={layerSoilName(layer)}
                 role="cell"
               >
@@ -206,7 +206,7 @@ export function BhrgtDetailsTable({
                 ) : (
                   <span
                     key={key}
-                    className="flex items-center truncate px-1 text-gray-600"
+                    className="flex items-center truncate px-1 text-gray-11"
                     role="cell"
                   >
                     <CodeTooltip description={attribute?.description}>
@@ -223,7 +223,7 @@ export function BhrgtDetailsTable({
         <div className="relative" style={{ height }} role="rowgroup">
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 grid divide-x divide-gray-200"
+            className="pointer-events-none absolute inset-0 grid divide-x divide-gray-5"
             style={{ gridTemplateColumns }}
           >
             <div />
@@ -241,19 +241,19 @@ export function BhrgtDetailsTable({
             return (
               <div
                 key={`${layer.upperBoundary}-${layer.lowerBoundary}`}
-                className="absolute inset-x-0 grid items-center overflow-hidden border-t border-gray-200 text-[11px] leading-tight"
+                className="absolute inset-x-0 grid items-center overflow-hidden border-t border-gray-5 text-[11px] leading-tight"
                 style={{ top, height: rowHeight, gridTemplateColumns }}
                 role="row"
               >
                 <span
-                  className="px-1 font-mono text-[10px] text-gray-400"
+                  className="px-1 font-mono text-[10px] text-gray-9"
                   role="cell"
                 >
                   {formatDepth(layer.upperBoundary)}
                 </span>
 
                 <span
-                  className="truncate px-1 font-medium text-gray-700"
+                  className="truncate px-1 font-medium text-gray-12"
                   title={layerSoilName(layer)}
                   role="cell"
                 >
@@ -274,7 +274,7 @@ export function BhrgtDetailsTable({
                   ) : (
                     <span
                       key={key}
-                      className="truncate px-1 text-gray-600"
+                      className="truncate px-1 text-gray-11"
                       role="cell"
                     >
                       <CodeTooltip description={attribute?.description}>

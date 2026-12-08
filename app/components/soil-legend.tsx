@@ -20,7 +20,7 @@ export function SoilLegend({ soils, idPrefix }: SoilLegendProps) {
 
   return (
     <div className="mt-4">
-      <h4 className="text-sm font-medium text-gray-700 mb-2">
+      <h4 className="text-sm font-medium text-gray-12 mb-2">
         {t("soilTypes")}
       </h4>
       <Legend>
@@ -61,14 +61,14 @@ function SoilLegendItem({
       <svg
         width="16"
         height="16"
-        className="border border-gray-300 block shrink-0"
+        className="border border-gray-6 block shrink-0"
         aria-hidden="true"
       >
         {hatch && <defs dangerouslySetInnerHTML={{ __html: hatch }} />}
         <rect width="16" height="16" fill={entry.color} />
         {hatch && <rect width="16" height="16" fill={`url(#${patternId})`} />}
       </svg>
-      <span className="text-gray-600">{label}</span>
+      <span className="text-gray-11">{label}</span>
     </div>
   );
 }

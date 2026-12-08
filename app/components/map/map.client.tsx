@@ -58,7 +58,7 @@ export function BROMap({
     <>
       <div
         ref={containerRef}
-        className="w-full h-[580px] rounded-sm border border-gray-300"
+        className="w-full h-[580px] rounded-sm border border-gray-6"
       />
 
       {portals &&
@@ -78,7 +78,7 @@ export function BROMap({
           portals.panel,
         )}
 
-      <p className="text-xs text-gray-500 mt-1">{t("mapPickHint")}</p>
+      <p className="text-xs text-gray-11 mt-1">{t("mapPickHint")}</p>
     </>
   );
 }

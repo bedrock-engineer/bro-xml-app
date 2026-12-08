@@ -20,7 +20,7 @@ export function HeaderSections({ sections }: HeaderSectionsProps) {
       {sections.map((section) => (
         <Disclosure
           key={section.id}
-          className="border border-gray-200 rounded-sm"
+          className="border border-gray-5 rounded-sm"
           onExpandedChange={(expanded) => {
             if (expanded) {
               posthog.capture("metadata_section_expanded", {
@@ -32,11 +32,11 @@ export function HeaderSections({ sections }: HeaderSectionsProps) {
           <Heading>
             <Button
               slot="trigger"
-              className="w-full px-4 py-3 bg-gray-100 hover:bg-gray-200 flex items-center justify-between text-left transition-colors"
+              className="w-full px-4 py-3 bg-gray-3 hover:bg-gray-4 flex items-center justify-between text-left transition-colors"
             >
-              <span className="font-medium text-gray-800">{section.title}</span>
-              <span className="text-gray-500 data-expanded:hidden">+</span>
-              <span className="text-gray-500 hidden data-expanded:inline">
+              <span className="font-medium text-gray-12">{section.title}</span>
+              <span className="text-gray-11 data-expanded:hidden">+</span>
+              <span className="text-gray-11 hidden data-expanded:inline">
                 −
               </span>
             </Button>
@@ -49,8 +49,8 @@ export function HeaderSections({ sections }: HeaderSectionsProps) {
                   key={index}
                   className="grid grid-cols-1 gap-1 sm:grid-cols-[200px_1fr] sm:gap-4 text-sm"
                 >
-                  <dt className="text-gray-600">{item.label}</dt>
-                  <dd className="text-gray-900 font-mono text-xs">
+                  <dt className="text-gray-11">{item.label}</dt>
+                  <dd className="text-gray-12 font-mono text-xs">
                     <CodeTooltip description={item.description}>
                       {item.value}
                     </CodeTooltip>

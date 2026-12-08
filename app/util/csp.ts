@@ -48,11 +48,8 @@ export function contentSecurityPolicy(nonce: string): string {
     // 'unsafe-inline' is for style attributes set by Observable Plot,
     // MapLibre, and the Sentry feedback widget. PostHog styles its
     // surveys and toolbar.
-    list(
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      posthog,
-    ),
-    list("font-src 'self' https://fonts.gstatic.com", posthog),
+    list("style-src 'self' 'unsafe-inline'", posthog),
+    list("font-src 'self'", posthog),
     // data:/blob: for MapLibre icons and chart exports; Counterscale
     // reports pageviews via an image pixel.
     list(

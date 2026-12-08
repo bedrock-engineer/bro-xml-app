@@ -65,7 +65,7 @@ export function ConditionRows({ rows }: { rows: Array<OptionalRow> }) {
         .filter((row) => isPresent(row))
         .map((row, index) => (
           <Fragment key={index}>
-            <dt className="text-gray-500">{row.label}</dt>
+            <dt className="text-gray-11">{row.label}</dt>
             <dd>{row.value}</dd>
           </Fragment>
         ))}
@@ -91,7 +91,7 @@ export function TestConditions({ rows }: TestConditionsProps) {
 
   return (
     <details className="mt-3 text-sm">
-      <summary className="cursor-pointer text-gray-500 hover:text-gray-700 select-none">
+      <summary className="cursor-pointer text-gray-11 hover:text-gray-12 select-none">
         {t("testConditions")} ({filled.length})
       </summary>
       <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 pl-4">

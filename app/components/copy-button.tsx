@@ -33,7 +33,7 @@ export function CopyButton({ value, label, field }: CopyButtonProps) {
       onPress={() => {
         handleCopy().catch(console.error);
       }}
-      className="hit-area p-1 hover:bg-gray-200 data-pressed:bg-gray-300 data-pressed:text-gray-950 rounded-sm transition-colors"
+      className="hit-area p-1 hover:bg-gray-4 data-pressed:bg-gray-5 data-pressed:text-gray-12 rounded-sm transition-colors"
     >
       {isPending ? <CheckIcon size={12} /> : <CopyIcon size={12} />}
     </Button>

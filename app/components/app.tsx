@@ -532,7 +532,7 @@ export function App({ routeObject }: AppProps) {
 
           {Object.keys(broData).length > 0 && (
             <Button
-              className="button mt-2 ml-auto transition-colors"
+              className="button mt-2 ml-auto"
               onPress={() => {
                 const loadedFiles = Object.values(broData);
                 posthog.capture("files_cleared", {
@@ -645,9 +645,9 @@ function MarketingMessage() {
   const { t } = useTranslation();
   return (
     <Card>
-      <p className="text-gray-600 mb-4">{t("uploadBroFile")}</p>
+      <p className="text-gray-11 mb-4">{t("uploadBroFile")}</p>
 
-      <div className="text-sm text-gray-500">
+      <div className="text-sm text-gray-11">
         <p className="mb-2">
           {t("freeToolByBedrock")}{" "}
           <a href="https://bedrock.engineer" className="link font-medium">

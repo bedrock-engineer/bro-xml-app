@@ -294,7 +294,7 @@ function commentItems(
   }));
 }
 
-const cell = "border border-gray-300 px-2 py-1";
+const cell = "border border-gray-6 px-2 py-1";
 
 interface ColumnTableProps {
   columns: Array<ColumnInfo>;

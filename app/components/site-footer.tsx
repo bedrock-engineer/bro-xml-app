@@ -15,11 +15,11 @@ export function SiteFooter() {
   const locale = useLocale();
 
   return (
-    <footer className="mt-8 py-8 border-t border-gray-300 text-sm text-gray-500">
+    <footer className="mt-8 py-8 border-t border-gray-6 text-sm text-gray-11">
       <div className="max-w-6xl mx-auto px-4">
         <div className="grid md:grid-cols-2 gap-8 mb-8">
           <div className="space-y-3">
-            <h2 className="font-semibold text-gray-700 mb-3">{t("about")}</h2>
+            <h2 className="font-semibold text-gray-12 mb-3">{t("about")}</h2>
 
             <p className="text-sm">{site.copy[locale].description}</p>
 
@@ -56,7 +56,7 @@ export function SiteFooter() {
           </div>
 
           <div className="space-y-4">
-            <h2 className="font-semibold text-gray-700 mb-3">{t("contact")}</h2>
+            <h2 className="font-semibold text-gray-12 mb-3">{t("contact")}</h2>
             <div>
               <p className="text-sm mb-1">
                 {t("needSimilarApp")} {t("contactUs")}
@@ -115,8 +115,8 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="pt-6 border-t border-gray-300">
-          <p className="text-gray-400 text-xs text-center">{t("disclaimer")}</p>
+        <div className="pt-6 border-t border-gray-6">
+          <p className="text-gray-9 text-xs text-center">{t("disclaimer")}</p>
         </div>
       </div>
     </footer>

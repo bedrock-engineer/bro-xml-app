@@ -1,25 +1,173 @@
 @import "tailwindcss";
 
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-sans/latin-700.css";
+@import "@fontsource/ibm-plex-sans/latin-400-italic.css";
+@import "@fontsource/ibm-plex-sans/latin-600-italic.css";
+@import "@fontsource/ibm-plex-sans-condensed/latin-400.css";
+@import "@fontsource/ibm-plex-sans-condensed/latin-500.css";
+@import "@fontsource/ibm-plex-sans-condensed/latin-600.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+
+/* Bedrock design tokens: Radix scales (--green-1 …), semantic colours
+   (--color-text …), fluid type and space, radii, shadows and durations.
+   A local copy until the tokens are published. */
+@import "./styles/bedrock-tokens.css";
+
 @theme {
-  --font-sans:
-    "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
-    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  /* Tailwind's greys, greens and teals give way to the Bedrock scales below,
+     so an off-brand bg-slate-100 or text-emerald-700 doesn't exist. Red and
+     amber stay for errors and warnings; blue, pink, orange and cyan stay as
+     data colours (file type badges, plot legends), not as UI colours. */
+  --color-gray-*: initial;
+  --color-slate-*: initial;
+  --color-zinc-*: initial;
+  --color-neutral-*: initial;
+  --color-stone-*: initial;
+  --color-green-*: initial;
+  --color-emerald-*: initial;
+  --color-lime-*: initial;
+  --color-teal-*: initial;
+  --color-sky-*: initial;
+  --color-indigo-*: initial;
+  --color-violet-*: initial;
+  --color-purple-*: initial;
+  --color-fuchsia-*: initial;
 
-  --font-mono:
-    "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    "Liberation Mono", "Courier New", monospace;
+  /* Type sizes stop at text-xl, which resolves to the fluid Bedrock token
+     (tokens.css shadows the same names). Larger text uses .heading-*. */
+  --text-2xl: initial;
+  --text-3xl: initial;
+  --text-4xl: initial;
+  --text-5xl: initial;
+  --text-6xl: initial;
+  --text-7xl: initial;
+  --text-8xl: initial;
+  --text-9xl: initial;
 
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-condensed:
     "IBM Plex Sans Condensed", ui-sans-serif, system-ui, sans-serif;
-
-  /* The grey of the "Bedrock.engineer" wordmark */
-  --color-wordmark: hsl(110 3% 53%);
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-html,
-body {
-  @apply bg-white;
-  height: 100%;
+/* Bedrock scales and radii as Tailwind utilities (bg-gray-3, text-green-11,
+   rounded-sm …). `inline` keeps them as var() references. */
+@theme inline {
+  --color-green-1: var(--green-1);
+  --color-green-2: var(--green-2);
+  --color-green-3: var(--green-3);
+  --color-green-4: var(--green-4);
+  --color-green-5: var(--green-5);
+  --color-green-6: var(--green-6);
+  --color-green-7: var(--green-7);
+  --color-green-8: var(--green-8);
+  --color-green-9: var(--green-9);
+  --color-green-10: var(--green-10);
+  --color-green-11: var(--green-11);
+  --color-green-12: var(--green-12);
+  --color-gray-1: var(--gray-1);
+  --color-gray-2: var(--gray-2);
+  --color-gray-3: var(--gray-3);
+  --color-gray-4: var(--gray-4);
+  --color-gray-5: var(--gray-5);
+  --color-gray-6: var(--gray-6);
+  --color-gray-7: var(--gray-7);
+  --color-gray-8: var(--gray-8);
+  --color-gray-9: var(--gray-9);
+  --color-gray-10: var(--gray-10);
+  --color-gray-11: var(--gray-11);
+  --color-gray-12: var(--gray-12);
+  --color-brown-1: var(--brown-1);
+  --color-brown-2: var(--brown-2);
+  --color-brown-3: var(--brown-3);
+  --color-brown-4: var(--brown-4);
+  --color-brown-5: var(--brown-5);
+  --color-brown-6: var(--brown-6);
+  --color-brown-7: var(--brown-7);
+  --color-brown-8: var(--brown-8);
+  --color-brown-9: var(--brown-9);
+  --color-brown-10: var(--brown-10);
+  --color-brown-11: var(--brown-11);
+  --color-brown-12: var(--brown-12);
+  --color-teal-1: var(--teal-1);
+  --color-teal-2: var(--teal-2);
+  --color-teal-3: var(--teal-3);
+  --color-teal-4: var(--teal-4);
+  --color-teal-5: var(--teal-5);
+  --color-teal-6: var(--teal-6);
+  --color-teal-7: var(--teal-7);
+  --color-teal-8: var(--teal-8);
+  --color-teal-9: var(--teal-9);
+  --color-teal-10: var(--teal-10);
+  --color-teal-11: var(--teal-11);
+  --color-teal-12: var(--teal-12);
+
+  /* The grey of the "Bedrock.engineer" wordmark */
+  --color-wordmark: var(--gray-10);
+
+  --radius-xs: var(--border-radius-xs);
+  --radius-sm: var(--border-radius-sm);
+  --radius-md: var(--border-radius-md);
+  --radius-lg: var(--border-radius-lg);
+}
+
+/* Layered, so Tailwind utilities (outline-none, bg-white …) still win */
+@layer base {
+  :root {
+    /* Native checkboxes, radios and range inputs in the brand colour */
+    accent-color: var(--color-primary);
+  }
+
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text);
+    /* Never fake bold or italic; the weights used are loaded above */
+    font-synthesis: none;
+  }
+
+  /* One focus ring for everything, in the Bedrock focus teal */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* Bedrock headings: condensed, fluid size. Utilities, so sm:heading-3 works */
+@utility heading-1 {
+  font-family: var(--font-condensed);
+  font-size: var(--heading-1);
+  font-weight: var(--font-normal);
+  line-height: var(--leading-tight);
+}
+
+@utility heading-2 {
+  font-family: var(--font-condensed);
+  font-size: var(--heading-2);
+  font-weight: var(--font-normal);
+  line-height: var(--leading-snug);
+}
+
+@utility heading-3 {
+  font-family: var(--font-condensed);
+  font-size: var(--heading-3);
+  font-weight: var(--font-normal);
+  line-height: var(--leading-snug);
+}
+
+@utility heading-4 {
+  font-family: var(--font-condensed);
+  font-size: var(--heading-4);
+  font-weight: var(--font-medium);
+  line-height: var(--leading-normal);
 }
 
 /* From the good-css reset, added one rule at a time for this existing app */
@@ -165,19 +313,24 @@ a,
   gap: var(--spacing-1_5);
   align-items: center;
   font-size: var(--text-sm);
-  transition: all;
   line-height: 1;
 
   &[data-disabled] {
-    color: var(--color-gray-5);
+    color: var(--color-text-subtle);
+  }
+
+  &[data-focus-visible] .checkbox-box {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
   }
 
   &[data-selected] .checkbox-box {
-    background-color: var(--color-green-200);
-    border-color: var(--color);
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-primary-contrast);
 
     &[data-pressed] {
-      background-color: var(--color-green-300);
+      background-color: var(--color-primary-hover);
     }
   }
 }
@@ -191,40 +344,42 @@ a,
   display: flex;
   align-items: center;
   justify-content: center;
-  border-width: 1px;
-  transition: all;
-  background-color: white;
-  border-color: var(--color-gray-8);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  transition-property: background-color, border-color;
+  transition-duration: var(--duration-fast);
 }
 
 /* File Table styles */
 .file-table-dropzone {
   margin-bottom: var(--spacing-4);
-  border: 1px solid var(--color-gray-300);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  transition: all;
+  background-color: var(--color-surface);
+  transition-property: background-color, border-color;
+  transition-duration: var(--duration-fast);
   max-height: 80svh;
   overflow: auto;
 
   &[data-drop-target] {
-    border-color: var(--color-blue-400);
-    background-color: var(--color-blue-50);
+    border-color: var(--color-primary);
+    background-color: var(--color-primary-subtle);
   }
 }
 
 .file-table-header {
-  border-bottom: 1px solid var(--color-gray-200);
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .file-table-column {
   text-align: left;
-  background-color: var(--color-gray-50);
-  border-bottom: 1px solid var(--color-gray-200);
+  background-color: var(--color-surface-raised);
+  border-bottom: 1px solid var(--color-border-subtle);
   padding-block: 4px;
   padding-inline: 4px;
-  font-weight: 400;
+  font-weight: var(--font-normal);
   font-size: var(--text-sm);
-  color: var(--color-gray-700);
+  color: var(--color-text-muted);
   position: sticky;
   top: 0;
   z-index: 2;
@@ -232,19 +387,25 @@ a,
 }
 
 .file-table-row {
-  border-bottom: 1px solid var(--color-gray-100);
+  border-bottom: 1px solid var(--color-border-subtle);
   cursor: pointer;
-  transition: all;
+  transition: background-color var(--duration-instant);
 
   /* Only where hover exists, so a tap on a phone doesn't leave it stuck */
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      background-color: var(--color-blue-50);
+      background-color: var(--green-2);
     }
   }
 
   &[data-selected] {
-    background-color: var(--color-blue-200);
+    background-color: var(--color-primary-subtle);
+    box-shadow: inset 3px 0 0 var(--color-primary);
+  }
+
+  &[data-focus-visible] {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
   }
 }
 
@@ -254,11 +415,12 @@ a,
   font-size: var(--text-sm);
 }
 
-/* Text link: one colour (blue-700 meets text contrast on white), underline
-   on hover where hover exists, always underlined for touch. */
+/* Text link: the brand's text green (meets text contrast), underline on hover
+   where hover exists, always underlined for touch. */
 .link {
-  color: var(--color-blue-700);
+  color: var(--color-primary-text);
   text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
@@ -275,27 +437,24 @@ a,
   /* Configuration */
   --button-padding: 6px;
   --button-gap: 0.5em;
-  --button-bg: var(--color-gray-100);
-  --button-color: var(--color-gray-800);
+  --button-bg: var(--color-surface);
+  --button-color: var(--color-text);
 
   --button-border-width: 1px;
   --button-border-style: solid;
-  --button-border-color: var(--color-gray-400);
-  --button-radius: var(--radius-sm);
+  --button-border-color: var(--color-border-strong);
+  --button-radius: var(--radius-xs);
 
-  --button-hover-bg: var(--color-blue-100);
-  --button-hover-border-color: var(--color-blue-800);
-  --button-hover-color: var(--color-blue-900);
+  --button-hover-bg: var(--gray-3);
+  --button-hover-border-color: var(--gray-8);
+  --button-hover-color: var(--color-text);
 
-  --button-disabled-bg: var(--color-gray-200);
-
-  --button-pressed-bg: var(--color-blue-300);
+  --button-pressed-bg: var(--gray-4);
 
   /* Layout and spacing */
   display: flex;
   align-items: center;
   gap: var(--button-gap);
-  padding: 0;
   padding-inline: var(--button-padding);
   padding-block: var(--button-padding);
   justify-content: center;
@@ -315,38 +474,40 @@ a,
   /* Typography */
   text-decoration: none;
   font-size: var(--text-sm, 1em);
-  letter-spacing: 0.05ch;
+  font-weight: var(--font-medium);
   line-height: 1;
-  font-family: sans-serif;
 
   /* Interactive */
   cursor: pointer;
+  transition-property: background-color, border-color, color;
+  transition-duration: var(--duration-instant);
 
-  &[data-focused="true"] {
-    outline: var(--focus-outline);
+  &[data-focus-visible] {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
     z-index: 1;
   }
 
-  &[data-hovered="true"] {
+  &[data-hovered] {
     background-color: var(--button-hover-bg);
     color: var(--button-hover-color);
     border-color: var(--button-hover-border-color);
   }
 
-  &[data-pressed="true"] {
+  &[data-pressed] {
     background-color: var(--button-pressed-bg);
   }
 
-  &[data-disabled="true"] {
-    background-color: var(--button-disabled-bg);
-    border-color: var(--color-gray-4);
-    cursor: not-allowed;
-    color: lightgray;
+  &[aria-expanded="true"] {
+    background-color: var(--color-primary-subtle);
+    border-color: var(--color-primary);
   }
 
-  &[aria-expanded="true"] {
-    background-color: var(--color-green-400);
-    border-color: var(--color-green-700);
+  &[data-disabled] {
+    background-color: var(--gray-3);
+    border-color: var(--color-border);
+    color: var(--color-text-subtle);
+    cursor: not-allowed;
   }
 
   & svg {
@@ -356,51 +517,36 @@ a,
   }
 }
 
-.button[data-button-variant="positive"] {
-  --button-bg: #2d936c;
-  --button-border-color: #107350;
-  --button-hover-bg: #359d75;
-}
-
-.button[data-button-variant="negative"] {
-  --button-bg: var(--color-red-400);
-  --button-border-color: var(--color-red-600);
-  --button-hover-bg: var(--color-red-500);
-}
-
 /* Split Button */
 .split-button {
   display: inline-flex;
 }
 
 .split-button-action {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-  border-right: none;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  border-inline-end: none;
 }
 
 .split-button-trigger {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
   padding-inline: 4px;
 }
 
 .split-button-popover {
-  --popover-bg: var(--color-gray-100);
-  --popover-border-color: var(--color-gray-400);
-
-  background: var(--popover-bg);
-  border: 1px solid var(--popover-border-color);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-md);
   outline: none;
 
   &[data-entering] {
-    animation: popover-slide 150ms ease-out;
+    animation: popover-slide var(--duration-fast) ease-out;
   }
 
   &[data-exiting] {
-    animation: popover-slide 150ms ease-in reverse;
+    animation: popover-slide var(--duration-fast) ease-in reverse;
   }
 }
 
@@ -426,18 +572,17 @@ a,
   align-items: center;
   gap: 8px;
   padding: 6px 8px;
-  border-radius: calc(var(--radius-sm) - 2px);
+  border-radius: var(--radius-xs);
   cursor: pointer;
   outline: none;
   font-size: var(--text-sm);
 
   &[data-focused] {
-    background: var(--color-blue-100);
-    color: var(--color-blue-900);
+    background: var(--color-primary-subtle);
   }
 
   &[data-selected] {
-    font-weight: 500;
+    font-weight: var(--font-medium);
 
     &::before {
       content: "✓";

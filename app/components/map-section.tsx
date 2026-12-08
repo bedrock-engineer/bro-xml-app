@@ -48,20 +48,20 @@ export function MapSection({
 
   return (
     <div className="mb-6 mt-2">
-      <h2 className="text-xl font-semibold mb-1">{t("map")}</h2>
+      <h2 className="heading-4 mb-1">{t("map")}</h2>
 
       <ErrorBoundary
         fallback={
-          <div className="w-full h-[600px] rounded-sm border border-gray-300 bg-gray-100 flex items-center justify-center">
-            <span className="text-gray-500">{t("mapError")}</span>
+          <div className="w-full h-[600px] rounded-sm border border-gray-6 bg-gray-3 flex items-center justify-center">
+            <span className="text-gray-11">{t("mapError")}</span>
           </div>
         }
         onError={(error) => Sentry.captureException(error)}
       >
         <Suspense
           fallback={
-            <div className="w-full h-[600px] rounded-sm border border-gray-300 bg-gray-100 flex items-center justify-center">
-              <span className="text-gray-500">{t("loadingMap")}</span>
+            <div className="w-full h-[600px] rounded-sm border border-gray-6 bg-gray-3 flex items-center justify-center">
+              <span className="text-gray-11">{t("loadingMap")}</span>
             </div>
           }
         >
@@ -76,7 +76,7 @@ export function MapSection({
       </ErrorBoundary>
 
       {pendingBroId !== null && (
-        <p className="text-xs text-blue-600 mb-1">
+        <p className="text-xs text-green-11 mb-1">
           {t("fetchingFromBro", { broIds: pendingBroId })}
         </p>
       )}

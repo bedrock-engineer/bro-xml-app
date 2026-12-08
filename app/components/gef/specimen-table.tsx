@@ -11,7 +11,7 @@ interface SpecimenTableProps {
   specimens: Array<BoreSpecimen>;
 }
 
-const th = "py-2 px-2 text-gray-500 font-medium";
+const th = "py-2 px-2 text-gray-11 font-medium";
 const td = "py-2 px-2";
 
 /** Samples taken from a GEF borehole */
@@ -34,7 +34,7 @@ export function SpecimenTable({ specimens }: SpecimenTableProps) {
       <CardTitle>{t("specimensCount", { count: specimens.length })}</CardTitle>
 
       {remarks.length > 0 && (
-        <ul className="mb-4 list-disc list-inside text-sm text-gray-700">
+        <ul className="mb-4 list-disc list-inside text-sm text-gray-12">
           {remarks.map((remark, index) => (
             <li key={index}>{remark}</li>
           ))}
@@ -44,7 +44,7 @@ export function SpecimenTable({ specimens }: SpecimenTableProps) {
       <div className="overflow-x-auto">
         <table className="w-full text-sm border-collapse tabular-nums">
           <thead>
-            <tr className="border-b border-gray-300 text-left">
+            <tr className="border-b border-gray-6 text-left">
               <th scope="col" className={th}>
                 #
               </th>
@@ -78,7 +78,7 @@ export function SpecimenTable({ specimens }: SpecimenTableProps) {
             {specimens.map((specimen) => (
               <tr
                 key={specimen.specimenNumber}
-                className="border-b border-gray-100 last:border-0"
+                className="border-b border-gray-4 last:border-0"
               >
                 <td className={td}>{specimen.specimenNumber}</td>
                 <td className={td}>{specimen.monstercode ?? "–"}</td>

@@ -44,7 +44,7 @@ export function SettlementCharacteristicsDisplay({
   );
 
   return (
-    <div className="border border-gray-200 rounded-sm p-4">
+    <div className="border border-gray-5 rounded-sm p-4">
       <h4 className="font-medium mb-3">{t("settlementCharacteristics")}</h4>
 
       <div className="mb-3 text-sm">
@@ -195,29 +195,29 @@ function StepsTable({ data }: StepsTableProps) {
     <div className="overflow-x-auto mb-4">
       <table className="w-full text-sm border-collapse">
         <thead>
-          <tr className="border-b border-gray-300">
+          <tr className="border-b border-gray-6">
             <th
               scope="col"
-              className="py-2 px-2 text-left text-gray-500 font-medium"
+              className="py-2 px-2 text-left text-gray-11 font-medium"
             >
               {t("step")}
             </th>
             <th
               scope="col"
-              className="py-2 px-2 text-right text-gray-500 font-medium"
+              className="py-2 px-2 text-right text-gray-11 font-medium"
             >
               {withUnit("σv", stressUnit)}
             </th>
             <th
               scope="col"
-              className="py-2 px-2 text-right text-gray-500 font-medium"
+              className="py-2 px-2 text-right text-gray-11 font-medium"
             >
               {withUnit("ε (24h)", strainUnit)}
             </th>
             {hasRate && (
               <th
                 scope="col"
-                className="py-2 px-2 text-right text-gray-500 font-medium"
+                className="py-2 px-2 text-right text-gray-11 font-medium"
               >
                 {withUnit(t("deformationRate"), rateUnit)}
               </th>
@@ -225,7 +225,7 @@ function StepsTable({ data }: StepsTableProps) {
             {hasSwell && (
               <th
                 scope="col"
-                className="py-2 px-2 text-right text-gray-500 font-medium"
+                className="py-2 px-2 text-right text-gray-11 font-medium"
               >
                 {t("swellObserved")}
               </th>
@@ -233,7 +233,7 @@ function StepsTable({ data }: StepsTableProps) {
             {hasWet && (
               <th
                 scope="col"
-                className="py-2 px-2 text-right text-gray-500 font-medium"
+                className="py-2 px-2 text-right text-gray-11 font-medium"
               >
                 {t("wetPerformed")}
               </th>
@@ -242,7 +242,7 @@ function StepsTable({ data }: StepsTableProps) {
         </thead>
         <tbody>
           {steps.map((step, index) => (
-            <tr key={index} className="border-b border-gray-100">
+            <tr key={index} className="border-b border-gray-4">
               <td className="py-2 px-2">{step.stepNumber ?? index + 1}</td>
               <td className="py-2 px-2 text-right font-mono">
                 {step.verticalStress?.value ?? "–"}

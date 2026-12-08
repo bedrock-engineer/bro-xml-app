@@ -64,12 +64,12 @@ export default function FeedbackPage() {
       <PageShell>
         <Card>
           <div className="text-center py-8">
-            <div className="text-5xl mb-4">&#10003;</div>
-            <h1 className="text-2xl font-bold mb-4">{t("feedbackThankYou")}</h1>
-            <p className="text-gray-600 mb-6">{t("feedbackThankYouMessage")}</p>
+            <div className="heading-1 mb-4">&#10003;</div>
+            <h1 className="heading-3 mb-4">{t("feedbackThankYou")}</h1>
+            <p className="text-gray-11 mb-6">{t("feedbackThankYouMessage")}</p>
             <Link
               to="/"
-              className="px-4 py-2 bg-blue-500 text-white rounded-sm hover:bg-blue-600 transition-colors"
+              className="px-4 py-2 bg-green-9 text-white rounded-sm hover:bg-green-9 transition-colors"
             >
               {t("backToViewer")}
             </Link>
@@ -81,41 +81,41 @@ export default function FeedbackPage() {
 
   return (
     <PageShell>
-      <h1 className="text-3xl font-bold mb-2">{t("feedbackTitle")}</h1>
-      <p className="text-gray-600 mb-8">{t("feedbackSubtitle")}</p>
+      <h1 className="heading-2 mb-2">{t("feedbackTitle")}</h1>
+      <p className="text-gray-11 mb-8">{t("feedbackSubtitle")}</p>
 
       <fetcher.Form method="post" className="space-y-6">
         <Card>
           <div className="space-y-6">
             {/* Question 1: Current tools */}
             <div>
-              <Label className="block text-sm font-medium text-gray-700 mb-2">
+              <Label className="block text-sm font-medium text-gray-12 mb-2">
                 {t("feedbackQ1")} <span className="text-red-500">*</span>
               </Label>
               <TextArea
                 name="currentTools"
                 required
-                className="w-full p-3 border border-gray-300 rounded-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y min-h-24"
+                className="w-full p-3 border border-gray-6 rounded-sm resize-y min-h-24"
                 placeholder={t("feedbackQ1Placeholder")}
               />
             </div>
 
             {/* Question 2: Improvements */}
             <div>
-              <Label className="block text-sm font-medium text-gray-700 mb-2">
+              <Label className="block text-sm font-medium text-gray-12 mb-2">
                 {t("feedbackQ2")} <span className="text-red-500">*</span>
               </Label>
               <TextArea
                 name="improvements"
                 required
-                className="w-full p-3 border border-gray-300 rounded-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y min-h-24"
+                className="w-full p-3 border border-gray-6 rounded-sm resize-y min-h-24"
                 placeholder={t("feedbackQ2Placeholder")}
               />
             </div>
 
             {/* Question 3: Interest in custom tools */}
             <div>
-              <Label className="block text-sm font-medium text-gray-700 mb-2">
+              <Label className="block text-sm font-medium text-gray-12 mb-2">
                 {t("feedbackQ3")} <span className="text-red-500">*</span>
               </Label>
               <div className="space-y-2">
@@ -125,7 +125,7 @@ export default function FeedbackPage() {
                     name="interestedInCustomTools"
                     value="yes"
                     required
-                    className="size-4 text-blue-600"
+                    className="size-4"
                   />
                   <span>{t("feedbackQ3Yes")}</span>
                 </label>
@@ -134,7 +134,7 @@ export default function FeedbackPage() {
                     type="radio"
                     name="interestedInCustomTools"
                     value="maybe"
-                    className="size-4 text-blue-600"
+                    className="size-4"
                   />
                   <span>{t("feedbackQ3Maybe")}</span>
                 </label>
@@ -143,7 +143,7 @@ export default function FeedbackPage() {
                     type="radio"
                     name="interestedInCustomTools"
                     value="no"
-                    className="size-4 text-blue-600"
+                    className="size-4"
                   />
                   <span>{t("feedbackQ3No")}</span>
                 </label>
@@ -152,28 +152,28 @@ export default function FeedbackPage() {
 
             {/* Email capture */}
             <div>
-              <Label className="block text-sm font-medium text-gray-700 mb-2">
+              <Label className="block text-sm font-medium text-gray-12 mb-2">
                 {t("feedbackEmail")}
               </Label>
               <Input
                 type="email"
                 name="email"
-                className="w-full p-3 border border-gray-300 rounded-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                className="w-full p-3 border border-gray-6 rounded-sm"
                 placeholder={t("feedbackEmailPlaceholder")}
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-gray-11 mt-1">
                 {t("feedbackEmailNote")}
               </p>
             </div>
 
             {/* Additional comments */}
             <div>
-              <Label className="block text-sm font-medium text-gray-700 mb-2">
+              <Label className="block text-sm font-medium text-gray-12 mb-2">
                 {t("feedbackAdditional")}
               </Label>
               <TextArea
                 name="additionalComments"
-                className="w-full p-3 border border-gray-300 rounded-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y min-h-20"
+                className="w-full p-3 border border-gray-6 rounded-sm resize-y min-h-20"
                 placeholder={t("feedbackAdditionalPlaceholder")}
               />
             </div>
@@ -184,7 +184,7 @@ export default function FeedbackPage() {
           <Button
             type="submit"
             isDisabled={fetcher.state === "submitting"}
-            className="px-6 py-3 bg-blue-500 text-white rounded-sm hover:bg-blue-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-6 py-3 bg-green-9 text-white rounded-sm hover:bg-green-9 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {fetcher.state === "submitting"
               ? t("feedbackSubmitting")
@@ -192,7 +192,7 @@ export default function FeedbackPage() {
           </Button>
           <Link
             to="/"
-            className="px-6 py-3 border border-gray-300 text-gray-700 rounded-sm hover:bg-gray-50 transition-colors"
+            className="px-6 py-3 border border-gray-6 text-gray-12 rounded-sm hover:bg-gray-2 transition-colors"
           >
             {t("cancel")}
           </Link>

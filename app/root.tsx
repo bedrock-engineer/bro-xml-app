@@ -37,20 +37,6 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
 export const links: Route.LinksFunction = () => {
   return [
-    { rel: "preconnect", href: "https://fonts.googleapis.com" },
-    {
-      rel: "preconnect",
-      href: "https://fonts.gstatic.com",
-      crossOrigin: "anonymous" as const,
-    },
-    {
-      href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&display=swap",
-      rel: "stylesheet",
-    },
-    {
-      href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500&display=swap",
-      rel: "stylesheet",
-    },
     { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
     { rel: "icon", href: "/favicon-512x512.png", sizes: "512x512" },
     { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
@@ -84,7 +70,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta name="author" content="Jules Blom @ Bedrock.engineer" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="format-detection" content="telephone=no" />
-        <meta name="theme-color" content="#5d7a5a" />
+        <meta name="theme-color" content="#627e5d" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta
           name="apple-mobile-web-app-status-bar-style"
@@ -197,7 +183,7 @@ function ErrorFeedbackButton() {
       ref={buttonRef}
       type="button"
       hidden={!attached}
-      className="mt-4 px-3 py-2 bg-white border border-gray-300 rounded-sm text-sm text-gray-700 hover:bg-gray-50"
+      className="mt-4 px-3 py-2 bg-white border border-gray-6 rounded-sm text-sm text-gray-12 hover:bg-gray-2"
     >
       {t("reportProblem")}
     </button>
@@ -224,7 +210,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   return (
     <main className="pt-16 p-4 container mx-auto">
-      <h1 className="text-xl">{message}</h1>
+      <h1 className="heading-3">{message}</h1>
       <p>{details}</p>
       {!isNotFound && <ErrorFeedbackButton />}
       {stack && (

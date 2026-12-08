@@ -59,23 +59,23 @@ export function LaboratoryAnalysis({
       <CardTitle>{t("laboratoryAnalysis")}</CardTitle>
 
       {/* Analysis metadata */}
-      <div className="mb-4 p-3 bg-gray-50 rounded-sm text-sm">
+      <div className="mb-4 p-3 bg-gray-2 rounded-sm text-sm">
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
           {analysis.analysisReportDate && (
             <>
-              <dt className="text-gray-500">{t("analysisReportDate")}</dt>
+              <dt className="text-gray-11">{t("analysisReportDate")}</dt>
               <dd>{formatDate(analysis.analysisReportDate)}</dd>
             </>
           )}
           {analysis.analysisProcedure && (
             <>
-              <dt className="text-gray-500">{t("analysisProcedure")}</dt>
+              <dt className="text-gray-11">{t("analysisProcedure")}</dt>
               <dd>
                 <CodeValue coded={analysis.analysisProcedure} />
               </dd>
             </>
           )}
-          <dt className="text-gray-500">{t("investigatedIntervals")}</dt>
+          <dt className="text-gray-11">{t("investigatedIntervals")}</dt>
           <dd>{intervals.length}</dd>
         </dl>
       </div>
@@ -100,22 +100,22 @@ export function LaboratoryAnalysis({
           }}
           className="w-full max-w-md"
         >
-          <Label className="block text-sm font-medium text-gray-700 mb-1">
+          <Label className="block text-sm font-medium text-gray-12 mb-1">
             {t("selectInterval")}
           </Label>
 
-          <Button className="w-full px-3 py-2 bg-white border border-gray-300 rounded-sm text-sm text-gray-700 text-left flex justify-between items-center hover:bg-gray-50">
+          <Button className="w-full px-3 py-2 bg-white border border-gray-6 rounded-sm text-sm text-gray-12 text-left flex justify-between items-center hover:bg-gray-2">
             <SelectValue />
             <span aria-hidden="true">▼</span>
           </Button>
 
-          <Popover className="w-[--trigger-width] bg-white border border-gray-300 rounded-sm shadow-lg">
+          <Popover className="w-[--trigger-width] bg-white border border-gray-6 rounded-sm shadow-lg">
             <ListBox className="max-h-60 overflow-auto p-1">
               {intervals.map((interval, index) => (
                 <ListBoxItem
                   key={index}
                   id={index}
-                  className="px-3 py-2 text-sm text-gray-700 cursor-pointer hover:bg-blue-50 rounded-sm data-selected:bg-blue-100"
+                  className="px-3 py-2 text-sm text-gray-12 cursor-pointer hover:bg-green-2 rounded-sm data-selected:bg-green-3"
                 >
                   {interval.beginDepth?.value.toFixed(2) ?? "–"} –{" "}
                   {formatMeasure(interval.endDepth, 2) ?? "–"}{" "}
@@ -153,7 +153,7 @@ function IntervalDetails({
   return (
     <div className="space-y-6">
       {/* Interval header */}
-      <div className="p-3 bg-blue-50 rounded-sm text-sm">
+      <div className="p-3 bg-green-2 rounded-sm text-sm">
         <h4 className="font-medium mb-2">
           {t("interval")}: {interval.beginDepth?.value.toFixed(2) ?? "–"} -{" "}
           {formatMeasure(interval.endDepth, 2) ?? "–"}
@@ -161,7 +161,7 @@ function IntervalDetails({
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
           {interval.sampleQuality && (
             <>
-              <dt className="text-gray-500">{t("sampleQuality")}</dt>
+              <dt className="text-gray-11">{t("sampleQuality")}</dt>
               <dd>
                 <CodeValue coded={interval.sampleQuality} />
               </dd>
@@ -169,7 +169,7 @@ function IntervalDetails({
           )}
           {interval.analysisType && (
             <>
-              <dt className="text-gray-500">{t("analysisType")}</dt>
+              <dt className="text-gray-11">{t("analysisType")}</dt>
               <dd>
                 <CodeValue coded={interval.analysisType} />
               </dd>
@@ -341,15 +341,15 @@ function BasicDeterminationsTable({ interval }: BasicDeterminationsTableProps) {
   }
 
   return (
-    <div className="border border-gray-200 rounded-sm p-4">
+    <div className="border border-gray-5 rounded-sm p-4">
       <h4 className="font-medium mb-3">{t("basicDeterminations")}</h4>
       <table className="w-full text-sm">
         <tbody>
           {rows.map((row, index) => (
-            <tr key={index} className="border-b border-gray-100 last:border-0">
+            <tr key={index} className="border-b border-gray-4 last:border-0">
               <th
                 scope="row"
-                className="py-2 text-left font-normal text-gray-500"
+                className="py-2 text-left font-normal text-gray-11"
               >
                 {row.label}
               </th>

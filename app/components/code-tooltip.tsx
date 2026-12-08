@@ -28,14 +28,14 @@ export function CodeTooltip({ description, children }: CodeTooltipProps) {
         <span
           role="button"
           tabIndex={0}
-          className="underline decoration-dotted decoration-gray-400 cursor-help"
+          className="underline decoration-dotted decoration-gray-8 cursor-help"
         >
           {children}
         </span>
       </Focusable>
-      <Tooltip className="max-w-xs rounded-sm bg-gray-900 px-2 py-1 text-xs text-white shadow-lg">
+      <Tooltip className="max-w-xs rounded-sm bg-gray-12 px-2 py-1 text-xs text-white shadow-lg">
         <OverlayArrow>
-          <svg width={8} height={8} viewBox="0 0 8 8" className="fill-gray-900">
+          <svg width={8} height={8} viewBox="0 0 8 8" className="fill-gray-12">
             <path d="M0 0 L4 4 L8 0" />
           </svg>
         </OverlayArrow>

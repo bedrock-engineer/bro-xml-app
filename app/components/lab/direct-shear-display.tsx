@@ -39,10 +39,10 @@ export function DirectShearDisplay({
   );
 
   return (
-    <div className="border border-gray-200 rounded-sm p-4">
+    <div className="border border-gray-5 rounded-sm p-4">
       <h4 className="font-medium mb-3">{t("directShearTests")}</h4>
 
-      <p className="text-sm text-gray-600 mb-4">
+      <p className="text-sm text-gray-11 mb-4">
         {tests.length} {t("testsPerformed")}
       </p>
 
@@ -133,7 +133,7 @@ export function DirectShearDisplay({
             .filter((stress) => stress !== null);
           const peak = peakData.find((p) => p.testIndex === index);
           return (
-            <div key={index} className="p-3 bg-gray-50 rounded-sm text-sm">
+            <div key={index} className="p-3 bg-gray-2 rounded-sm text-sm">
               <div className="flex items-center gap-2 mb-2">
                 <div
                   aria-hidden="true"

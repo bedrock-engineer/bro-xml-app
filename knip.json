@@ -5,6 +5,9 @@
     "workers/**/*.ts"
   ],
   "ignoreDependencies": [
-    "tailwindcss"
+    "tailwindcss",
+    "@fontsource/ibm-plex-mono",
+    "@fontsource/ibm-plex-sans",
+    "@fontsource/ibm-plex-sans-condensed"
   ]
 }

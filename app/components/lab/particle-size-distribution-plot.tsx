@@ -27,7 +27,7 @@ export function ParticleSizeDistributionPlot({
   const plotRef = useRef<HTMLDivElement>(null);
 
   return (
-    <div className="border border-gray-200 rounded-sm p-4">
+    <div className="border border-gray-5 rounded-sm p-4">
       <h4 className="font-medium mb-3">{t("particleSizeDistribution")}</h4>
 
       <PlotFigure
@@ -38,7 +38,7 @@ export function ParticleSizeDistributionPlot({
         deps={[data, t]}
       />
 
-      <div className="mt-3 text-sm text-gray-600">
+      <div className="mt-3 text-sm text-gray-11">
         {data.determinationMethod && (
           <p>
             {t("method")}: <CodeValue coded={data.determinationMethod} />

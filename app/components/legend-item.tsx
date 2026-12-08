@@ -34,11 +34,11 @@ export function LegendItem({
       {swatch ?? (
         <div
           aria-hidden="true"
-          className="size-4 border border-gray-300 shrink-0"
+          className="size-4 border border-gray-6 shrink-0"
           style={{ backgroundColor: color }}
         />
       )}
-      <span className={`text-gray-600${truncate ? " truncate max-w-32" : ""}`}>
+      <span className={`text-gray-11${truncate ? " truncate max-w-32" : ""}`}>
         {label}
       </span>
     </div>

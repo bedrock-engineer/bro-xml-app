@@ -28,7 +28,7 @@ export function UploadCard({
         <Button
           isPending={isPending}
           aria-describedby={supportedTypesId}
-          className="flex gap-1 items-center justify-center w-full p-2 border border-blue-300 aria-selected:bg-blue-200 data-pressed:bg-blue-200 data-pressed:text-blue-800 rounded-sm bg-blue-50 hover:bg-blue-100 text-blue-700 transition-colors"
+          className="flex gap-1 items-center justify-center w-full p-2 border border-green-6 aria-selected:bg-green-4 data-pressed:bg-green-4 data-pressed:text-green-12 rounded-sm bg-green-2 hover:bg-green-3 text-green-11 transition-colors"
         >
           {isPending ? (
             <>
@@ -63,7 +63,7 @@ export function UploadCard({
       </FileTrigger>
 
       <div className="text-xs mt-1 text-center">
-        <span className=" text-gray-500">{t("or")} </span>
+        <span className=" text-gray-11">{t("or")} </span>
         <Button className="link" onPress={onLoadSamples}>
           {t("loadSampleFiles")}
         </Button>
@@ -71,7 +71,7 @@ export function UploadCard({
 
       <p
         id={supportedTypesId}
-        className="text-xs mt-2 text-center text-gray-500"
+        className="text-xs mt-2 text-center text-gray-11"
       >
         {t("supportedTypes")}
       </p>

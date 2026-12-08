@@ -333,7 +333,7 @@ export function SearchBox({ mapRef, onSearchBroId }: SearchBoxProps) {
   }
 
   return (
-    <div className="min-w-64 rounded-sm border border-gray-300 bg-white/90 p-1">
+    <div className="min-w-64 rounded-sm border border-gray-6 bg-white/90 p-1">
       <ComboBox
         items={items}
         inputValue={query}
@@ -350,13 +350,13 @@ export function SearchBox({ mapRef, onSearchBroId }: SearchBoxProps) {
         menuTrigger="input"
         aria-label={t("mapSearchPlaceholder")}
       >
-        <Group className="relative flex items-center rounded-sm border border-gray-300 bg-white focus-within:border-gray-500">
+        <Group className="relative flex items-center rounded-sm border border-gray-6 bg-white focus-within:border-gray-8">
           <Input
             type="search"
             placeholder={t("mapSearchPlaceholder")}
             autoComplete="off"
             spellCheck={false}
-            className="w-full min-w-0 rounded-sm bg-transparent py-1 pr-2 pl-2 text-xs text-gray-900 outline-none"
+            className="w-full min-w-0 rounded-sm bg-transparent py-1 pr-2 pl-2 text-xs text-gray-12 outline-none"
             onKeyDown={(event) => {
               // The ComboBox doesn't auto-focus the single "go to" row, so
               // Enter alone wouldn't select it. Trigger the lookup directly
@@ -369,16 +369,16 @@ export function SearchBox({ mapRef, onSearchBroId }: SearchBoxProps) {
             }}
           />
           {(loading || isSearchingBroId) && (
-            <span className="pointer-events-none absolute top-1/2 right-1.5 -translate-y-1/2 text-[10px] text-gray-400">
+            <span className="pointer-events-none absolute top-1/2 right-1.5 -translate-y-1/2 text-[10px] text-gray-9">
               …
             </span>
           )}
         </Group>
         <Popover className="w-(--trigger-width) rounded-sm bg-white shadow-lg">
           <ListBox<PdokSuggestion>
-            className="max-h-64 overflow-auto text-xs text-gray-900 outline-none"
+            className="max-h-64 overflow-auto text-xs text-gray-12 outline-none"
             renderEmptyState={() => (
-              <div className="px-2.5 py-1.5 text-gray-400">
+              <div className="px-2.5 py-1.5 text-gray-9">
                 {emptyStateMessage()}
               </div>
             )}
@@ -389,7 +389,7 @@ export function SearchBox({ mapRef, onSearchBroId }: SearchBoxProps) {
                 <ListBoxItem
                   id={item.id}
                   textValue={item.label}
-                  className="flex cursor-pointer items-center gap-1.5 border-b border-gray-100 px-2.5 py-1.5 outline-none data-focused:bg-blue-50 data-selected:bg-blue-50"
+                  className="flex cursor-pointer items-center gap-1.5 border-b border-gray-4 px-2.5 py-1.5 outline-none data-focused:bg-green-2 data-selected:bg-green-2"
                 >
                   {isBroRow ? (
                     <BroResultMarker
@@ -397,20 +397,20 @@ export function SearchBox({ mapRef, onSearchBroId }: SearchBoxProps) {
                     />
                   ) : (
                     <MapPinIcon
-                      className="h-3 w-3 shrink-0 text-gray-400"
+                      className="h-3 w-3 shrink-0 text-gray-9"
                       aria-hidden
                     />
                   )}
                   <span className="min-w-0 flex-1 truncate">{item.label}</span>
                   {isBroRow ? (
                     <kbd
-                      className="ml-auto shrink-0 rounded-sm border border-gray-300 px-1 text-[10px] leading-4 text-gray-500"
+                      className="ml-auto shrink-0 rounded-sm border border-gray-6 px-1 text-[10px] leading-4 text-gray-11"
                       title={t("mapSearchEnterToLocate")}
                     >
                       ↵
                     </kbd>
                   ) : (
-                    <span className="ml-1.5 shrink-0 text-[10px] text-gray-400">
+                    <span className="ml-1.5 shrink-0 text-[10px] text-gray-9">
                       {item.type}
                     </span>
                   )}
@@ -426,7 +426,7 @@ export function SearchBox({ mapRef, onSearchBroId }: SearchBoxProps) {
         </p>
       )}
       {!notFound && partialBroId && (
-        <p className="px-1 pt-1 text-[11px] text-gray-500">
+        <p className="px-1 pt-1 text-[11px] text-gray-11">
           {t("mapSearchBroIdProgress", {
             prefix: partialBroId.prefix,
             digits: partialBroId.digits,
@@ -476,7 +476,7 @@ export function MapLayersPanel({
   };
 
   return (
-    <div className="rounded-sm border border-gray-300 bg-white/90 px-2 py-1.5 text-xs space-y-1">
+    <div className="rounded-sm border border-gray-6 bg-white/90 px-2 py-1.5 text-xs space-y-1">
       <LayerToggle
         color={typeColors.CPT}
         shape="triangle"
@@ -517,7 +517,7 @@ export function MapLayersPanel({
           value: definition.id,
           label: t(definition.labelKey),
         }))}
-        className="border-t border-gray-200 pt-1"
+        className="border-t border-gray-5 pt-1"
       />
     </div>
   );
@@ -539,7 +539,7 @@ function LayerToggle({
   return (
     <CheckboxField isSelected={checked} onChange={onChange}>
       <CheckboxButton className="group flex cursor-pointer items-center gap-1.5">
-        <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-sm border-2 border-gray-300 transition-colors group-hover:border-gray-400 group-data-selected:border-blue-600 group-data-selected:bg-blue-600">
+        <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-sm border-2 border-gray-6 transition-colors group-hover:border-gray-8 group-data-selected:border-green-9 group-data-selected:bg-green-9">
           <svg
             viewBox="0 0 18 18"
             className="h-2.5 w-2.5 fill-none stroke-white stroke-3 opacity-0 group-data-selected:opacity-100"

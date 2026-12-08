@@ -24,17 +24,17 @@ export default function InfoPage() {
 
   return (
     <PageShell width="3xl">
-      <h1 className="text-3xl mb-8">{t("infoPageTitle", { siteName })}</h1>
+      <h1 className="heading-2 mb-8">{t("infoPageTitle", { siteName })}</h1>
 
       <div className="space-y-8">
         <Card>
-          <h2 className="text-xl font-medium mb-4">
+          <h2 className="heading-4 mb-4">
             {t("whatIsBroViewer", { siteName })}
           </h2>
-          <p className="text-gray-700 mb-4">
+          <p className="text-gray-12 mb-4">
             {t("whatIsBroViewerDescription", { siteName })}
           </p>
-          <ul className="list-disc list-inside space-y-2 text-gray-700">
+          <ul className="list-disc list-inside space-y-2 text-gray-12">
             <li>
               <a href="https://basisregistratieondergrond.nl/inhoud-bro/registratieobjecten/bodem-grondonderzoek/geotechnisch-sondeeronderzoek-cpt/">
                 {t("featureCpt")}
@@ -73,14 +73,14 @@ export default function InfoPage() {
 
             <li>{t("featureGef")}</li>
           </ul>
-          <p className="text-gray-500 text-sm mt-4 italic">
+          <p className="text-gray-11 text-sm mt-4 italic">
             {t("otherBroTypesNote")}
           </p>
 
           <h3 className="text-lg font-medium mt-6 mb-2">
             {t("loadDataTitle")}
           </h3>
-          <ul className="list-disc list-inside space-y-2 text-gray-700">
+          <ul className="list-disc list-inside space-y-2 text-gray-12">
             <li>{t("loadDataUpload")}</li>
             <li>
               {t("loadDataBroId")}{" "}
@@ -94,16 +94,16 @@ export default function InfoPage() {
           <h3 className="text-lg font-medium mt-6 mb-2">
             {t("moreFeaturesTitle")}
           </h3>
-          <ul className="list-disc list-inside space-y-2 text-gray-700">
+          <ul className="list-disc list-inside space-y-2 text-gray-12">
             <li>{t("featureMap")}</li>
             <li>{t("featureExport")}</li>
           </ul>
         </Card>
 
         <Card>
-          <h2 className="text-xl font-medium mb-4">{t("privacyTitle")}</h2>
-          <p className="text-gray-700 mb-4">{t("privacyDescription")}</p>
-          <ul className="list-disc list-inside space-y-2 text-gray-700">
+          <h2 className="heading-4 mb-4">{t("privacyTitle")}</h2>
+          <p className="text-gray-12 mb-4">{t("privacyDescription")}</p>
+          <ul className="list-disc list-inside space-y-2 text-gray-12">
             <li>{t("privacyBullet1")}</li>
 
             <li>{t("privacyBullet3")}</li>
@@ -115,14 +115,14 @@ export default function InfoPage() {
         </Card>
 
         <Card>
-          <h2 className="text-xl font-medium mb-4">{t("aboutBro")}</h2>
+          <h2 className="heading-4 mb-4">{t("aboutBro")}</h2>
 
-          <p className="text-gray-700 mb-4">{t("aboutBroDescription")}</p>
+          <p className="text-gray-12 mb-4">{t("aboutBroDescription")}</p>
 
           <h3 className="text-lg font-medium mt-6 mb-2">
             {t("getBroXmlTitle")}
           </h3>
-          <ul className="list-disc list-inside space-y-2 text-gray-700 mb-4">
+          <ul className="list-disc list-inside space-y-2 text-gray-12 mb-4">
             <li>{t("getBroXmlLoket")}</li>
             <li>{t("getBroXmlDirect")}</li>
           </ul>
@@ -138,11 +138,11 @@ export default function InfoPage() {
         </Card>
 
         <Card>
-          <h2 className="text-xl font-medium mb-4">{t("aboutBedrock")}</h2>
+          <h2 className="heading-4 mb-4">{t("aboutBedrock")}</h2>
 
-          <p className="text-gray-700 mb-4">{t("aboutBedrockDescription")}</p>
+          <p className="text-gray-12 mb-4">{t("aboutBedrockDescription")}</p>
 
-          <ul className="list-disc list-inside space-y-2 text-gray-700 mb-4">
+          <ul className="list-disc list-inside space-y-2 text-gray-12 mb-4">
             <li>{t("customWebApps")}</li>
 
             <li>{t("bimCadIntegrations")}</li>
@@ -164,14 +164,14 @@ export default function InfoPage() {
       <div className="mt-8 flex gap-4">
         <Link
           to="/"
-          className="px-4 py-2 bg-green-800 text-white rounded-sm hover:bg-green-900 transition-colors"
+          className="px-4 py-2 bg-green-9 text-white rounded-sm hover:bg-green-10 transition-colors"
         >
           {t("backToViewer")}
         </Link>
 
         <Link
           to="/feedback"
-          className="px-4 py-2 border border-green-700 text-green-700 rounded-sm hover:bg-green-50 transition-colors"
+          className="px-4 py-2 border border-green-9 text-green-11 rounded-sm hover:bg-green-2 transition-colors"
         >
           {t("giveFeedback")}
         </Link>

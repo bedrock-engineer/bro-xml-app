@@ -54,12 +54,12 @@ export function CookieBanner() {
   return (
     <Dialog
       aria-label={t("cookieBannerLabel")}
-      className="fixed bottom-4 left-4 z-50 max-w-xs bg-white border border-gray-300 rounded-sm shadow-lg p-4 outline-none"
+      className="fixed bottom-4 left-4 z-50 max-w-xs bg-white border border-gray-6 rounded-sm shadow-lg p-4 outline-none"
     >
-      <p className="text-sm text-gray-800 mb-3">{t("cookieBannerText")}</p>
+      <p className="text-sm text-gray-12 mb-3">{t("cookieBannerText")}</p>
       <div className="flex gap-2">
         <Button
-          className="flex-1 px-3 py-1.5 text-sm rounded-sm border border-blue-300 bg-blue-50 text-blue-700 hover:bg-blue-100 data-pressed:bg-blue-200 data-pressed:text-blue-800 transition-colors cursor-pointer"
+          className="flex-1 px-3 py-1.5 text-sm rounded-sm border border-green-6 bg-green-2 text-green-11 hover:bg-green-3 data-pressed:bg-green-4 data-pressed:text-green-12 transition-colors cursor-pointer"
           onPress={() => {
             decide("accepted");
           }}
@@ -67,7 +67,7 @@ export function CookieBanner() {
           {t("cookieBannerAccept")}
         </Button>
         <Button
-          className="flex-1 px-3 py-1.5 text-sm rounded-sm border border-gray-300 text-gray-600 hover:bg-gray-100 data-pressed:bg-gray-200 transition-colors cursor-pointer"
+          className="flex-1 px-3 py-1.5 text-sm rounded-sm border border-gray-6 text-gray-11 hover:bg-gray-3 data-pressed:bg-gray-4 transition-colors cursor-pointer"
           onPress={() => {
             decide("declined");
           }}

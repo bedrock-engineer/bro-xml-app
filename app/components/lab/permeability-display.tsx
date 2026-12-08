@@ -57,11 +57,11 @@ export function PermeabilityDisplay({
   );
 
   return (
-    <div className="border border-gray-200 rounded-sm p-4">
+    <div className="border border-gray-5 rounded-sm p-4">
       <h4 className="font-medium mb-3">{t("saturatedPermeability")}</h4>
 
       {data.determinationMethod && (
-        <p className="text-sm text-gray-600 mb-3">
+        <p className="text-sm text-gray-11 mb-3">
           {t("method")}: <CodeValue coded={data.determinationMethod} />
         </p>
       )}
@@ -141,18 +141,18 @@ function PermeabilitySection({
 
       <table className="w-full text-sm mt-4">
         <thead>
-          <tr className="border-b border-gray-200">
-            <th scope="col" className="py-2 text-left text-gray-500">
+          <tr className="border-b border-gray-5">
+            <th scope="col" className="py-2 text-left text-gray-11">
               {xHeader}
             </th>
-            <th scope="col" className="py-2 text-right text-gray-500">
+            <th scope="col" className="py-2 text-right text-gray-11">
               k (m/s)
             </th>
           </tr>
         </thead>
         <tbody>
           {points.map((item, index) => (
-            <tr key={index} className="border-b border-gray-100">
+            <tr key={index} className="border-b border-gray-4">
               <td className="py-2">{item.x}</td>
               <td className="py-2 text-right font-mono">
                 {item.saturatedPermeability.toExponential(2)}

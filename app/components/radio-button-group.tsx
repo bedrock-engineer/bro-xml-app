@@ -60,8 +60,8 @@ export function RadioButtonGroup<V extends string>({
         {options.map((option) => (
           <RadioField key={option.value} value={option.value}>
             <RadioButton className="group flex cursor-pointer items-center gap-1.5">
-              <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border-2 border-gray-300 transition-colors group-hover:border-gray-400 group-data-selected:border-blue-600">
-                <span className="h-1.5 w-1.5 rounded-full bg-blue-600 opacity-0 transition-opacity group-data-selected:opacity-100" />
+              <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border-2 border-gray-6 transition-colors group-hover:border-gray-8 group-data-selected:border-green-9">
+                <span className="h-1.5 w-1.5 rounded-full bg-green-9 opacity-0 transition-opacity group-data-selected:opacity-100" />
               </span>
               {option.label}
             </RadioButton>

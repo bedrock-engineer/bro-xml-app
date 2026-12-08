@@ -31,19 +31,19 @@ export function SiteHeader({ isHome = false }: SiteHeaderProps) {
   );
 
   return (
-    <header className="mb-6 border-b border-gray-300 py-4 px-2">
+    <header className="mb-6 border-b border-gray-6 py-4 px-2">
       <div
         style={{ maxWidth: "clamp(360px, 100%, 1800px)" }}
         className="mx-auto flex justify-between items-center gap-2"
       >
         {isHome ? (
-          <h1 className="text-xl sm:text-3xl min-w-0">{title}</h1>
+          <h1 className="text-xl sm:heading-3 min-w-0">{title}</h1>
         ) : (
-          <div className="text-xl sm:text-3xl min-w-0">{title}</div>
+          <div className="text-xl sm:heading-3 min-w-0">{title}</div>
         )}
 
         <Button
-          className="shrink-0 px-3 py-1 text-sm border border-gray-300 rounded-sm hover:bg-gray-100 transition-colors"
+          className="shrink-0 px-3 py-1 text-sm border border-gray-6 rounded-sm hover:bg-gray-3 transition-colors"
           onPress={() => {
             fetcher
               .submit(

@@ -42,10 +42,10 @@ export function TriaxialTestsDisplay({
   );
 
   return (
-    <div className="border border-gray-200 rounded-sm p-4">
+    <div className="border border-gray-5 rounded-sm p-4">
       <h4 className="font-medium mb-3">{t("triaxialTests")}</h4>
 
-      <p className="text-sm text-gray-600 mb-4">
+      <p className="text-sm text-gray-11 mb-4">
         {tests.length} {t("testsPerformed")}
       </p>
 
@@ -160,7 +160,7 @@ export function TriaxialTestsDisplay({
           const consolidation = test.consolidationStageAtLoading;
           const specimen = test.madeSpecimenForLoading;
           return (
-            <div key={index} className="p-3 bg-gray-50 rounded-sm text-sm">
+            <div key={index} className="p-3 bg-gray-2 rounded-sm text-sm">
               <div className="flex items-center gap-2 mb-2">
                 <div
                   aria-hidden="true"

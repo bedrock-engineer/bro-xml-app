@@ -17,36 +17,10 @@ export default defineConfig({
       outDir: "build/client",
       workbox: {
         globDirectory: "build/client",
-        globPatterns: ["**/*.{js,css,wasm}", "*.{ico,png,svg,gef}"],
+        // Self-hosted IBM Plex (woff2 only; every browser we support reads it)
+        globPatterns: ["**/*.{js,css,wasm,woff2}", "*.{ico,png,svg,gef}"],
         navigateFallback: null,
         runtimeCaching: [
-          {
-            // Cache Google Fonts stylesheets
-            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "google-fonts-stylesheets",
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 60 * 24 * 365, // 1 year
-              },
-            },
-          },
-          {
-            // Cache Google Fonts webfont files
-            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "google-fonts-webfonts",
-              expiration: {
-                maxEntries: 30,
-                maxAgeSeconds: 60 * 60 * 24 * 365, // 1 year
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
-          },
           {
             // Network-first for navigation requests (SSR pages)
             urlPattern: ({ request }) => request.mode === "navigate",

@@ -67,10 +67,7 @@ export default function FeedbackPage() {
             <div className="heading-1 mb-4">&#10003;</div>
             <h1 className="heading-3 mb-4">{t("feedbackThankYou")}</h1>
             <p className="text-gray-11 mb-6">{t("feedbackThankYouMessage")}</p>
-            <Link
-              to="/"
-              className="px-4 py-2 bg-green-9 text-white rounded-sm hover:bg-green-9 transition-colors"
-            >
+            <Link to="/" className="cta-button">
               {t("backToViewer")}
             </Link>
           </div>
@@ -184,16 +181,13 @@ export default function FeedbackPage() {
           <Button
             type="submit"
             isDisabled={fetcher.state === "submitting"}
-            className="px-6 py-3 bg-green-9 text-white rounded-sm hover:bg-green-9 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="cta-button"
           >
             {fetcher.state === "submitting"
               ? t("feedbackSubmitting")
               : t("feedbackSubmit")}
           </Button>
-          <Link
-            to="/"
-            className="px-6 py-3 border border-gray-6 text-gray-12 rounded-sm hover:bg-gray-2 transition-colors"
-          >
+          <Link to="/" className="cta-button-secondary">
             {t("cancel")}
           </Link>
         </div>

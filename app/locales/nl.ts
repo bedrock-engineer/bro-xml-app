@@ -677,6 +677,9 @@ export default {
     // Footer
     about: "Over",
     contact: "Contact",
+    explore: "Ontdek",
+    language: "Taal",
+    siteNavigation: "Sitenavigatie",
     feedbackOrRequests: "Bugs, feedback of verzoeken?",
     needSimilarApp:
       "Heb je een vergelijkbare app nodig voor je geotechnische BRO data of workflow?",

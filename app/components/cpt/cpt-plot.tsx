@@ -173,12 +173,12 @@ export function CptPlots({
                 {t("yAxisVertical")}
               </Label>
 
-              <Button className="w-full px-3 py-2 bg-white border border-gray-6 rounded-sm text-sm text-gray-12 text-left flex justify-between items-center hover:bg-gray-2">
+              <Button className="w-full px-3 py-2 bg-gray-1 border border-gray-6 rounded-sm text-sm text-gray-12 text-left flex justify-between items-center hover:bg-gray-2">
                 <SelectValue />
                 <span aria-hidden="true">▼</span>
               </Button>
 
-              <Popover className="w-[--trigger-width] bg-white border border-gray-6 rounded-sm shadow-lg">
+              <Popover className="w-(--trigger-width) bg-gray-1 border border-gray-6 rounded-sm shadow-lg">
                 <ListBox className="max-h-60 overflow-auto p-1">
                   {yAxisOptions.map((opt) => (
                     <ListBoxItem

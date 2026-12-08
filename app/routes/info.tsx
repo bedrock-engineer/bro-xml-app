@@ -162,17 +162,11 @@ export default function InfoPage() {
       </div>
 
       <div className="mt-8 flex gap-4">
-        <Link
-          to="/"
-          className="px-4 py-2 bg-green-9 text-white rounded-sm hover:bg-green-10 transition-colors"
-        >
+        <Link to="/" className="cta-button">
           {t("backToViewer")}
         </Link>
 
-        <Link
-          to="/feedback"
-          className="px-4 py-2 border border-green-9 text-green-11 rounded-sm hover:bg-green-2 transition-colors"
-        >
+        <Link to="/feedback" className="cta-button-secondary">
           {t("giveFeedback")}
         </Link>
       </div>

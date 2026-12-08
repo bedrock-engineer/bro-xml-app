@@ -333,7 +333,7 @@ export function SearchBox({ mapRef, onSearchBroId }: SearchBoxProps) {
   }
 
   return (
-    <div className="min-w-64 rounded-sm border border-gray-6 bg-white/90 p-1">
+    <div className="min-w-64 rounded-sm border border-gray-6 bg-gray-1/90 p-1">
       <ComboBox
         items={items}
         inputValue={query}
@@ -350,7 +350,7 @@ export function SearchBox({ mapRef, onSearchBroId }: SearchBoxProps) {
         menuTrigger="input"
         aria-label={t("mapSearchPlaceholder")}
       >
-        <Group className="relative flex items-center rounded-sm border border-gray-6 bg-white focus-within:border-gray-8">
+        <Group className="relative flex items-center rounded-sm border border-gray-6 bg-gray-1 focus-within:border-gray-8">
           <Input
             type="search"
             placeholder={t("mapSearchPlaceholder")}
@@ -374,7 +374,7 @@ export function SearchBox({ mapRef, onSearchBroId }: SearchBoxProps) {
             </span>
           )}
         </Group>
-        <Popover className="w-(--trigger-width) rounded-sm bg-white shadow-lg">
+        <Popover className="w-(--trigger-width) rounded-sm bg-gray-1 shadow-lg">
           <ListBox<PdokSuggestion>
             className="max-h-64 overflow-auto text-xs text-gray-12 outline-none"
             renderEmptyState={() => (
@@ -476,7 +476,7 @@ export function MapLayersPanel({
   };
 
   return (
-    <div className="rounded-sm border border-gray-6 bg-white/90 px-2 py-1.5 text-xs space-y-1">
+    <div className="rounded-sm border border-gray-6 bg-gray-1/90 px-2 py-1.5 text-xs space-y-1">
       <LayerToggle
         color={typeColors.CPT}
         shape="triangle"

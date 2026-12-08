@@ -183,7 +183,7 @@ function ErrorFeedbackButton() {
       ref={buttonRef}
       type="button"
       hidden={!attached}
-      className="mt-4 px-3 py-2 bg-white border border-gray-6 rounded-sm text-sm text-gray-12 hover:bg-gray-2"
+      className="cta-button-secondary mt-4"
     >
       {t("reportProblem")}
     </button>

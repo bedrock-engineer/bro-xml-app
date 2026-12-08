@@ -25,7 +25,7 @@ export function CompactHeaderWrapper({
   const { t } = useTranslation();
 
   return (
-    <div className="bg-white border border-gray-6 rounded-sm p-4 mb-6">
+    <div className="bg-gray-1 border border-gray-5 rounded-sm p-4 mb-6">
       {/* The object's name heads the detail column; card titles are h3 */}
       <div className="flex items-center gap-1 mb-3">
         <h2 className="heading-4">{testId ?? t("unknownTest")}</h2>

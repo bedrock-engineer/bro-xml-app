@@ -42,7 +42,7 @@ export function HeaderSections({ sections }: HeaderSectionsProps) {
             </Button>
           </Heading>
 
-          <DisclosurePanel className="bg-white">
+          <DisclosurePanel>
             <dl className="space-y-2 p-4 overflow-x-auto">
               {section.items.map((item, index) => (
                 <div

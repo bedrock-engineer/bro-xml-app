@@ -676,6 +676,9 @@ export default {
     // Footer
     about: "About",
     contact: "Contact",
+    explore: "Explore",
+    language: "Language",
+    siteNavigation: "Site navigation",
     feedbackOrRequests: "Bugs, feedback or requests?",
     needSimilarApp: "Need a similar app for your geotechnical workflow?",
     contactUs: "Contact us",

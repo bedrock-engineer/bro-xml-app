@@ -28,7 +28,7 @@ export function UploadCard({
         <Button
           isPending={isPending}
           aria-describedby={supportedTypesId}
-          className="flex gap-1 items-center justify-center w-full p-2 border border-green-6 aria-selected:bg-green-4 data-pressed:bg-green-4 data-pressed:text-green-12 rounded-sm bg-green-2 hover:bg-green-3 text-green-11 transition-colors"
+          className="cta-button w-full"
         >
           {isPending ? (
             <>

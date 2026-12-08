@@ -19,7 +19,13 @@ import {
 } from "~/middleware/i18next";
 import { CookieBanner } from "~/components/cookie-banner";
 import { posthogMiddleware } from "~/middleware/posthog";
-import { type SiteConfig, siteIdForHost, SITES } from "~/site/site-config";
+import {
+  type Locale,
+  type SiteConfig,
+  siteIdForHost,
+  SITES,
+} from "~/site/site-config";
+import { switchLanguage } from "~/locales/load";
 import { useNonce } from "~/util/nonce";
 import type { Route } from "./+types/root";
 import "./app.css";
@@ -27,7 +33,8 @@ import "./app.css";
 export const middleware = [posthogMiddleware, i18nextMiddleware];
 
 export async function loader({ request, context }: Route.LoaderArgs) {
-  const locale = getLocale(context);
+  // Detection only yields a supported language; this narrows the type
+  const locale: Locale = getLocale(context) === "en" ? "en" : "nl";
   const siteId = siteIdForHost(new URL(request.url).hostname);
   return data(
     { locale, siteId },
@@ -127,7 +134,9 @@ export default function App({ loaderData: { locale } }: Route.ComponentProps) {
   useEffect(
     function syncLanguage() {
       if (i18n.language !== locale) {
-        void i18n.changeLanguage(locale);
+        switchLanguage(i18n, locale).catch((error: unknown) => {
+          console.error("Language change error:", error);
+        });
       }
     },
     [locale, i18n],

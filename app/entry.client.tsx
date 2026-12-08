@@ -5,12 +5,16 @@ import posthog from "posthog-js";
 import { startTransition, StrictMode } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { I18nextProvider, initReactI18next } from "react-i18next";
-import LanguageDetector from "i18next-browser-languagedetector";
 import { HydratedRouter } from "react-router/dom";
 import { registerSW } from "virtual:pwa-register";
-import resources from "~/locales";
+import { documentLocale, loadTranslations } from "~/locales/load";
 import { getCookieConsent } from "~/components/cookie-banner";
 import { siteIdForHost } from "~/site/site-config";
+
+// Start fetching the page's language before the analytics setup below, so
+// the request overlaps with it instead of delaying hydration afterwards.
+const lng = documentLocale();
+const translations = loadTranslations(lng);
 
 Sentry.init({
   dsn: import.meta.env.VITE_SENTRY_DSN,
@@ -74,21 +78,19 @@ globalThis.addEventListener("vite:preloadError", (event) => {
 });
 
 async function main() {
-  await i18next
-    .use(initReactI18next)
-    .use(LanguageDetector)
-    .init({
-      resources,
-      supportedLngs: ["nl", "en"],
-      fallbackLng: "nl",
-      defaultNS: "translation",
-      // React escapes rendered text already
-      interpolation: { escapeValue: false },
-      detection: {
-        order: ["htmlTag"],
-        caches: [],
-      },
-    });
+  // Only the page's language (the <html lang> the server rendered). The
+  // other one is fetched if the user switches (root.tsx, switchLanguage).
+  await i18next.use(initReactI18next).init({
+    lng,
+    resources: { [lng]: { translation: await translations } },
+    supportedLngs: ["nl", "en"],
+    // Both languages define every key (typed), so there is nothing to fall
+    // back to, and no fallback bundle to download.
+    fallbackLng: false,
+    defaultNS: "translation",
+    // React escapes rendered text already
+    interpolation: { escapeValue: false },
+  });
 
   startTransition(() => {
     hydrateRoot(

@@ -19,6 +19,7 @@ import {
 import { useTranslation } from "react-i18next";
 import type { ChartColumn, CPTChartRow } from "~/util/chart-axes";
 import { createWatermarkMark } from "~/util/plot-config";
+import { nestPlots, type NestedPlotPanel } from "~/util/nest-plots";
 import { useStickyState } from "~/util/use-sticky-state";
 import { Card, CardTitle } from "~/components/card";
 import { PlotFigure } from "~/components/plot-figure";
@@ -326,111 +327,138 @@ export function CptPlots({
           />
         </div>
       ) : (
-        <div className="flex justify-center flex-wrap">
-          {selectedAxes.map((k) => {
-            const xAxis = xAxisOptions.find((c) => c.key === k);
-
-            if (!xAxis) {
-              return null;
-            }
-
-            return (
-              <div key={`${k}-${currentYAxis.key}`}>
-                <CptPlot
-                  data={data}
-                  height={height}
-                  width={width}
-                  yAxis={currentYAxis}
-                  xAxis={xAxis}
-                  reverseY={!currentYAxis.increasesUpward}
-                  xDomain={domainFor(xAxis)}
-                  filename={`${baseFilename}-${xAxis.name}`}
-                />
-              </div>
-            );
-          })}
+        <div className="overflow-x-auto">
+          <CptTracksPlot
+            data={data}
+            height={height}
+            width={width}
+            yAxis={currentYAxis}
+            xAxes={xAxisOptions.filter((col) => selectedAxes.includes(col.key))}
+            reverseY={!currentYAxis.increasesUpward}
+            domainFor={domainFor}
+            filename={baseFilename}
+          />
         </div>
       )}
     </Card>
   );
 }
 
-interface CptPlotProps {
+const FIRST_MARGIN_LEFT = 50;
+const OTHER_MARGIN_LEFT = 15;
+const MARGIN_RIGHT = 15;
+// Set explicitly: Plot only makes room for the y-axis label on the first
+// track, which would leave the later frames starting higher.
+const MARGIN_TOP = 30;
+
+interface CptTracksPlotProps {
   data: Array<CPTChartRow>;
-  xAxis: ChartColumn;
+  /** One track per x-axis, drawn left to right in this order. */
+  xAxes: Array<ChartColumn>;
   yAxis: ChartColumn;
+  /** Width of the first track; later tracks get the same frame width. */
   width: number;
   height: number;
   reverseY?: boolean;
   /** Base filename for the SVG/PNG download */
   filename: string;
-  /** When set, the x-scale uses this domain instead of the data extent. */
-  xDomain?: [number, number];
+  /** A set x-domain for a track, or undefined for its data extent. */
+  domainFor: (col: ChartColumn) => [number, number] | undefined;
 }
 
-function CptPlot({
+/**
+ * The selected CPT parameters as side-by-side tracks sharing one depth axis,
+ * nested into a single SVG so they download as one figure.
+ */
+function CptTracksPlot({
   height,
   width,
-  xAxis,
+  xAxes,
   yAxis,
   data,
   reverseY = true,
   filename,
-  xDomain,
-}: CptPlotProps) {
+  domainFor,
+}: CptTracksPlotProps) {
   const { t } = useTranslation();
 
+  // One shared depth domain, so the tracks line up row for row.
+  const [yMin, yMax] = d3Extent(data, (d) => d[yAxis.key]);
+  const yDomain = yMin === undefined ? undefined : [yMin, yMax];
+
   function render() {
-    if (data.length === 0) {
+    if (data.length === 0 || xAxes.length === 0) {
       return null;
     }
 
-    return Plot.plot({
-      height,
-      width,
-      marginRight: 40,
-      style: {
-        backgroundColor: "white",
-        overflow: "visible",
-      },
-      x: {
-        label: `${xAxis.name} (${xAxis.unit})`,
-        grid: true,
-        domain: xDomain,
-      },
-      y: {
-        grid: true,
-        reverse: reverseY,
-        label: `${yAxis.name} (${yAxis.unit})`,
-      },
-      marks: [
-        Plot.frame(),
-        Plot.lineX(data, {
-          x: xAxis.key,
-          y: yAxis.key,
-          filter: (d: CPTChartRow) =>
-            d[xAxis.key] != null && d[yAxis.key] != null,
-          // Values outside a set domain (e.g. qc spikes above 30 MPa)
-          // should clip at the frame instead of drawing past the axis.
-          clip: xDomain !== undefined,
-        }),
-        Plot.crosshair(data, {
-          x: xAxis.key,
-          y: yAxis.key,
-        }),
-        createWatermarkMark(t("chartWatermark"), {
-          frameAnchor: "top-right",
-          dx: -5,
-          dy: 5,
-        }),
-      ],
+    const panels = xAxes.map((xAxis, index): NestedPlotPanel => {
+      const isFirst = index === 0;
+      const isLast = index === xAxes.length - 1;
+      // Later tracks drop the y-axis margin, so they're narrower by the
+      // difference and keep the same frame width as the first.
+      const panelWidth = isFirst
+        ? width
+        : width - FIRST_MARGIN_LEFT + OTHER_MARGIN_LEFT;
+      const xDomain = domainFor(xAxis);
+
+      const plot = Plot.plot({
+        height,
+        width: panelWidth,
+        marginLeft: isFirst ? FIRST_MARGIN_LEFT : OTHER_MARGIN_LEFT,
+        marginRight: MARGIN_RIGHT,
+        marginTop: MARGIN_TOP,
+        style: {
+          backgroundColor: "transparent",
+          overflow: "visible",
+        },
+        x: {
+          label: `${xAxis.name} (${xAxis.unit})`,
+          grid: true,
+          domain: xDomain,
+        },
+        y: {
+          grid: true,
+          reverse: reverseY,
+          domain: yDomain,
+          label: `${yAxis.name} (${yAxis.unit})`,
+          ...(isFirst ? {} : { axis: null }),
+        },
+        marks: [
+          Plot.frame(),
+          Plot.lineX(data, {
+            x: xAxis.key,
+            y: yAxis.key,
+            filter: (d: CPTChartRow) =>
+              d[xAxis.key] != null && d[yAxis.key] != null,
+            // Values outside a set domain (e.g. qc spikes above 30 MPa)
+            // should clip at the frame instead of drawing past the axis.
+            clip: xDomain !== undefined,
+          }),
+          Plot.crosshair(data, {
+            x: xAxis.key,
+            y: yAxis.key,
+          }),
+          // Once per figure, in its top-right corner.
+          isLast
+            ? createWatermarkMark(t("chartWatermark"), {
+                frameAnchor: "top-right",
+                dx: -5,
+                dy: 5,
+              })
+            : null,
+        ],
+      });
+
+      return { plot, width: panelWidth };
     });
+
+    return nestPlots(panels, height);
   }
 
   return (
     <PlotFigure
       render={render}
-      deps={[data, xAxis, yAxis, width, height, reverseY, xDomain, t]}
+      deps={[data, xAxes, yAxis, width, height, reverseY, domainFor, t]}
       filename={filename}
     />
   );

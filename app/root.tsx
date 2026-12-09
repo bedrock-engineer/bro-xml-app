@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/react-router/cloudflare";
 import { useEffect, useRef, useState } from "react";
 import { I18nProvider } from "react-aria-components";
 import { useTranslation } from "react-i18next";
@@ -24,8 +25,6 @@ import {
   siteIdForHost,
   SITES,
 } from "~/site/site-config";
-import { switchLanguage } from "~/locales/load";
-import { loadFeedback } from "~/util/sentry-feedback";
 import { useNonce } from "~/util/nonce";
 import type { Route } from "./+types/root";
 import "./app.css";
@@ -134,9 +133,7 @@ export default function App({ loaderData: { locale } }: Route.ComponentProps) {
   useEffect(
     function syncLanguage() {
       if (i18n.language !== locale) {
-        switchLanguage(i18n, locale).catch((error: unknown) => {
-          console.error("Language change error:", error);
-        });
+        void i18n.changeLanguage(locale);
       }
     },
     [locale, i18n],
@@ -159,42 +156,30 @@ function ErrorFeedbackButton() {
 
   useEffect(
     function attachFeedbackForm() {
-      let cancelled = false;
-      let unsubscribe: (() => void) | undefined;
-      loadFeedback()
-        .then((feedback) => {
-          if (cancelled || !feedback || !buttonRef.current) {
-            return;
-          }
-          unsubscribe = feedback.attachTo(buttonRef.current, {
-            formTitle: t("errorFeedbackFormTitle"),
-            nameLabel: t("errorFeedbackNameLabel"),
-            namePlaceholder: t("errorFeedbackNamePlaceholder"),
-            emailLabel: t("errorFeedbackEmailLabel"),
-            emailPlaceholder: t("errorFeedbackEmailPlaceholder"),
-            messageLabel: t("errorFeedbackMessageLabel"),
-            messagePlaceholder: t("errorFeedbackMessagePlaceholder"),
-            submitButtonLabel: t("errorFeedbackSubmitButtonLabel"),
-            cancelButtonLabel: t("errorFeedbackCancelButtonLabel"),
-            confirmButtonLabel: t("errorFeedbackConfirmButtonLabel"),
-            successMessageText: t("errorFeedbackSuccessMessageText"),
-            isRequiredLabel: t("errorFeedbackIsRequiredLabel"),
-            addScreenshotButtonLabel: t(
-              "errorFeedbackAddScreenshotButtonLabel",
-            ),
-            removeScreenshotButtonLabel: t(
-              "errorFeedbackRemoveScreenshotButtonLabel",
-            ),
-          });
-          setAttached(true);
-        })
-        .catch((error: unknown) => {
-          console.error("Feedback form failed to load:", error);
-        });
-      return () => {
-        cancelled = true;
-        unsubscribe?.();
-      };
+      const feedback = Sentry.getFeedback();
+      if (!feedback || !buttonRef.current) {
+        return;
+      }
+      const unsubscribe = feedback.attachTo(buttonRef.current, {
+        formTitle: t("errorFeedbackFormTitle"),
+        nameLabel: t("errorFeedbackNameLabel"),
+        namePlaceholder: t("errorFeedbackNamePlaceholder"),
+        emailLabel: t("errorFeedbackEmailLabel"),
+        emailPlaceholder: t("errorFeedbackEmailPlaceholder"),
+        messageLabel: t("errorFeedbackMessageLabel"),
+        messagePlaceholder: t("errorFeedbackMessagePlaceholder"),
+        submitButtonLabel: t("errorFeedbackSubmitButtonLabel"),
+        cancelButtonLabel: t("errorFeedbackCancelButtonLabel"),
+        confirmButtonLabel: t("errorFeedbackConfirmButtonLabel"),
+        successMessageText: t("errorFeedbackSuccessMessageText"),
+        isRequiredLabel: t("errorFeedbackIsRequiredLabel"),
+        addScreenshotButtonLabel: t("errorFeedbackAddScreenshotButtonLabel"),
+        removeScreenshotButtonLabel: t(
+          "errorFeedbackRemoveScreenshotButtonLabel",
+        ),
+      });
+      setAttached(true);
+      return unsubscribe;
     },
     [t],
   );

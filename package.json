@@ -36,7 +36,6 @@
     "@observablehq/plot": "^0.6.17",
     "@react-router/node": "^8.5.3",
     "@sentry/cloudflare": "^11.24.0",
-    "@sentry/feedback": "^11.24.0",
     "@sentry/react-router": "^11.24.0",
     "@xmldom/xmldom": "^0.9.12",
     "d3-array": "^3.2.4",

@@ -5,17 +5,19 @@ import { hydrateRoot } from "react-dom/client";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import { HydratedRouter } from "react-router/dom";
 import { registerSW } from "virtual:pwa-register";
-import { documentLocale, loadTranslations } from "~/locales/load";
+import resources from "~/locales";
 import { startAnalytics } from "~/util/analytics";
-
-// Start fetching the page's language before the analytics setup below, so
-// the request overlaps with it instead of delaying hydration afterwards.
-const lng = documentLocale();
-const translations = loadTranslations(lng);
 
 Sentry.init({
   dsn: import.meta.env.VITE_SENTRY_DSN,
   enabled: import.meta.env.PROD,
+  integrations: [
+    // No floating widget button; the form is opened from error boundaries.
+    Sentry.feedbackIntegration({
+      autoInject: false,
+      colorScheme: "system",
+    }),
+  ],
 });
 
 const posthogToken = import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN;
@@ -61,15 +63,12 @@ function scheduleAnalytics() {
 }
 
 async function main() {
-  // Only the page's language (the <html lang> the server rendered). The
-  // other one is fetched if the user switches (root.tsx, switchLanguage).
   await i18next.use(initReactI18next).init({
-    lng,
-    resources: { [lng]: { translation: await translations } },
+    resources,
+    // The language the server rendered the page in
+    lng: document.documentElement.lang === "en" ? "en" : "nl",
     supportedLngs: ["nl", "en"],
-    // Both languages define every key (typed), so there is nothing to fall
-    // back to, and no fallback bundle to download.
-    fallbackLng: false,
+    fallbackLng: "nl",
     defaultNS: "translation",
     // React escapes rendered text already
     interpolation: { escapeValue: false },

@@ -1,12 +1,11 @@
 import { csvFormat } from "d3-dsv";
 import type { GefFile } from "~/types/gef";
-import { downloadFile } from "./download";
 
 /**
  * The file's data as CSV: the measurement rows of a CPT or dissipation test,
  * or the layers of a borehole.
  */
-function gefToCsv(file: GefFile): string {
+export function gefToCsv(file: GefFile): string {
   switch (file.dataType) {
     // The parsed rows: the file's columns plus the parser's computed depths
     case "GEF-CPT": {
@@ -35,13 +34,4 @@ function gefToCsv(file: GefFile): string {
       );
     }
   }
-}
-
-/** Download a GEF file's data as `<name>.csv` */
-export function downloadGefCsv(file: GefFile, filename: string): void {
-  downloadFile(
-    gefToCsv(file),
-    filename.replace(/\.gef$/i, "") + ".csv",
-    "text/csv;charset=utf-8",
-  );
 }

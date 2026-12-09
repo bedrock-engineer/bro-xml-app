@@ -16,6 +16,8 @@ import {
   QualityRegimeRow,
 } from "~/components/compact-header-parts";
 import { HeaderSections } from "~/components/header-section";
+import { CsvDownloadButton } from "~/components/csv-download-button";
+import { broToCsv } from "~/util/bro-csv";
 
 /** Total number of measurement points across every observation series. */
 function countPoints(data: GLDData): number {
@@ -34,7 +36,16 @@ export function CompactGldHeader({ filename, data }: CompactGldHeaderProps) {
   const { t } = useTranslation();
 
   return (
-    <CompactHeaderWrapper testId={data.broId}>
+    <CompactHeaderWrapper
+      testId={data.broId}
+      actions={
+        <CsvDownloadButton
+          filename={filename}
+          fileType="GLD"
+          getCsv={() => broToCsv(data)}
+        />
+      }
+    >
       {/* Left column - Basic info */}
       <HeaderColumn>
         <FilenameRow filename={filename} />

@@ -39,6 +39,8 @@ import {
   SurfaceLevelRow,
 } from "~/components/compact-header-parts";
 import { HeaderSections } from "~/components/header-section";
+import { CsvDownloadButton } from "~/components/csv-download-button";
+import { broToCsv } from "~/util/bro-csv";
 
 interface CompactBHRGHeaderProps {
   filename: string;
@@ -49,7 +51,16 @@ export function CompactBHRGHeader({ filename, data }: CompactBHRGHeaderProps) {
   const { t } = useTranslation();
 
   return (
-    <CompactHeaderWrapper testId={data.broId}>
+    <CompactHeaderWrapper
+      testId={data.broId}
+      actions={
+        <CsvDownloadButton
+          filename={filename}
+          fileType="BHR-G"
+          getCsv={() => broToCsv(data)}
+        />
+      }
+    >
       {/* Left column - Basic info */}
       <HeaderColumn>
         <FilenameRow filename={filename} />

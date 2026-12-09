@@ -1,6 +1,3 @@
-import { analytics } from "~/util/analytics";
-import { DownloadIcon } from "lucide-react";
-import { Button } from "react-aria-components";
 import { useTranslation } from "react-i18next";
 import {
   CompactHeaderWrapper,
@@ -19,7 +16,8 @@ import {
   getVerticalDatum,
 } from "~/types/bro-data";
 import type { GefFile } from "~/types/gef";
-import { downloadGefCsv } from "~/util/gef-csv";
+import { gefToCsv } from "~/util/gef-csv";
+import { CsvDownloadButton } from "~/components/csv-download-button";
 
 interface CompactGefHeaderProps {
   filename: string;
@@ -41,17 +39,11 @@ export function CompactGefHeader({ filename, file }: CompactGefHeaderProps) {
     <CompactHeaderWrapper
       testId={processed.testId ?? null}
       actions={
-        <Button
-          className="button"
-          onPress={() => {
-            downloadGefCsv(file, filename);
-            analytics.capture("csv_downloaded", {
-              file_type: getFileType(file),
-            });
-          }}
-        >
-          {t("downloadCsv")} <DownloadIcon size={14} aria-hidden />
-        </Button>
+        <CsvDownloadButton
+          filename={filename}
+          fileType={getFileType(file)}
+          getCsv={() => gefToCsv(file)}
+        />
       }
     >
       <HeaderColumn>

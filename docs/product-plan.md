@@ -98,7 +98,7 @@ or name.
   on a shared depth axis, and `app/util/chart-axes.ts` already derives NAP
   elevation.
 - **Vertical datum.** NAP for Dutch data (BRO is always NAP). TAW for
-  Belgian data, e.g. GEF files from DOV. Read the datum from the file
+  Belgian data: GEF and DOV XML from Flanders (section 11). Read the datum from the file
   header; never convert between NAP and TAW silently, because the offset is
   not a constant. Files on different datums cannot share an axis without an
   explicit choice from the user.
@@ -257,6 +257,37 @@ their public GEF and BRO test files:
 - Windows-1252 decoding, with a note of where characters were converted.
 - Warnings for unknown units.
 
+## 11. Flanders: DOV XML and Belgian GEF
+
+GEF is used in Flanders too, and the Databank Ondergrond Vlaanderen (DOV)
+has its own XML format. Supporting both makes the viewer useful on both
+sides of the border, and nobody offers a quick DOV file viewer.
+
+- **DOV XML parser.** A separate package next to gef-parser and
+  bro-xml-parser, so other tools can use it too. Start with CPTs
+  (sonderingen) and boreholes (boringen); groundwater and lab data later.
+  Collect public sample files first and check the published schema.
+- **Belgian GEF.** Already readable. Check that Belgian headers parse
+  cleanly: the coordinate system code, Lambert coordinates and TAW heights.
+- **Coordinates.** Belgian Lambert 72 (EPSG:31370), and Lambert 2008
+  (EPSG:3812) in newer data, next to RD. Add the proj4 definitions;
+  `app/util/coordinates.ts` assumes RD today.
+- **Heights in TAW.** Belgian data uses TAW. Plots and the side-by-side
+  view take the datum from the file (see section 2). A profile that crosses
+  the border needs an explicit choice from the user, never a silent
+  conversion.
+- **Lithology.** Belgian descriptions do not follow NEN 5104. They need
+  their own mapping to colours and patterns, next to
+  `app/util/bro-lithology.ts` and `app/util/nen-lithology.ts`.
+- **Map.** A layer of DOV locations, like the BRO registry tiles, and a
+  Flemish basemap (Digitaal Vlaanderen). Check DOV's services, terms and
+  licence before loading from them.
+- **Profile line.** Compute distances in a metric projection that fits the
+  line, so profiles work in Flanders and across the border.
+- **Site.** Decide whether Flanders gets its own front door, like the
+  existing `bro.*` and `gef.*` split in `app/site/site-config.ts`, or stays
+  part of the GEF site.
+
 ## Housekeeping
 
 - README: the map uses MapLibre, not Leaflet; remove or deliver the CSV/JSON
@@ -274,6 +305,9 @@ their public GEF and BRO test files:
 6. Context layers: GeoTOP and measured GLD first, LHM once the licence is
    clear (5).
 7. Registry filters and nearby objects (7).
+8. Flanders: check Belgian GEF first, then the DOV XML parser, Lambert
+   coordinates and a DOV map layer (11).
 
-Interpretation overlays (8), data quality (9) and the parser checks (10) can
-slot in between whenever there is a gap; none of them depend on the layout.
+Interpretation overlays (8), data quality (9), the parser checks (10) and
+the Belgian GEF check (11) can slot in between whenever there is a gap;
+none of them depend on the layout.

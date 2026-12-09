@@ -6,10 +6,20 @@ They are plans, not commitments. The PostHog events (`files_processed`,
 `bro_location_loaded`, `layer_toggled`, `chart_option_changed`, ...) and
 session replays should keep deciding the order.
 
-## Principle: a focused viewer
+## Principle: a focused viewer, in layers
 
-The app shows what is in the files and in the registry. It does not design
-anything.
+Viewing GEF and BRO XML files is the product. Everything else is a layer
+the user opts into, and nobody meets a layer they did not ask for.
+
+1. **View.** Drop a file or pick a location on the map and read it. No
+   account, no project, no setup. This stays exactly as quick as today.
+2. **Compare.** Select several files and show them side by side on a shared
+   NAP or TAW level, or along a profile line. A mode you switch on, not a
+   thing you create.
+3. **Keep.** Save the loaded files and comparisons as a project, to come
+   back to later. Only offered once there is something worth keeping.
+
+Scope:
 
 - **In scope:** reading, comparing, placing in context, exporting, checking
   data quality.
@@ -23,36 +33,46 @@ anything.
   visibly separate from measurements and labelled as model output.
 - **Speed is a differentiator.** Protect it as features land.
 
-## 1. Layout: a three-pane app window
+## 1. Layout: a bigger map, panes that appear when needed
 
 Replay shows heavy map use, but the map lives in the narrow left column at a
-fixed 600px height (`app/components/map-section.tsx`). Replace the current
-two-column page with a three-pane layout in the style of Apple Notes or Bear.
+fixed 600px height (`app/components/map-section.tsx`). Move to an app window
+with panes, in the spirit of Apple Notes or Bear, but start with two panes
+and add the third only for users who keep projects.
+
+Default, for every visitor:
 
 ```
-┌───────────┬──────────────────┬──────────────────────────────────┐
-│ Projects  │ Files & views    │ Workspace                        │
-│           │                  │  [Map] [Chart] [Split]           │
-│ ● Session │ VIEWS            │ ┌──────────────────────────────┐ │
-│   Site A  │  ↗ Profile A–B   │ │  map                         │ │
-│   Site B  │  ▥ CPTs 1–6      │ │                              │ │
-│           │ FILES            │ ├──────────────────────────────┤ │
-│ + New     │  ▪ CPT000…364    │ │  selected chart / profile    │ │
-│           │  ▪ sonde3.gef    │ └──────────────────────────────┘ │
-│           │ [drop files]     │                                  │
-└───────────┴──────────────────┴──────────────────────────────────┘
+┌──────────────────┬──────────────────────────────────────────┐
+│ Files            │ Workspace                                │
+│                  │  [Map] [Chart] [Split]                   │
+│ ▪ CPT000…364     │ ┌──────────────────────────────────────┐ │
+│ ▪ BHR000…12      │ │  map                                 │ │
+│ ▪ sonde3.gef     │ ├──────────────────────────────────────┤ │
+│                  │ │  selected chart                      │ │
+│ [drop files]     │ └──────────────────────────────────────┘ │
+└──────────────────┴──────────────────────────────────────────┘
 ```
 
-- **Projects (left).** "Session" at the top for unsaved work, the default
-  for anyone who drops in a file. Collapses or hides, so new users see two
-  panes.
-- **Files and views (middle).** The file table becomes a compact list: type
-  icon, name or BRO ID, depth, date; sorting in a menu. Views (profiles,
-  side-by-side sets) above the files. Upload and drop happen here.
-- **Workspace (right).** Map, chart or split. Unlike a notes app the map is
-  both navigation and content, and a profile needs map and chart together.
-  Split by default on wide screens. Address search and registry layers move
-  inside the map.
+After the first "Save as project", a projects pane appears on the left
+(collapsible, like Bear's sidebar):
+
+```
+┌───────────┬──────────────────┬──────────────────────────────┐
+│ Projects  │ Files & views    │ Workspace                    │
+│ Site A    │ VIEWS            │                              │
+│ Site B    │  ↗ Profile A–B   │                              │
+│           │ FILES            │                              │
+│           │  ▪ CPT000…364    │                              │
+└───────────┴──────────────────┴──────────────────────────────┘
+```
+
+- **Files (middle).** The file table becomes a compact list: type icon,
+  name or BRO ID, depth, date; sorting in a menu. Upload and drop happen
+  here. Saved views only show up here inside a project.
+- **Workspace (right).** Map, chart or split. The map is both navigation and
+  content, so split is the default on wide screens. Address search and
+  registry layers move inside the map.
 - **App window.** The page fills `100dvh` and each pane scrolls on its own.
   The marketing header becomes a slim bar; the footer moves to `/info`.
 
@@ -62,34 +82,63 @@ Things to protect:
   a chart, so MapLibre doesn't initialise again.
 - **SSR of `/:broId`.** Object pages must still render server-side, with the
   canonical link and edge caching intact.
-- **Mobile.** Panes become pages you step through: projects → list →
+- **Mobile.** Panes become pages you step through: (projects →) list →
   workspace. Check the mobile share in PostHog before investing here.
 - **Analytics continuity.** Keep event names, so before and after can be
   compared.
 
-## 2. Projects and shareable work
+## 2. Comparing: side by side and profiles
 
-A registry object has a permalink; a set of objects does not.
+Comparing is a mode on the files already loaded, not something to create
+or name.
 
+- **Side by side.** Select two or more CPTs or boreholes in the list and
+  choose "Side by side". Each gets a column on a shared vertical axis:
+  depth, NAP or TAW. `app/util/nest-plots.ts` already composes Plot panels
+  on a shared depth axis, and `app/util/chart-axes.ts` already derives NAP
+  elevation.
+- **Vertical datum.** NAP for Dutch data (BRO is always NAP). TAW for
+  Belgian data, e.g. GEF files from DOV. Read the datum from the file
+  header; never convert between NAP and TAW silently, because the offset is
+  not a constant. Files on different datums cannot share an axis without an
+  explicit choice from the user.
+- **Profile line.** See section 4. Also a mode: draw a line, look, close it.
+- Leaving the mode returns to the plain viewer with nothing left behind.
+  The state can live in the URL (see below), so it is shareable without
+  saving anything.
+
+## 3. Keeping: projects (optional)
+
+For users who return to the same site. Never required, never in the way.
+
+- **Entry point.** A "Save as project" action once more than one file is
+  loaded or a comparison is open. Before that, no projects UI exists.
 - **Projects in IndexedDB.** A project is a name, a list of files and its
-  views (profile lines, axis ranges, layers switched on). Store the original
-  GEF/XML bytes, not parsed objects, and parse again on open, so parser
-  improvements reach old projects and there is no internal format to
-  migrate. Registry objects can be stored as a BRO ID, or as XML to work
+  saved comparisons (profile lines, axis ranges, layers switched on). Store
+  the original GEF/XML bytes, not parsed objects, and parse again on open,
+  so parser improvements reach old projects and there is no internal format
+  to migrate. Registry objects can be stored as a BRO ID, or as XML to work
   offline. localStorage is too small for this (about 5 MB, strings only).
   The session store (`app/state/session-files.ts`) gets a persistence layer
-  underneath.
+  underneath that only switches on inside a project.
+- **Storage choice.** TinyBase for the project metadata (projects, views,
+  file references, settings) is worth considering, especially if
+  cross-tab sync or shared projects come later. File bytes go in plain
+  IndexedDB keyed by content hash, not in TinyBase. Call
+  `navigator.storage.persist()` when the first project is created.
 - **Export as a zip.** The original GEF/XML files plus a small
   `project.json`. Anyone can open it with or without this app.
-- **Share links.** A URL that encodes BRO IDs, view options and a profile
-  line, so a colleague can open "these six CPTs at NAP scale". Works for
-  projects with only registry objects; uploads cannot travel in a URL.
 - **Privacy.** Uploaded files never leave the browser. Say so in the UI;
   it matters to consultants with client data.
 - **Print styles** for the detail panel.
 
-### URLs
+## URLs and sharing
 
+A registry object has a permalink; a set of objects does not yet.
+
+- **Share links.** A URL that encodes BRO IDs, view options and a profile
+  line, so a colleague can open "these six CPTs at NAP scale" without
+  anyone saving a project. Uploads cannot travel in a URL.
 - Keep `/:broId` as a path. It gives one canonical, cacheable, indexable
   URL per object. The loader already sets `rel="canonical"`, redirects to
   the canonical ID and sends `Cache-Control`.
@@ -99,18 +148,15 @@ A registry object has a permalink; a set of objects does not.
 - Consider a sitemap of popular object pages. The sitemap now only lists
   `/`, `/info` and `/feedback`.
 
-## 3. From one object to a site
+## 4. Profile line and site loading
 
-Everything today is per object. Geotechnical work is about a site.
+Everything today is per object. Geotechnical work is about a site. Both
+features below are part of the "compare" layer: modes, not projects.
 
-- **CPTs side by side** on a shared depth or NAP axis, each in its own
-  column. `app/util/nest-plots.ts` already composes Plot panels on a shared
-  depth axis, and `app/util/chart-axes.ts` already derives NAP elevation.
-  This is the first step towards the profile.
 - **Length profile (fence diagram).** Draw a polyline on the map and set a
   corridor width (e.g. 25 m). Every loaded CPT and borehole inside the
   corridor is projected onto the line.
-  - x-axis: distance along the line; y-axis: m NAP, each column starting at
+  - x-axis: distance along the line; y-axis: m NAP or m TAW, each column starting at
     its surface level (`getSurfaceLevel` in `app/types/bro-data.ts`).
   - Boreholes as narrow lithology columns in the existing colours; CPTs as a
     qc trace (Rf optional) in a fixed-width band.
@@ -124,7 +170,7 @@ Everything today is per object. Geotechnical work is about a site.
   the `/:broId` loader do the hard part. Shares the map drawing code with
   the profile line.
 
-## 4. Context layers for the profile
+## 5. Context layers for the profile
 
 All switchable, all labelled as model output, all secondary to the
 measurements.
@@ -153,7 +199,7 @@ measurements.
 - **Ground surface from AHN** under the profile. Off by default; useful for
   spotting a wrong surface level in a file.
 
-## 5. Exports that land in existing tools
+## 6. Exports that land in existing tools
 
 CSV (GEF only) and GeoJSON exist.
 
@@ -168,7 +214,7 @@ CSV (GEF only) and GeoJSON exist.
   as a lead magnet.
 - **One Excel workbook** for all loaded objects.
 
-## 6. Registry discovery
+## 7. Registry discovery
 
 The map shows locations but little else. The bigger map from section 1
 makes this pleasant.
@@ -181,7 +227,7 @@ makes this pleasant.
   to its lab samples, a dissipation test to its CPT (with t50 as an
   optional derived value).
 
-## 7. Interpretation overlays
+## 8. Interpretation overlays
 
 Dutch engineers expect derived values on a CPT. Keep them on the classic
 plot, switchable and labelled, and out of the profile.
@@ -191,7 +237,7 @@ plot, switchable and labelled, and out of the profile.
 - Simple correlations such as undrained shear strength or relative density.
 - For boreholes, a consistency check against a neighbouring CPT.
 
-## 8. Data quality
+## 9. Data quality
 
 Nobody else offers this for BRO data.
 
@@ -201,7 +247,7 @@ Nobody else offers this for BRO data.
 - **Parser warnings** shown clearly per file and exportable. Builds on
   `app/util/gef-warnings.ts`.
 
-## 9. Parser fixes to check
+## 10. Parser fixes to check
 
 Open Geotechniek Studio adapted our gef-parser and bro-xml-parser and lists
 these as their own additions. Check whether they are bugs in ours, using
@@ -220,13 +266,14 @@ their public GEF and BRO test files:
 
 ## Build order
 
-1. Three-pane layout with the "Session" project only (1).
-2. Projects in IndexedDB, zip export and share links (2).
-3. CPTs side by side, then the length profile and polygon loading (3).
-4. GEF export in gef-parser (5).
-5. Context layers: GeoTOP and measured GLD first, LHM once the licence is
-   clear (4).
-6. Registry filters and nearby objects (6).
+1. Two-pane layout with the bigger map; no projects UI (1).
+2. Side by side on depth, NAP or TAW, plus share links in the URL (2).
+3. Profile line and polygon loading (4).
+4. Optional projects in IndexedDB, with zip export (3).
+5. GEF export in gef-parser (6).
+6. Context layers: GeoTOP and measured GLD first, LHM once the licence is
+   clear (5).
+7. Registry filters and nearby objects (7).
 
-Interpretation overlays (7), data quality (8) and the parser checks (9) can
+Interpretation overlays (8), data quality (9) and the parser checks (10) can
 slot in between whenever there is a gap; none of them depend on the layout.

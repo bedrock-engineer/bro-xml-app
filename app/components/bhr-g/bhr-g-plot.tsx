@@ -1,5 +1,5 @@
 import * as Plot from "@observablehq/plot";
-import { usePostHog } from "@posthog/react";
+import { analytics } from "~/util/analytics";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { BHRGBoreLayer, BHRGData } from "~/types/bro-data";
@@ -50,7 +50,6 @@ export function BHRGPlot({
 }: BHRGPlotProps) {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
-  const posthog = usePostHog();
   const { logs, activeLogIndex, setLogIndex, depthRange } =
     useLogSelection(data);
   const layers = getLayers(data, activeLogIndex);
@@ -205,7 +204,7 @@ export function BHRGPlot({
         logs={logs}
         value={activeLogIndex}
         onChange={(index) => {
-          posthog.capture("chart_option_changed", {
+          analytics.capture("chart_option_changed", {
             chart: "bhr_g",
             option: "description_log",
             value: index,

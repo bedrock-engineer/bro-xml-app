@@ -1,4 +1,4 @@
-import { usePostHog } from "@posthog/react";
+import { analytics } from "~/util/analytics";
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SegmentedControl } from "~/components/segmented-control";
@@ -52,7 +52,6 @@ export function BHRGTPlot({
 }: BhrgtPlotProps) {
   const { t } = useTranslation();
   const [napMode, setNapMode] = useState(false);
-  const posthog = usePostHog();
   const [tableLayout, setTableLayout] = useState<DetailsTableLayout>("scaled");
   const { logs, activeLogIndex, setLogIndex, depthRange } =
     useLogSelection(data);
@@ -121,7 +120,7 @@ export function BHRGTPlot({
             aria-label={t("tableLayout")}
             value={tableLayout}
             onChange={(layout) => {
-              posthog.capture("chart_option_changed", {
+              analytics.capture("chart_option_changed", {
                 chart: "bhr_gt",
                 option: "table_layout",
                 value: layout,
@@ -139,7 +138,7 @@ export function BHRGTPlot({
               aria-label={t("verticalReference")}
               value={napMode ? "nap" : "mv"}
               onChange={(reference) => {
-                posthog.capture("chart_option_changed", {
+                analytics.capture("chart_option_changed", {
                   chart: "bhr_gt",
                   option: "vertical_reference",
                   value: reference,
@@ -159,7 +158,7 @@ export function BHRGTPlot({
         logs={logs}
         value={activeLogIndex}
         onChange={(index) => {
-          posthog.capture("chart_option_changed", {
+          analytics.capture("chart_option_changed", {
             chart: "bhr_gt",
             option: "description_log",
             value: index,

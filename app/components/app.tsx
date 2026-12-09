@@ -1,4 +1,4 @@
-import { usePostHog } from "@posthog/react";
+import { analytics } from "~/util/analytics";
 import type { TFunction } from "i18next";
 import { TrashIcon } from "lucide-react";
 import {
@@ -156,7 +156,6 @@ interface AppProps {
 export function App({ routeObject }: AppProps) {
   const site = useSite();
   const { t } = useTranslation();
-  const posthog = usePostHog();
   const [isPending, startTransition] = useTransition();
   // Selection among uploads; registry-object selection is the URL itself.
   const [uploadSelection, setUploadSelection] = useState("");
@@ -201,8 +200,8 @@ export function App({ routeObject }: AppProps) {
   // Person-level usage summary (max files at once, file types ever seen).
   // Keyed on the loaded set so uploads, samples, and route loads all count.
   useEffect(() => {
-    recordLoadedFiles(posthog, Object.values(broData));
-  }, [broData, posthog]);
+    recordLoadedFiles(Object.values(broData));
+  }, [broData]);
 
   // Warm the detail-view chunk while the user is still choosing a file
   useEffect(() => {
@@ -357,14 +356,14 @@ export function App({ routeObject }: AppProps) {
     ) as Record<string, SessionFile>;
 
     for (const { name, errorCode } of failed) {
-      posthog.capture("file_upload_failed", {
+      analytics.capture("file_upload_failed", {
         source: "sample",
         error_code: errorCode,
         file_extension: fileExtension(name),
       });
     }
 
-    posthog.capture("files_processed", {
+    analytics.capture("files_processed", {
       source: "sample",
       file_count: sampleFiles.length,
       successful_file_count: successful.length,
@@ -430,7 +429,7 @@ export function App({ routeObject }: AppProps) {
       // One event per failure (unlike files_processed, which is per batch)
       // so the error code and file shape can be broken down directly.
       for (const { name, errorCode, sizeBytes } of failed) {
-        posthog.capture("file_upload_failed", {
+        analytics.capture("file_upload_failed", {
           source: "upload",
           error_code: errorCode,
           file_extension: fileExtension(name),
@@ -438,7 +437,7 @@ export function App({ routeObject }: AppProps) {
         });
       }
 
-      posthog.capture("files_processed", {
+      analytics.capture("files_processed", {
         source: "upload",
         upload_method: method,
         file_count: files.length,
@@ -509,7 +508,7 @@ export function App({ routeObject }: AppProps) {
             }}
             onFileDownload={(filename) => {
               const downloaded = broData[filename];
-              posthog.capture("xml_downloaded", {
+              analytics.capture("xml_downloaded", {
                 file_type: downloaded ? getFileType(downloaded) : undefined,
                 source: downloadSource(filename),
               });
@@ -538,7 +537,7 @@ export function App({ routeObject }: AppProps) {
             }}
             onFileRemove={(filename) => {
               const removedFile = broData[filename];
-              posthog.capture("file_removed", {
+              analytics.capture("file_removed", {
                 file_type: removedFile ? getFileType(removedFile) : undefined,
                 remaining_file_count: Math.max(
                   Object.keys(broData).length - 1,
@@ -562,7 +561,7 @@ export function App({ routeObject }: AppProps) {
               className="button mbs-2 ms-auto"
               onPress={() => {
                 const loadedFiles = Object.values(broData);
-                posthog.capture("files_cleared", {
+                analytics.capture("files_cleared", {
                   file_count: loadedFiles.length,
                   file_types: [
                     ...new Set(loadedFiles.map((file) => getFileType(file))),

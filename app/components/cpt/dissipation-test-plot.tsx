@@ -3,7 +3,7 @@ import type {
   DissipationTest,
 } from "@bedrock-engineer/bro-xml-parser";
 import * as Plot from "@observablehq/plot";
-import { usePostHog } from "@posthog/react";
+import { analytics } from "~/util/analytics";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { createWatermarkMark } from "~/util/plot-config";
@@ -92,7 +92,6 @@ function getXScaleConfig(scale: TimeScale, label: string): Plot.ScaleOptions {
 
 function DissipationPlot({ test, filename }: DissipationPlotProps) {
   const { t } = useTranslation();
-  const posthog = usePostHog();
   const [timeScale, setTimeScale] = useState<TimeScale>("log");
 
   function render() {
@@ -218,7 +217,7 @@ function DissipationPlot({ test, filename }: DissipationPlotProps) {
       <RadioButtonGroup
         value={timeScale}
         onChange={(scale) => {
-          posthog.capture("chart_option_changed", {
+          analytics.capture("chart_option_changed", {
             chart: "cpt_dissipation",
             option: "time_scale",
             value: scale,

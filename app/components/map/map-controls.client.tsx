@@ -1,4 +1,4 @@
-import { usePostHog } from "@posthog/react";
+import { analytics } from "~/util/analytics";
 import { MapPinIcon } from "lucide-react";
 import { Marker, type Map as MlMap } from "maplibre-gl";
 import {
@@ -203,7 +203,6 @@ function detectPartialBroId(
  */
 export function SearchBox({ mapRef, onSearchBroId }: SearchBoxProps) {
   const { t } = useTranslation();
-  const posthog = usePostHog();
   const [query, setQuery] = useState("");
   const { suggestions, loading } = useAddressSuggest(query);
   const [isSearchingBroId, startBroIdSearch] = useTransition();
@@ -283,14 +282,14 @@ export function SearchBox({ mapRef, onSearchBroId }: SearchBoxProps) {
 
       const map = mapRef.current;
       if (!coords || !map) {
-        posthog.capture("map_bro_id_not_found", {
+        analytics.capture("map_bro_id_not_found", {
           object_type: selectedBroId.replace(/\d+$/, ""),
         });
         setNotFoundBroId(selectedBroId);
         return;
       }
 
-      posthog.capture("map_bro_id_selected");
+      analytics.capture("map_bro_id_selected");
       flyToResult(map, coords.lon, coords.lat);
     });
   }
@@ -326,7 +325,7 @@ export function SearchBox({ mapRef, onSearchBroId }: SearchBoxProps) {
       return;
     }
 
-    posthog.capture("map_address_selected", {
+    analytics.capture("map_address_selected", {
       result_type: picked?.type,
     });
 
@@ -469,11 +468,10 @@ export function MapLayersPanel({
   onBasemapChange,
 }: MapLayersPanelProps) {
   const { t } = useTranslation();
-  const posthog = usePostHog();
   const broHeadingId = useId();
 
   const toggleLayer = (layer: BROLocationLayer, visible: boolean) => {
-    posthog.capture("layer_toggled", { layer, visible });
+    analytics.capture("layer_toggled", { layer, visible });
     onVisibilityChange(layer, visible);
   };
 
@@ -513,7 +511,7 @@ export function MapLayersPanel({
       <RadioButtonGroup
         value={basemap}
         onChange={(id) => {
-          posthog.capture("map_basemap_changed", {
+          analytics.capture("map_basemap_changed", {
             basemap: id,
           });
           onBasemapChange(id);

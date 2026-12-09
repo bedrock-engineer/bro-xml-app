@@ -1,4 +1,4 @@
-import { usePostHog } from "@posthog/react";
+import { analytics } from "~/util/analytics";
 import {
   Button,
   Disclosure,
@@ -13,8 +13,6 @@ interface HeaderSectionsProps {
 }
 
 export function HeaderSections({ sections }: HeaderSectionsProps) {
-  const posthog = usePostHog();
-
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
       {sections.map((section) => (
@@ -23,7 +21,7 @@ export function HeaderSections({ sections }: HeaderSectionsProps) {
           className="border border-gray-5 rounded-sm"
           onExpandedChange={(expanded) => {
             if (expanded) {
-              posthog.capture("metadata_section_expanded", {
+              analytics.capture("metadata_section_expanded", {
                 section: section.id,
               });
             }

@@ -1,6 +1,6 @@
 import * as Plot from "@observablehq/plot";
 import { extent as d3Extent } from "d3-array";
-import { usePostHog } from "@posthog/react";
+import { analytics } from "~/util/analytics";
 import { useState } from "react";
 import {
   Button,
@@ -70,7 +70,6 @@ export function CptPlots({
   baseFilename,
 }: CptPlotsProps) {
   const { t } = useTranslation();
-  const posthog = usePostHog();
   const [selectedAxes, setSelectedAxes] = useState([initialXAxis.key]);
   // Sticky so the preference (e.g. plotting against NAP elevation) carries
   // over to the next CPT, also after clearing files or reloading the page.
@@ -148,7 +147,7 @@ export function CptPlots({
           <RadioButtonGroup
             value={showClassic ? "classic" : "columns"}
             onChange={(v) => {
-              posthog.capture("chart_option_changed", {
+              analytics.capture("chart_option_changed", {
                 chart: "cpt",
                 option: "chart_type",
                 value: v,
@@ -166,7 +165,7 @@ export function CptPlots({
           <RadioButtonGroup
             value={rangeMode}
             onChange={(v) => {
-              posthog.capture("chart_option_changed", {
+              analytics.capture("chart_option_changed", {
                 chart: "cpt",
                 option: "axis_ranges",
                 value: v,
@@ -229,7 +228,7 @@ export function CptPlots({
         <CheckboxGroup
           value={selectedAxes}
           onChange={(v) => {
-            posthog.capture("chart_option_changed", {
+            analytics.capture("chart_option_changed", {
               chart: "cpt",
               option: "columns",
               value: v,
@@ -269,7 +268,7 @@ export function CptPlots({
             <Select
               value={currentYAxis.key}
               onChange={(key) => {
-                posthog.capture("chart_option_changed", {
+                analytics.capture("chart_option_changed", {
                   chart: "cpt",
                   option: "y_axis",
                   value: key,

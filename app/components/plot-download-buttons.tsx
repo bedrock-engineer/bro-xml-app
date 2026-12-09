@@ -1,4 +1,4 @@
-import { usePostHog } from "@posthog/react";
+import { analytics } from "~/util/analytics";
 import { downloadPng, downloadSvg } from "svg-crowbar";
 import {
   Button,
@@ -25,7 +25,6 @@ export function PlotDownloadButtons({
   filename,
 }: PlotDownloadButtonsProps) {
   const { t } = useTranslation();
-  const posthog = usePostHog();
   const [selectedFormat, setSelectedFormat] = useState<DownloadFormat>("svg");
 
   function download(format: DownloadFormat): boolean {
@@ -78,7 +77,7 @@ export function PlotDownloadButtons({
         className="button split-button-action"
         onPress={() => {
           if (download(selectedFormat)) {
-            posthog.capture("plot_downloaded", {
+            analytics.capture("plot_downloaded", {
               format: selectedFormat,
             });
           }

@@ -1,4 +1,4 @@
-import type { PostHog } from "posthog-js";
+import { analytics } from "~/util/analytics";
 import { type LoadedData, getFileType } from "~/types/bro-data";
 
 const STORAGE_KEY = "bro_file_stats";
@@ -17,10 +17,7 @@ const emptyStats: FileStats = { maxFilesLoaded: 0, fileTypesEverLoaded: [] };
  * take a maximum or a union. Sent on every change to the loaded set (loads
  * are infrequent), so a fresh anonymous person gets the properties too.
  */
-export function recordLoadedFiles(
-  posthog: PostHog,
-  files: Array<LoadedData>,
-): void {
+export function recordLoadedFiles(files: Array<LoadedData>): void {
   if (files.length === 0) {
     return;
   }
@@ -34,7 +31,7 @@ export function recordLoadedFiles(
     fileTypesEverLoaded: [...types].toSorted(),
   };
   writeStats(next);
-  posthog.setPersonProperties({
+  analytics.setPersonProperties({
     max_files_loaded: next.maxFilesLoaded,
     file_types_ever_loaded: next.fileTypesEverLoaded,
   });

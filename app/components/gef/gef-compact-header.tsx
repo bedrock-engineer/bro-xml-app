@@ -1,4 +1,4 @@
-import { usePostHog } from "@posthog/react";
+import { analytics } from "~/util/analytics";
 import { DownloadIcon } from "lucide-react";
 import { Button } from "react-aria-components";
 import { useTranslation } from "react-i18next";
@@ -29,7 +29,6 @@ interface CompactGefHeaderProps {
 /** Summary header of a GEF file, with its data as CSV download. */
 export function CompactGefHeader({ filename, file }: CompactGefHeaderProps) {
   const { t } = useTranslation();
-  const posthog = usePostHog();
   const { processed } = file.gef;
 
   const dataType = {
@@ -46,7 +45,7 @@ export function CompactGefHeader({ filename, file }: CompactGefHeaderProps) {
           className="button"
           onPress={() => {
             downloadGefCsv(file, filename);
-            posthog.capture("csv_downloaded", {
+            analytics.capture("csv_downloaded", {
               file_type: getFileType(file),
             });
           }}

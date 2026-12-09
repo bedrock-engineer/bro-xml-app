@@ -1,4 +1,5 @@
 import { reactRouter } from "@react-router/dev/vite";
+import optimizeLocales from "@react-aria/optimize-locales-plugin";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
@@ -9,6 +10,9 @@ export default defineConfig({
     outDir: "build/client",
   },
   plugins: [
+    // react-aria ships its UI strings (drag-and-drop, table, grid
+    // announcements …) in ~34 languages; keep the app's two.
+    optimizeLocales.vite({ locales: ["nl", "en"] }),
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     tailwindcss(),
     reactRouter(),

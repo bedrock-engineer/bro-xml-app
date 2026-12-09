@@ -1,4 +1,4 @@
-import { usePostHog } from "@posthog/react";
+import { analytics } from "~/util/analytics";
 import type { Feature, FeatureCollection } from "geojson";
 import { DownloadIcon } from "lucide-react";
 import { Button } from "react-aria-components";
@@ -15,11 +15,14 @@ import {
   getSurfaceLevel,
   getVerticalDatum,
 } from "~/types/bro-data";
-import { toWgs84 } from "~/util/coordinates";
+import type { ToWgs84 } from "~/util/coordinates";
 import { downloadFile } from "~/util/download";
 import { formatDate } from "~/util/format-date";
 
-function createGeoJSON(broData: Record<string, LoadedData>): FeatureCollection {
+function createGeoJSON(
+  broData: Record<string, LoadedData>,
+  toWgs84: ToWgs84,
+): FeatureCollection {
   const features: Array<Feature> = [];
 
   for (const [filename, data] of Object.entries(broData)) {
@@ -64,10 +67,16 @@ function createGeoJSON(broData: Record<string, LoadedData>): FeatureCollection {
   };
 }
 
-function downloadAsGeoJSON(broData: Record<string, LoadedData>) {
-  const geojson = createGeoJSON(broData);
+/** Builds and downloads the GeoJSON; returns the number of located points. */
+async function downloadAsGeoJSON(
+  broData: Record<string, LoadedData>,
+): Promise<number> {
+  // proj4 loads on demand: nothing else on first load needs it
+  const { toWgs84 } = await import("~/util/coordinates");
+  const geojson = createGeoJSON(broData, toWgs84);
   const geojsonString = JSON.stringify(geojson, null, 2);
   downloadFile(geojsonString, "bro-locations.geojson", "application/geo+json");
+  return geojson.features.length;
 }
 
 interface DownloadGeoJSONButtonProps {
@@ -76,19 +85,23 @@ interface DownloadGeoJSONButtonProps {
 
 export function DownloadGeoJSONButton({ broData }: DownloadGeoJSONButtonProps) {
   const { t } = useTranslation();
-  const posthog = usePostHog();
 
   return (
     <Button
       className="button mbs-2 ms-auto"
       onPress={() => {
-        downloadAsGeoJSON(broData);
         const files = Object.values(broData);
-        posthog.capture("locations_geojson_downloaded", {
-          file_count: files.length,
-          location_count: createGeoJSON(broData).features.length,
-          file_types: [...new Set(files.map((file) => getFileType(file)))],
-        });
+        downloadAsGeoJSON(broData)
+          .then((locationCount) => {
+            analytics.capture("locations_geojson_downloaded", {
+              file_count: files.length,
+              location_count: locationCount,
+              file_types: [...new Set(files.map((file) => getFileType(file)))],
+            });
+          })
+          .catch((error: unknown) => {
+            console.error("GeoJSON download failed:", error);
+          });
       }}
       isDisabled={Object.keys(broData).length === 0}
     >

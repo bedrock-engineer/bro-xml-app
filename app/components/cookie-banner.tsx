@@ -1,26 +1,12 @@
-import { usePostHog } from "@posthog/react";
+import { analytics } from "~/util/analytics";
 import { useState, useSyncExternalStore } from "react";
 import { Button, Dialog } from "react-aria-components";
 import { useTranslation } from "react-i18next";
-
-const COOKIE_CONSENT_KEY = "cookie_consent";
-
-type CookieConsent = "accepted" | "declined";
-
-export function getCookieConsent(): CookieConsent | undefined {
-  let value: string | null;
-  try {
-    value = localStorage.getItem(COOKIE_CONSENT_KEY);
-  } catch {
-    // Storage blocked (site data disabled): treat as undecided, which keeps
-    // PostHog cookieless. This runs at app start, so it must not throw.
-    return;
-  }
-  if (value === "accepted" || value === "declined") {
-    return value;
-  }
-  return;
-}
+import {
+  COOKIE_CONSENT_KEY,
+  type CookieConsent,
+  getCookieConsent,
+} from "~/util/cookie-consent";
 
 const noop = () => {
   // useSyncExternalStore requires an unsubscribe callback; nothing to clean up.
@@ -36,7 +22,6 @@ const subscribeToNothing = () => noop;
  */
 export function CookieBanner() {
   const { t } = useTranslation();
-  const posthog = usePostHog();
   // Consent lives in localStorage, so SSR and hydration must render nothing.
   const hydrated = useSyncExternalStore(
     subscribeToNothing,
@@ -57,7 +42,7 @@ export function CookieBanner() {
       // Storage blocked: the choice holds for this page view only
     }
     if (consent === "accepted") {
-      posthog.set_config({ persistence: "localStorage+cookie" });
+      analytics.persistOnDevice();
     }
     setDecided(true);
   }

@@ -1,6 +1,6 @@
 import type { Coded, Measure } from "@bedrock-engineer/bro-xml-parser";
 import * as Plot from "@observablehq/plot";
-import { useFeatureFlagEnabled } from "@posthog/react";
+import { useFeatureFlagEnabled } from "~/util/analytics";
 import { max } from "d3-array";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";

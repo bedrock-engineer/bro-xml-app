@@ -38,19 +38,18 @@ export function contentSecurityPolicy(nonce: string): string {
     "default-src 'self'",
     // The nonce covers React Router's inline hydration scripts and the
     // JSON-LD block in root.tsx.
+    // 'wasm-unsafe-eval' lets the GEF parser compile its WebAssembly module;
+    // it does not allow eval() or new Function().
     list(
-      `script-src 'self' 'nonce-${nonce}'`,
+      `script-src 'self' 'nonce-${nonce}' 'wasm-unsafe-eval'`,
       "https://counterscale.bedrock-engineer.workers.dev",
       posthog,
     ),
     // 'unsafe-inline' is for style attributes set by Observable Plot,
     // MapLibre, and the Sentry feedback widget. PostHog styles its
     // surveys and toolbar.
-    list(
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      posthog,
-    ),
-    list("font-src 'self' https://fonts.gstatic.com", posthog),
+    list("style-src 'self' 'unsafe-inline'", posthog),
+    list("font-src 'self'", posthog),
     // data:/blob: for MapLibre icons and chart exports; Counterscale
     // reports pageviews via an image pixel.
     list(
@@ -63,7 +62,8 @@ export function contentSecurityPolicy(nonce: string): string {
       "connect-src 'self'",
       "https://publiek.broservices.nl", // BRO object API
       "https://api.pdok.nl", // locatieserver geocoding
-      "https://service.pdok.nl", // BRT/luchtfoto tiles (MapLibre fetches tiles via fetch)
+      "https://service.pdok.nl", // basemap and overlay tiles (MapLibre fetches tiles via fetch)
+      "https://geo.api.vlaanderen.be", // GRB basemap tiles for Flanders
       "https://tile.openstreetmap.org",
       "https://r2.eu.bedrock.engineer", // PMTiles range requests
       "https://cdn.proj.org", // RDNAP transformation grid

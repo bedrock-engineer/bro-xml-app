@@ -1,17 +1,17 @@
 import * as Plot from "@observablehq/plot";
 import { max, min } from "d3-array";
-import type { GMWData, GMWMonitoringTube } from "../../types/bro-data";
-import { formatCode, formatMeasure } from "../../util/format";
+import type { GMWData, GMWMonitoringTube } from "~/types/bro-data";
+import { formatCode, formatMeasure } from "~/util/format";
 import {
   createWatermarkMark,
   type TranslateFunction,
-} from "../../util/plot-config";
+} from "~/util/plot-config";
 
 /** Fills for the three parts of a monitoring tube, reused by the HTML legend. */
 export const PLAIN_TUBE_COLOR = "#cbd5e1"; // slate-300
 export const SCREEN_COLOR = "#2563eb"; // blue — the filter, the business end
 export const SEDIMENT_SUMP_COLOR = "#b45309"; // amber-700
-export const GROUND_LEVEL_COLOR = "#78716c"; // stone-500
+const GROUND_LEVEL_COLOR = "#78716c"; // stone-500
 export const ELECTRODE_COLOR = "#0f766e"; // teal-700 — geo-ohm electrodes
 
 /** Half-width of a tube column in x-units (columns are one unit apart). */
@@ -288,7 +288,7 @@ export function buildGmwSchematic({
         fill: "black",
       }),
       Plot.frame(),
-      createWatermarkMark(t("madeWithBedrockBroViewer")),
+      createWatermarkMark(t("chartWatermark")),
     ],
   });
 

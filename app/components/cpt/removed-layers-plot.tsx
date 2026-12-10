@@ -1,22 +1,25 @@
 import * as Plot from "@observablehq/plot";
 import { max } from "d3-array";
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import type { RemovedLayer } from "../../types/bro-data";
 import {
   buildRemovedLayerBands,
   collectRemovedLayerLegend,
   injectHatchPatterns,
   type SoilBand,
-} from "../../util/bro-lithology";
+} from "~/util/bro-lithology";
 import {
   createWatermarkMark,
   filterLayersByPixelHeight,
   hiddenXAxisConfig,
-} from "../../util/plot-config";
-import { Card, CardTitle } from "../card";
-import { PlotDownloadButtons } from "../plot-download-buttons";
-import { SoilLegend } from "../soil-legend";
+  depthYAxis,
+  type TranslateFunction,
+} from "~/util/plot-config";
+import { Card, CardTitle } from "~/components/card";
+import { PlotDownloadButtons } from "~/components/plot-download-buttons";
+import { PlotFigure } from "~/components/plot-figure";
+import type { RemovedLayer } from "~/types/bro-data";
+import { SoilLegend } from "~/components/soil-legend";
 
 interface RemovedLayersPlotProps {
   layers: Array<RemovedLayer>;
@@ -24,8 +27,6 @@ interface RemovedLayersPlotProps {
   height?: number;
   baseFilename: string;
 }
-
-const id = "removed-layers-plot";
 
 /**
  * Pre-excavation (voorontgraving) strip: the layers removed before the CPT was
@@ -53,9 +54,9 @@ export function RemovedLayersPlot({
     [layers],
   );
 
-  useEffect(() => {
-    if (containerRef.current === null || sorted.length === 0) {
-      return;
+  function render() {
+    if (sorted.length === 0) {
+      return null;
     }
 
     const marginTop = 20;
@@ -88,12 +89,7 @@ export function RemovedLayersPlot({
       // Pass fill values verbatim (hex colours and url(#pattern) refs)
       color: { type: "identity" },
       x: hiddenXAxisConfig,
-      y: {
-        reverse: true,
-        label: "Depth (m)",
-        grid: true,
-        domain: [0, maxDepth],
-      },
+      y: { ...depthYAxis(t as TranslateFunction), domain: [0, maxDepth] },
       marks: [
         // One band per layer, coloured by the lithology matched from the
         // description (grey for non-soil materials like tegel or asfalt).
@@ -143,7 +139,7 @@ export function RemovedLayersPlot({
           lineHeight: 1,
         }),
         Plot.frame(),
-        createWatermarkMark(t("madeWithBedrockBroViewer")),
+        createWatermarkMark(t("chartWatermark")),
       ],
     });
 
@@ -154,11 +150,8 @@ export function RemovedLayersPlot({
       injectHatchPatterns(svg as SVGElement);
     }
 
-    containerRef.current.append(plot);
-    return () => {
-      plot.remove();
-    };
-  }, [sorted, width, height, t]);
+    return plot;
+  }
 
   if (layers.length === 0) {
     return null;
@@ -171,17 +164,21 @@ export function RemovedLayersPlot({
     <Card>
       <CardTitle>{t("preExcavation")}</CardTitle>
 
-      <p className="text-sm text-gray-600 mb-4">
+      <p className="text-sm text-gray-11 mbe-4">
         {t("preExcavationDescription")}
       </p>
 
       <div className="flex flex-wrap items-start justify-center gap-8">
-        <div id={id} ref={containerRef}></div>
+        <PlotFigure
+          render={render}
+          deps={[sorted, width, height, t]}
+          containerRef={containerRef}
+        />
 
         <table className="text-sm">
           <thead>
-            <tr className="border-b border-gray-200 text-left text-gray-500">
-              <th className="py-2 pr-6 font-medium">{t("depthRange")} (m)</th>
+            <tr className="border-be border-gray-5 text-start text-gray-11">
+              <th className="py-2 pe-6 font-medium">{t("depthRange")} (m)</th>
               <th className="py-2 font-medium">{t("description")}</th>
             </tr>
           </thead>
@@ -189,9 +186,9 @@ export function RemovedLayersPlot({
             {sorted.map((layer) => (
               <tr
                 key={layer.sequenceNumber}
-                className="border-b border-gray-100 last:border-0"
+                className="border-be border-gray-4 last:border-0"
               >
-                <td className="py-2 pr-6 font-mono">
+                <td className="py-2 pe-6 font-mono">
                   {layer.upperBoundary.toFixed(2)} –{" "}
                   {layer.lowerBoundary.toFixed(2)}
                 </td>
@@ -205,7 +202,7 @@ export function RemovedLayersPlot({
       <SoilLegend soils={legendSoils} idPrefix="removed-layers-legend" />
 
       <PlotDownloadButtons
-        plotId={id}
+        containerRef={containerRef}
         filename={`${baseFilename}-pre-excavation`}
       />
     </Card>

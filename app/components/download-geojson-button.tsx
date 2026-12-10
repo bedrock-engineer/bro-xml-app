@@ -1,21 +1,28 @@
-import { usePostHog } from "@posthog/react";
+import { analytics } from "~/util/analytics";
 import type { Feature, FeatureCollection } from "geojson";
 import { DownloadIcon } from "lucide-react";
 import { Button } from "react-aria-components";
 import { useTranslation } from "react-i18next";
-import type { BROData } from "~/types/bro-data";
+import type { LoadedData } from "~/types/bro-data";
 import {
+  getBroId,
   getFileType,
   getFinalDepth,
+  getFormat,
   getLocation,
+  getQualityRegime,
+  getReportDate,
   getSurfaceLevel,
   getVerticalDatum,
 } from "~/types/bro-data";
-import { toWgs84 } from "~/util/coordinates";
+import type { ToWgs84 } from "~/util/coordinates";
 import { downloadFile } from "~/util/download";
-import { formatDate } from "~/util/format";
+import { formatDate } from "~/util/format-date";
 
-function createGeoJSON(broData: Record<string, BROData>): FeatureCollection {
+function createGeoJSON(
+  broData: Record<string, LoadedData>,
+  toWgs84: ToWgs84,
+): FeatureCollection {
   const features: Array<Feature> = [];
 
   for (const [filename, data] of Object.entries(broData)) {
@@ -29,8 +36,7 @@ function createGeoJSON(broData: Record<string, BROData>): FeatureCollection {
       continue;
     }
     const finalDepth = getFinalDepth(data)?.value ?? null;
-    const reportDate =
-      "researchReportDate" in data ? data.researchReportDate : null;
+    const reportDate = getReportDate(data);
 
     features.push({
       type: "Feature" as const,
@@ -40,9 +46,10 @@ function createGeoJSON(broData: Record<string, BROData>): FeatureCollection {
       },
       properties: {
         filename,
-        broId: data.broId,
+        broId: getBroId(data),
+        format: getFormat(data),
         fileType: getFileType(data),
-        qualityRegime: data.qualityRegime,
+        qualityRegime: getQualityRegime(data),
         reportDate: reportDate ? formatDate(reportDate) : null,
         surfaceElevation: getSurfaceLevel(data)?.value ?? null,
         verticalDatum: getVerticalDatum(data),
@@ -60,31 +67,41 @@ function createGeoJSON(broData: Record<string, BROData>): FeatureCollection {
   };
 }
 
-function downloadAsGeoJSON(broData: Record<string, BROData>) {
-  const geojson = createGeoJSON(broData);
+/** Builds and downloads the GeoJSON; returns the number of located points. */
+async function downloadAsGeoJSON(
+  broData: Record<string, LoadedData>,
+): Promise<number> {
+  // proj4 loads on demand: nothing else on first load needs it
+  const { toWgs84 } = await import("~/util/coordinates");
+  const geojson = createGeoJSON(broData, toWgs84);
   const geojsonString = JSON.stringify(geojson, null, 2);
   downloadFile(geojsonString, "bro-locations.geojson", "application/geo+json");
+  return geojson.features.length;
 }
 
 interface DownloadGeoJSONButtonProps {
-  broData: Record<string, BROData>;
+  broData: Record<string, LoadedData>;
 }
 
 export function DownloadGeoJSONButton({ broData }: DownloadGeoJSONButtonProps) {
   const { t } = useTranslation();
-  const posthog = usePostHog();
 
   return (
     <Button
-      className="button mt-2 ml-auto"
+      className="button mbs-2 ms-auto"
       onPress={() => {
-        downloadAsGeoJSON(broData);
         const files = Object.values(broData);
-        posthog.capture("locations_geojson_downloaded", {
-          file_count: files.length,
-          location_count: createGeoJSON(broData).features.length,
-          file_types: [...new Set(files.map((file) => getFileType(file)))],
-        });
+        downloadAsGeoJSON(broData)
+          .then((locationCount) => {
+            analytics.capture("locations_geojson_downloaded", {
+              file_count: files.length,
+              location_count: locationCount,
+              file_types: [...new Set(files.map((file) => getFileType(file)))],
+            });
+          })
+          .catch((error: unknown) => {
+            console.error("GeoJSON download failed:", error);
+          });
       }}
       isDisabled={Object.keys(broData).length === 0}
     >

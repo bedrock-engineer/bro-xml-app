@@ -2,7 +2,7 @@ import * as Plot from "@observablehq/plot";
 import {
   createWatermarkMark,
   type TranslateFunction,
-} from "../../util/plot-config";
+} from "~/util/plot-config";
 
 /** One permeability result against the condition it was determined at. */
 export interface PermeabilityPoint {
@@ -61,7 +61,7 @@ export function buildPermeabilityPlot(
         dy: -12,
         fontSize: 10,
       }),
-      createWatermarkMark(t("madeWithBedrockBroViewer"), {
+      createWatermarkMark(t("chartWatermark"), {
         frameAnchor: "top-right",
         dx: -5,
         dy: 5,

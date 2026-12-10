@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { GLDObservation } from "../../types/bro-data";
-import type { TranslateFunction } from "../../util/plot-config";
-import { Card, CardTitle } from "../card";
-import { PlotDownloadButtons } from "../plot-download-buttons";
+import type { GLDObservation } from "~/types/bro-data";
+import type { TranslateFunction } from "~/util/plot-config";
+import { Card, CardTitle } from "~/components/card";
+import { PlotDownloadButtons } from "~/components/plot-download-buttons";
+import { PlotFigure } from "~/components/plot-figure";
 import { buildGldChart } from "./gld-chart-render";
-
-const id = "gld-chart";
 
 interface GldChartProps {
   observations: Array<GLDObservation>;
@@ -43,33 +42,28 @@ export function GldChart({
     };
   }, []);
 
-  useEffect(() => {
-    if (plotRef.current === null) {
-      return;
-    }
+  function render() {
     const plot = buildGldChart({
       observations,
       t: t as TranslateFunction,
       width,
       height,
     });
-    if (plot === null) {
-      return;
-    }
-    plotRef.current.append(plot);
-    return () => {
-      plot.remove();
-    };
-  }, [observations, width, height, t]);
+    return plot;
+  }
 
   return (
     <Card>
       <CardTitle>{t("groundwaterLevel")}</CardTitle>
       <div ref={measureRef} className="w-full">
-        <div id={id} ref={plotRef}></div>
+        <PlotFigure
+          render={render}
+          deps={[observations, width, height, t]}
+          containerRef={plotRef}
+        />
       </div>
       <PlotDownloadButtons
-        plotId={id}
+        containerRef={plotRef}
         filename={`${baseFilename}-grondwaterstand`}
       />
     </Card>

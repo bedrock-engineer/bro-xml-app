@@ -1,7 +1,7 @@
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { getUniqueDeterminationTypes } from "./determination-types";
-import type { HeaderItem, HeaderSection } from "../../types/header-types";
+import type { HeaderItem, HeaderSection } from "~/types/header-types";
 import {
   type BHRGTData,
   getDescriptiveLog,
@@ -10,20 +10,20 @@ import {
   getLocation,
   getSurfaceLevel,
   getVerticalDatum,
-} from "../../types/bro-data";
+} from "~/types/bro-data";
 import {
   codeItem,
   formatCode,
   formatCodes,
-  formatDate,
   formatIndication,
   formatMeasure,
   uniqueCodes,
-} from "../../util/format";
-import { getLocationItems } from "../../util/location-info";
-import { getRegistrationItems } from "../../util/registration-info";
-import { formatKvkParty } from "../../util/bronhouders";
-import { CardTitle } from "../card";
+} from "~/util/format";
+import { formatDate } from "~/util/format-date";
+import { getLocationItems } from "~/util/location-info";
+import { getRegistrationItems } from "~/util/registration-info";
+import { formatKvkParty } from "~/util/bronhouders";
+import { CardTitle } from "~/components/card";
 import {
   BroIdRow,
   BronhouderRow,
@@ -38,8 +38,10 @@ import {
   ReportDateRow,
   SurfaceLevelRow,
   WaterLevelRow,
-} from "../compact-header-parts";
-import { HeaderSections } from "../header-section";
+} from "~/components/compact-header-parts";
+import { HeaderSections } from "~/components/header-section";
+import { CsvDownloadButton } from "~/components/csv-download-button";
+import { broToCsv } from "~/util/bro-csv";
 
 interface CompactBHRGTHeaderProps {
   filename: string;
@@ -53,7 +55,16 @@ export function CompactBHRGTHeader({
   const { t } = useTranslation();
 
   return (
-    <CompactHeaderWrapper testId={data.broId}>
+    <CompactHeaderWrapper
+      testId={data.broId}
+      actions={
+        <CsvDownloadButton
+          filename={filename}
+          fileType="BHR-GT"
+          getCsv={() => broToCsv(data)}
+        />
+      }
+    >
       {/* Left column - Basic info */}
       <HeaderColumn>
         <FilenameRow filename={filename} />
@@ -541,7 +552,9 @@ function getBHRGTAnalysisInfo(
   if (uniqueTypes.length > 0) {
     items.push({
       label: t("determinationTypes"),
-      value: uniqueTypes.join(", "),
+      value: uniqueTypes
+        .map((type) => t(`determinationType.${type}`))
+        .join(", "),
     });
   }
 

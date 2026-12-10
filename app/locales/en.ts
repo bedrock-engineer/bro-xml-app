@@ -1,9 +1,6 @@
 export default {
   translation: {
     // App title and description
-    appTitle: "Geotechnical BRO/XML viewer",
-    appDescription:
-      "View and analyze BRO (Basisregistratie Ondergrond) XML files for CPT soundings, BHR-GT boreholes, geotechnical borehole sample analyses (BHR-GT-BMA), BHR-G, GMW groundwater monitoring wells, and GLD groundwater level data in your browser.",
     privacyNote: "Your data never leaves your browser.",
     offlineNote: "This app also works offline.",
     installInstructionsDesktop:
@@ -12,14 +9,16 @@ export default {
     installInstructionsAndroid: "Tap the menu (⋮), then 'Install app'.",
 
     // File actions
-    chooseFiles: "Choose BRO XML files",
+    chooseFiles: "Choose BRO XML or GEF files",
     dropFilesHere:
-      "Drop BRO XML files here or select ground investigation points on the map",
+      "Drop BRO XML or GEF files here, or select BRO investigation points on the map",
     loadSampleFiles: "load sample files",
-    supportedTypes: "Supports CPT, BHR-GT, BHR-G, GMW and GLD registrations.",
+    supportedTypes:
+      "Supports CPT, BHR-GT, BHR-G, GMW and GLD registrations, and GEF CPTs, boreholes and dissipation tests.",
     clearAllFiles: "Clear all files",
     removeFile: "Remove file",
     downloadXmlFile: "Download BRO XML file",
+    downloadGefFile: "Download GEF file",
     processingFiles: "Processing files...",
     or: "or",
 
@@ -31,6 +30,20 @@ export default {
     unknownBROFileType:
       "Unknown BRO file type. Expected CPT, BHR-GT, BHR-G, GMW, or GLD XML.",
     invalidXML: "Invalid XML file",
+    wasmUnsupported:
+      "Reading GEF files needs WebAssembly, which this browser doesn't support. Please update your browser, or use the latest Safari, Chrome, Firefox, or Edge.",
+    missingZidHeader:
+      "File '{{filename}}' missing ZID header (height reference system). Defaulting to 'Normaal Amsterdams Peil'. This may affect elevation calculations and vertical positioning of measurements.",
+    unknownHeightSystem:
+      "File '{{filename}}' contains unknown height system code \"{{heightCode}}\". Defaulting to 'Normaal Amsterdams Peil'. This may cause incorrect elevation calculations.",
+    zidWithoutHeight:
+      "File '{{filename}}' has ZID header without height value. Defaulting surface elevation to 0m. This will affect depth-to-elevation conversions and may produce incorrect ground level readings.",
+    missingXyidHeader:
+      "File '{{filename}}' missing XYID header (coordinate information). Location is unknown, cannot display on map or convert to WGS84.",
+    missingColumnInfoQuantity:
+      "File '{{filename}}' has {{count}} COLUMNINFO {{entry}} missing quantity number (4th element per GEF spec). Defaulting to quantity 0 (unknown). This may cause data columns to be misinterpreted or not displayed correctly.",
+    missingColumnInfoQuantity_entry: "entry",
+    missingColumnInfoQuantity_entry_plural: "entries",
     schemaVersionMismatch:
       "Schema version mismatch: expected {{expected}}, found {{found}}",
     unknownNamespace: "Unknown namespace: {{namespace}}",
@@ -69,9 +82,14 @@ export default {
     boreholeCompleted: "Borehole Completed",
     classificationStandard: "Classification Standard",
     dataType: "Data Type",
+    projectId: "Project ID",
+    startDate: "Start Date",
     geologicalBorehole: "Geological Borehole (BHR-G)",
     geotechnicalBorehole: "Geotechnical Borehole (BHR-GT)",
     conePenetrationTest: "Cone Penetration Test (CPT)",
+    gefConePenetrationTest: "Cone Penetration Test (GEF-CPT)",
+    gefBorehole: "Borehole (GEF-BORE)",
+    gefDissipationTest: "Dissipation Test (GEF-DISS)",
 
     // Location info
     deliveredLocation: "Delivered Location",
@@ -518,13 +536,16 @@ export default {
     axisRanges: "Axis ranges",
     fixedDomains: "Fixed axis ranges",
     autoDomains: "Auto axis ranges",
+    customDomains: "Custom axis ranges",
+    rangeMin: "min",
+    rangeMax: "max",
     legend: "Legend",
     labTestSamples: "Lab Test Samples",
     depthM: "Depth (m)",
     downloadSvg: "Download SVG",
     downloadPng: "Download PNG",
     selectDownloadFormat: "Select download format",
-    madeWithBedrockBroViewer: "Made with Bedrock BRO/XML viewer",
+    chartWatermark: "Made with Bedrock.engineer",
 
     // CPT measurement column names
     cptColumn: {
@@ -557,6 +578,21 @@ export default {
     },
 
     // Lab test types
+    determinationType: {
+      waterContentDetermination: "Water content",
+      organicMatterContentDetermination: "Organic matter",
+      carbonateContentDetermination: "Carbonate",
+      volumetricMassDensityDetermination: "Density",
+      volumetricMassDensityOfSolidsDetermination: "Density of solids",
+      particleSizeDistributionDetermination: "Particle size",
+      consistencyLimitsDetermination: "Atterberg limits",
+      settlementCharacteristicsDetermination: "Settlement",
+      saturatedPermeabilityDetermination: "Permeability",
+      shearStressChangeDuringLoadingDetermination: "Triaxial",
+      maximumUndrainedShearStrengthDetermination: "Undrained shear strength",
+      shearStressChangeDuringHorizontalDeformationDetermination: "Direct shear",
+    },
+    loadedFiles: "Loaded files",
     labTestType: {
       basic: "Basic (water, density)",
       particleSize: "Particle size",
@@ -629,6 +665,16 @@ export default {
     mapBasemapTopo: "Topographic (BRT)",
     mapBasemapAerial: "Aerial photo",
     mapBasemapOsm: "OpenStreetMap",
+    mapBasemapTopoGray: "Topographic, grey (BRT)",
+    mapBasemapGrb: "GRB (Flanders)",
+    mapLayersButton: "Map layers",
+    mapOverlaysLabel: "Overlays",
+    mapOverlayAhn: "Elevation (AHN)",
+    mapOverlayBgt: "Large-scale topography (BGT)",
+    mapOverlayBag: "Buildings (BAG)",
+    mapOverlayKadaster: "Cadastral parcels",
+    mapLegendAhnTitle: "Ground level (m NAP)",
+    mapOverlayZoomIn: "zoom in",
 
     // File table columns
     filename: "Filename",
@@ -637,7 +683,7 @@ export default {
 
     // Empty state
     uploadBroFile:
-      "Upload a BRO XML file or pick an investigation on the map to get started",
+      "Upload a BRO XML or GEF file, or pick an investigation on the map, to get started",
 
     // Download
     downloadLocationsGeoJson: "Download locations as GeoJSON",
@@ -645,32 +691,101 @@ export default {
     // Footer
     about: "About",
     contact: "Contact",
+    explore: "Explore",
+    language: "Language",
+    siteNavigation: "Site navigation",
     feedbackOrRequests: "Bugs, feedback or requests?",
     needSimilarApp: "Need a similar app for your geotechnical workflow?",
     contactUs: "Contact us",
 
     // Empty state CTA
-    freeToolByBedrock: "Free tool by",
-    weBuild: "We build:",
+    emptyStateTagline:
+      "Bedrock.engineer is a software studio for subsurface data.",
+    emptyStateBullet1:
+      "3D web viewers for boreholes, CPTs and subsurface models",
+    emptyStateBullet2:
+      "Geotechnical data in BIM and CAD (Civil 3D, Revit, Rhino)",
+    emptyStateBullet3: "Python automation for BRO data and reporting",
+    emptyStateBullet4: "Open standards, so your data stays yours",
+    emptyStateServices: "What we build",
+    emptyStateDemos: "See demos",
     customWebApps:
       "Custom web apps for BRO/XML data processing and visualization",
-    broXmlPdfReports:
-      "Automated PDF report generation from BRO XML (CPT soundings and boreholes)",
     pythonAutomation:
       "Python scripts for automated BRO data extraction, analysis and reporting",
     bimCadIntegrations:
       "Geotechnical data integration into BIM software like Civil3D, Revit, Rhino3D, and Grasshopper",
-    emptyStateContact: "Interested?",
+    emptyStateContact: "Get in touch",
 
     // Disclaimer
     disclaimer:
       "This tool is provided for informational purposes only. All geotechnical data should be verified by a qualified geotechnical professional. No rights can be derived from the use of this tool.",
 
+    // GEF files
+    specimen: "Sample",
+    specimensCount_one: "{{count}} Sample",
+    specimensCount_other: "{{count}} Samples",
+    code: "Code",
+    dateTime: "Date/Time",
+    diameterSampleMm: "Ø Sample (mm)",
+    diameterApparatusMm: "Ø Apparatus (mm)",
+    sampleCondition: "Condition",
+    apparatusType: "Apparatus",
+    wallMethod: "Wall/Method",
+    parentCpt: "Parent CPT",
+    dissipationDepth: "Test Depth",
+    placeName: "Place",
+    drillingCompany: "Drilling Company",
+    downloadCsv: "Download CSV",
+    projectInformation: "Project Information",
+    testInformation: "Test Information",
+    coordinatesLocation: "Coordinates & Location",
+    equipmentCapabilities: "Equipment & Capabilities",
+    testConditionsRemarks: "Test Conditions & Remarks",
+    dataProcessing: "Data Processing",
+    calculationsFormulas: "Calculations & Formulas",
+    comments: "Comments",
+    comment: "Comment",
+    dataStructure: "Data Structure",
+    calibrationData: "Calibration Data",
+    extension: "Extension",
+    extensionType: "Extension Type",
+    childGefFiles: "Linked GEF Files",
+    childGefFilesCount_one: "{{count}} linked file",
+    childGefFilesCount_other: "{{count}} linked files",
+    dissipationTestsNotLoaded_one:
+      "{{count}} linked dissipation test isn't loaded ({{references}}). Add its GEF file to see it here.",
+    dissipationTestsNotLoaded_other:
+      "{{count}} linked dissipation tests aren't loaded ({{references}}). Add their GEF files to see them here.",
+    reference: "Reference",
+    fileMetadata: "File Metadata",
+    testId: "Test ID",
+    startTime: "Start Time",
+    address: "Address",
+    country: "Country",
+    countryNetherlands: "Netherlands",
+    countryBelgium: "Belgium",
+    countryGermany: "Germany",
+    coordinateSystem: "Coordinate System",
+    xCoordinate: "X Coordinate",
+    yCoordinate: "Y Coordinate",
+    heightSystem: "Height System",
+    numberOfColumns: "Number of Columns",
+    numberOfScans: "Number of Scans",
+    dataFormat: "Data Format",
+    dataColumns: "Data Columns",
+    gefVersion: "GEF Version",
+    reportCode: "Report Code",
+    measurementCode: "Measurement Code",
+    fileDate: "File Date",
+    fileOwner: "File Owner",
+    operatingSystem: "Operating System",
+
     // Info page
-    infoPageTitle: "About BRO XML Viewer",
-    whatIsBroViewer: "What is BRO XML Viewer?",
+    infoPageTitle: "About {{siteName}}",
+    supportedDataTitle: "Supported data",
     whatIsBroViewerDescription:
-      "BRO XML Viewer is a free tool to view and analyze geotechnical and geological data from the Dutch Basisregistratie Ondergrond (BRO). It supports:",
+      "{{siteName}} is a free tool to view and analyze geotechnical and geological data, from GEF files and from the Dutch Basisregistratie Ondergrond (BRO).",
     featureCpt:
       "CPT (Cone Penetration Test) data with interactive plots, including dissipation tests",
     featureBhrGt:
@@ -680,6 +795,8 @@ export default {
       "GMW (Groundwater monitoring well) data with a well schematic of the monitoring tubes",
     featureGld:
       "GLD (Groundwater level data) with an interactive groundwater level time series chart",
+    featureGef:
+      "GEF files: CPTs with pre-excavation, borehole logs (NEN 5104) with samples, and dissipation tests, with CSV export",
     featureLab:
       "Geotechnical borehole sample analyses (BHR-GT-BMA) including Atterberg limits, triaxial tests, and more",
     loadDataTitle: "Two ways to load data",
@@ -706,55 +823,34 @@ export default {
       "We use PostHog for anonymous usage statistics and error reporting. Cookies are only set if you accept them in the cookie banner; otherwise nothing is stored on your device",
     privacyBullet2: "Can be installed and used offline after the first load",
     aboutBro: "What is the BRO?",
+    bro: "The Basisregistratie Ondergrond (BRO)",
     aboutBroDescription:
-      "The Basisregistratie Ondergrond (BRO) is the Dutch national registry for subsurface data. It contains geotechnical and geological data from soil investigations, making it a valuable resource for construction, infrastructure, and environmental projects in the Netherlands.",
+      "is the Dutch national registry for subsurface data. It contains geotechnical and geological data from soil investigations, making it a valuable resource for construction, infrastructure, and environmental projects in the Netherlands.",
     visitBroLoket: "Visit BRO Loket",
     getBroXmlTitle: "How to get BRO XML files",
     getBroXmlLoket:
       "Search for objects on BRO Loket and download them as XML. The viewer reads those files as they are.",
     getBroXmlDirect:
       "Or skip the download: paste a BRO ID into the search box on the map, or open it by URL, and the viewer fetches the object for you.",
+    aboutGef: "What is GEF?",
+    aboutGefDescription:
+      "The Geotechnical Exchange Format (GEF) is a dated plain-text format for CPTs, borehole logs and lab tests. It predates the BRO and is still the format a lot of Dutch contractors and labs deliver their data in. Drop a GEF file on the viewer and it reads it.",
+    readAboutGefCpt: "GEF-CPT: the format for CPTs",
+    readAboutGefBore: "GEF-BORE: the format for borehole logs",
     aboutBedrock: "About Bedrock.engineer",
     aboutBedrockDescription:
-      "Bedrock.engineer builds tools and software for geotechnical engineers. We specialize in:",
+      "Bedrock.engineer is a software studio for subsurface data. We specialize in:",
     backToViewer: "Back to viewer",
-    giveFeedback: "Give feedback",
 
-    // Feedback page
-    feedbackTitle: "Help us improve",
-    feedbackSubtitle:
-      "Your feedback helps us build better tools for geotechnical professionals.",
-    feedbackQ1: "What do you currently use to view BRO files?",
-    feedbackQ1Placeholder:
-      "e.g., Excel, GEF viewer, custom scripts, nothing specific...",
-    feedbackQ2: "What would make this tool more useful for your work?",
-    feedbackQ2Placeholder:
-      "e.g., export options, additional data types, integrations...",
-    feedbackQ3:
-      "Would you be interested in custom tools for working with BRO data?",
-    feedbackQ3Yes: "Yes, I'd like to learn more",
-    feedbackQ3Maybe: "Maybe, depending on the solution",
-    feedbackQ3No: "No, this free tool is sufficient",
-    feedbackEmail: "Email address (optional)",
-    feedbackEmailPlaceholder: "your@email.com",
-    feedbackEmailNote:
-      "Only if you want us to follow up with you about custom solutions.",
-    feedbackAdditional: "Anything else you'd like to share?",
-    feedbackAdditionalPlaceholder: "Other feedback, feature requests, bugs...",
-    feedbackSubmit: "Submit feedback",
-    feedbackSubmitting: "Submitting...",
-    feedbackThankYou: "Thank you!",
-    feedbackThankYouMessage: "We appreciate your feedback.",
     cancel: "Cancel",
 
     // Navigation
     info: "Info",
-    feedback: "Feedback",
 
     // Cookie consent banner
     cookieBannerLabel: "Cookie consent",
     cookieBannerText:
-      "May we use cookies for anonymous usage statistics? This helps improve the BRO Viewer.",
+      "May we use cookies for anonymous usage statistics? This helps us improve the app.",
     cookieBannerAccept: "Accept",
     cookieBannerDecline: "Decline",
 

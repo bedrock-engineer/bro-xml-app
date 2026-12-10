@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { formatCode, formatMeasure } from "../../util/format";
-import { CHART_COLORS, type TranslateFunction } from "../../util/plot-config";
-import { PlotFigure } from "../plot-figure";
+import { formatCode, formatMeasure } from "~/util/format";
+import { CHART_COLORS, type TranslateFunction } from "~/util/plot-config";
+import { PlotFigure } from "~/components/plot-figure";
 import {
   buildFailureEnvelopePlot,
   buildHeightChangePlot,
@@ -39,20 +39,20 @@ export function DirectShearDisplay({
   );
 
   return (
-    <div className="border border-gray-200 rounded p-4">
-      <h4 className="font-medium mb-3">{t("directShearTests")}</h4>
+    <div className="border border-gray-5 rounded-sm p-4">
+      <h4 className="font-medium mbe-3">{t("directShearTests")}</h4>
 
-      <p className="text-sm text-gray-600 mb-4">
+      <p className="text-sm text-gray-11 mbe-4">
         {tests.length} {t("testsPerformed")}
       </p>
 
       {testsWithData.length > 0 && (
         <>
           {/* Charts */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mbe-4">
             {/* Shear stress vs displacement */}
             <div>
-              <h5 className="text-sm font-medium mb-2 text-center">
+              <h5 className="text-sm font-medium mbe-2 text-center">
                 {t("shearStressVsDisplacement")}
               </h5>
               <PlotFigure
@@ -67,7 +67,7 @@ export function DirectShearDisplay({
             {/* Failure envelope */}
             {peakData.length >= 2 && (
               <div>
-                <h5 className="text-sm font-medium mb-2 text-center">
+                <h5 className="text-sm font-medium mbe-2 text-center">
                   {t("failureEnvelope")}
                 </h5>
                 <PlotFigure
@@ -83,8 +83,8 @@ export function DirectShearDisplay({
 
           {/* Height change chart (full width, only if data exists) */}
           {showHeightChange && (
-            <div className="mb-4">
-              <h5 className="text-sm font-medium mb-2 text-center">
+            <div className="mbe-4">
+              <h5 className="text-sm font-medium mbe-2 text-center">
                 {t("heightChangeVsDisplacement")}
               </h5>
               <PlotFigure
@@ -98,7 +98,7 @@ export function DirectShearDisplay({
           )}
 
           {/* Legend */}
-          <div className="flex flex-wrap gap-4 justify-center text-sm mb-4">
+          <div className="flex flex-wrap gap-4 justify-center text-sm mbe-4">
             {testsWithData.map((test, index) => {
               const firstPoint =
                 test.shearStage
@@ -122,7 +122,7 @@ export function DirectShearDisplay({
       )}
 
       {/* Test details */}
-      <div className="mt-4 space-y-3">
+      <div className="mbs-4 space-y-3">
         {tests.map((test, index) => {
           const specimen = test.madeSpecimenForHorizontalDeformation;
           const consolidation = test.consolidationStageAtHorizontalDeformation;
@@ -133,11 +133,11 @@ export function DirectShearDisplay({
             .filter((stress) => stress !== null);
           const peak = peakData.find((p) => p.testIndex === index);
           return (
-            <div key={index} className="p-3 bg-gray-50 rounded text-sm">
-              <div className="flex items-center gap-2 mb-2">
+            <div key={index} className="p-3 bg-gray-2 rounded-sm text-sm">
+              <div className="flex items-center gap-2 mbe-2">
                 <div
                   aria-hidden="true"
-                  className="w-3 h-3 rounded-full"
+                  className="size-3 rounded-full"
                   style={{
                     backgroundColor: CHART_COLORS[index % CHART_COLORS.length],
                   }}

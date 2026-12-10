@@ -1,6 +1,11 @@
 import type { BROFetchErrorKind } from "~/util/bro-api.server";
-import { toWgs84 } from "~/util/coordinates";
-import { type BROData, getFileType, getLocation } from "./bro-data";
+import { analytics } from "~/util/analytics";
+import {
+  type BROData,
+  getFileType,
+  getLocation,
+  type LoadedData,
+} from "./bro-data";
 
 /**
  * What the /:broId route hands the App: the parsed object, or — on a client
@@ -9,8 +14,7 @@ import { type BROData, getFileType, getLocation } from "./bro-data";
  * route's ErrorBoundary).
  */
 export type RouteObjectResult =
-  | { broId: string; data: BROData }
-  | { broId: string; error: RouteObjectError };
+  { broId: string; data: BROData } | { broId: string; error: RouteObjectError };
 
 interface RouteObjectError {
   kind: BROFetchErrorKind | "invalid" | "error";
@@ -39,18 +43,31 @@ export function registerFlight(
   });
 }
 
-export function resolveFlight(broId: string, data: BROData | null): void {
+export function resolveFlight(broId: string, data: LoadedData | null): void {
   const resolve = pendingFlights.get(broId);
   if (!resolve) {
     return;
   }
   pendingFlights.delete(broId);
-  resolve(data ? flightCoords(data) : null);
+  if (!data) {
+    resolve(null);
+    return;
+  }
+  flightCoords(data).then(resolve, () => {
+    resolve(null);
+  });
 }
 
-function flightCoords(data: BROData): { lat: number; lon: number } | null {
+async function flightCoords(
+  data: LoadedData,
+): Promise<{ lat: number; lon: number } | null> {
   const location = getLocation(data);
-  return location ? toWgs84(location) : null;
+  if (!location) {
+    return null;
+  }
+  // proj4 loads on demand; flights only happen once the map is in use
+  const { toWgs84 } = await import("~/util/coordinates");
+  return toWgs84(location);
 }
 
 /**
@@ -75,13 +92,9 @@ function takeLoadSource(broId: string): "map" | "route" | "search" {
 /** Capture a completed load. Called from the clientLoader: once per load. */
 export function captureObjectLoaded(data: BROData, broId: string): void {
   const source = takeLoadSource(broId);
-  // Dynamic import keeps posthog-js (a browser library) out of the server
-  // bundle; it resolves to the singleton entry.client.tsx initialized.
-  void import("posthog-js").then(({ default: posthog }) => {
-    posthog.capture("bro_location_loaded", {
-      file_type: getFileType(data),
-      source,
-    });
+  analytics.capture("bro_location_loaded", {
+    file_type: getFileType(data),
+    source,
   });
 }
 
@@ -94,13 +107,11 @@ export function captureObjectLoadFailed(
   kind: RouteObjectError["kind"],
 ): void {
   const source = takeLoadSource(broId);
-  void import("posthog-js").then(({ default: posthog }) => {
-    posthog.capture("bro_location_load_failed", {
-      kind,
-      source,
-      // The domain prefix only (CPT, BHR, GMW, GLD): low cardinality, and
-      // enough to see which object types fail.
-      object_type: broId.replace(/\d+$/, ""),
-    });
+  analytics.capture("bro_location_load_failed", {
+    kind,
+    source,
+    // The domain prefix only (CPT, BHR, GMW, GLD): low cardinality, and
+    // enough to see which object types fail.
+    object_type: broId.replace(/\d+$/, ""),
   });
 }

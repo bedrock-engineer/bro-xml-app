@@ -3,19 +3,21 @@ import type {
   DissipationTest,
 } from "@bedrock-engineer/bro-xml-parser";
 import * as Plot from "@observablehq/plot";
-import { usePostHog } from "@posthog/react";
-import { useEffect, useRef, useState } from "react";
+import { analytics } from "~/util/analytics";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { createWatermarkMark } from "~/util/plot-config";
-import { Card, CardTitle } from "../card";
-import { PlotDownloadButtons } from "../plot-download-buttons";
-import { RadioButtonGroup } from "../radio-button-group";
+import { Card, CardTitle } from "~/components/card";
+import { PlotFigure } from "~/components/plot-figure";
+import { RadioButtonGroup } from "~/components/radio-button-group";
 
 type TimeScale = "linear" | "log" | "sqrt";
 
 interface DissipationTestPlotsProps {
   tests: Array<DissipationTest>;
   baseFilename: string;
+  /** Shown under the title, e.g. which linked tests aren't loaded */
+  note?: ReactNode;
 }
 
 type PorePressureKey = "porePressureU1" | "porePressureU2" | "porePressureU3";
@@ -38,30 +40,30 @@ function getAvailableSeries(measurements: Array<DissipationMeasurement>) {
 export function DissipationTestPlots({
   tests,
   baseFilename,
+  note,
 }: DissipationTestPlotsProps) {
   const { t } = useTranslation();
 
   return (
     <Card>
       <CardTitle>{t("dissipationTests")}</CardTitle>
+      {note && <p className="text-sm text-gray-11 mbe-4">{note}</p>}
       <div className="space-y-8">
         {tests.map((test, index) => {
-          const plotId = `dissipation-plot-${index}`;
           return (
             <div key={index}>
-              <h4 className="text-sm font-medium text-gray-700 mb-2">
+              <h4 className="text-sm font-medium text-gray-12 mbe-2">
                 {t("dissipationTestAtDepth", {
                   depth: test.penetrationLength?.value ?? "?",
                 })}
                 {test.phenomenonTime && (
-                  <span className="text-gray-500 ml-2">
+                  <span className="text-gray-11 ms-2">
                     ({new Date(test.phenomenonTime).toLocaleDateString()})
                   </span>
                 )}
               </h4>
-              <DissipationPlot plotId={plotId} test={test} />
-              <PlotDownloadButtons
-                plotId={plotId}
+              <DissipationPlot
+                test={test}
                 filename={`${baseFilename}-dissipation-${test.penetrationLength?.value ?? "unknown"}m`}
               />
             </div>
@@ -73,8 +75,9 @@ export function DissipationTestPlots({
 }
 
 interface DissipationPlotProps {
-  plotId: string;
   test: DissipationTest;
+  /** Base filename for the SVG/PNG download */
+  filename: string;
 }
 
 function getXScaleConfig(scale: TimeScale, label: string): Plot.ScaleOptions {
@@ -91,15 +94,13 @@ function getXScaleConfig(scale: TimeScale, label: string): Plot.ScaleOptions {
   }
 }
 
-function DissipationPlot({ plotId, test }: DissipationPlotProps) {
+function DissipationPlot({ test, filename }: DissipationPlotProps) {
   const { t } = useTranslation();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const posthog = usePostHog();
   const [timeScale, setTimeScale] = useState<TimeScale>("log");
 
-  useEffect(() => {
-    if (containerRef.current === null || test.measurements.length === 0) {
-      return;
+  function render() {
+    if (test.measurements.length === 0) {
+      return null;
     }
 
     const availableSeries = getAvailableSeries(test.measurements);
@@ -157,7 +158,7 @@ function DissipationPlot({ plotId, test }: DissipationPlotProps) {
           x: "elapsedTime",
           y: "pressure",
         }),
-        createWatermarkMark(t("madeWithBedrockBroViewer"), {
+        createWatermarkMark(t("chartWatermark"), {
           frameAnchor: "top-right",
           dx: -5,
           dy: 5,
@@ -165,11 +166,49 @@ function DissipationPlot({ plotId, test }: DissipationPlotProps) {
       ],
     });
 
-    containerRef.current.append(plot);
-    return () => {
-      plot.remove();
-    };
-  }, [test, t, timeScale]);
+    return plot;
+  }
+
+  function renderConeResistance() {
+    const excludeZero = timeScale !== "linear";
+    const points = test.measurements.flatMap((m) =>
+      m.coneResistance === null || (excludeZero && m.elapsedTime <= 0)
+        ? []
+        : [{ elapsedTime: m.elapsedTime, coneResistance: m.coneResistance }],
+    );
+    if (points.length === 0) {
+      return null;
+    }
+
+    return Plot.plot({
+      width: 640,
+      height: 300,
+      marginRight: 40,
+      style: {
+        backgroundColor: "white",
+        overflow: "visible",
+      },
+      x: getXScaleConfig(timeScale, t("elapsedTimeSeconds")),
+      y: {
+        label: `${t("cptColumn.coneResistance")} (MPa)`,
+        grid: true,
+      },
+      marks: [
+        Plot.frame(),
+        Plot.line(points, { x: "elapsedTime", y: "coneResistance" }),
+        Plot.crosshair(points, { x: "elapsedTime", y: "coneResistance" }),
+        createWatermarkMark(t("chartWatermark"), {
+          frameAnchor: "top-right",
+          dx: -5,
+          dy: 5,
+        }),
+      ],
+    });
+  }
+
+  const hasConeResistance = test.measurements.some(
+    (m) => m.coneResistance !== null,
+  );
 
   const options = [
     { value: "log", label: t("scaleLog") },
@@ -182,7 +221,7 @@ function DissipationPlot({ plotId, test }: DissipationPlotProps) {
       <RadioButtonGroup
         value={timeScale}
         onChange={(scale) => {
-          posthog.capture("chart_option_changed", {
+          analytics.capture("chart_option_changed", {
             chart: "cpt_dissipation",
             option: "time_scale",
             value: scale,
@@ -191,9 +230,20 @@ function DissipationPlot({ plotId, test }: DissipationPlotProps) {
         }}
         label={t("timeScale")}
         options={options}
-        className="mb-3 text-sm text-gray-700"
+        className="mbe-3 text-sm text-gray-12"
       />
-      <div id={plotId} ref={containerRef}></div>
+      <PlotFigure
+        render={render}
+        deps={[test, t, timeScale]}
+        filename={filename}
+      />
+      {hasConeResistance && (
+        <PlotFigure
+          render={renderConeResistance}
+          deps={[test, t, timeScale]}
+          filename={`${filename}-qc`}
+        />
+      )}
     </div>
   );
 }

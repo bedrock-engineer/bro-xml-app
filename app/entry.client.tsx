@@ -1,15 +1,12 @@
 import * as Sentry from "@sentry/react-router/cloudflare";
-import { PostHogProvider } from "@posthog/react";
 import i18next from "i18next";
-import posthog from "posthog-js";
 import { startTransition, StrictMode } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { I18nextProvider, initReactI18next } from "react-i18next";
-import LanguageDetector from "i18next-browser-languagedetector";
 import { HydratedRouter } from "react-router/dom";
 import { registerSW } from "virtual:pwa-register";
 import resources from "~/locales";
-import { getCookieConsent } from "~/components/cookie-banner";
+import { startAnalytics } from "~/util/analytics";
 
 Sentry.init({
   dsn: import.meta.env.VITE_SENTRY_DSN,
@@ -35,23 +32,6 @@ if ((!posthogToken || !posthogHost) && import.meta.env.DEV) {
   );
 }
 
-if (posthogToken && posthogHost) {
-  posthog.init(posthogToken, {
-    api_host: posthogHost,
-    defaults: "2026-01-30",
-    capture_exceptions: true,
-    tracing_headers: [globalThis.location.hostname],
-    // Cookieless until the CookieBanner records "accepted"; memory persistence
-    // stores nothing on the device, so no consent is required for it.
-    persistence:
-      getCookieConsent() === "accepted" ? "localStorage+cookie" : "memory",
-    // The remote-config-loaded Conversations widget writes ph_conv_* to
-    // localStorage even with memory persistence, which would break the
-    // banner's "nothing stored when declined" promise.
-    disable_conversations: true,
-  });
-}
-
 // Register service worker for offline support
 registerSW({ immediate: true });
 
@@ -69,33 +49,42 @@ globalThis.addEventListener("vite:preloadError", (event) => {
   location.reload();
 });
 
+/**
+ * Analytics is not on the critical path: start it once the page has hydrated
+ * and the browser is idle. An earlier event (a click, a route load) starts
+ * it sooner, on demand.
+ */
+function scheduleAnalytics() {
+  if ("requestIdleCallback" in globalThis) {
+    requestIdleCallback(() => void startAnalytics(), { timeout: 4000 });
+  } else {
+    setTimeout(() => void startAnalytics(), 1500);
+  }
+}
+
 async function main() {
-  await i18next
-    .use(initReactI18next)
-    .use(LanguageDetector)
-    .init({
-      resources,
-      supportedLngs: ["nl", "en"],
-      fallbackLng: "nl",
-      defaultNS: "translation",
-      detection: {
-        order: ["htmlTag"],
-        caches: [],
-      },
-    });
+  await i18next.use(initReactI18next).init({
+    resources,
+    // The language the server rendered the page in
+    lng: document.documentElement.lang === "en" ? "en" : "nl",
+    supportedLngs: ["nl", "en"],
+    fallbackLng: "nl",
+    defaultNS: "translation",
+    // React escapes rendered text already
+    interpolation: { escapeValue: false },
+  });
 
   startTransition(() => {
     hydrateRoot(
       document,
-      <PostHogProvider client={posthog}>
-        <I18nextProvider i18n={i18next}>
-          <StrictMode>
-            <HydratedRouter onError={Sentry.sentryOnError} />
-          </StrictMode>
-        </I18nextProvider>
-      </PostHogProvider>,
+      <I18nextProvider i18n={i18next}>
+        <StrictMode>
+          <HydratedRouter onError={Sentry.sentryOnError} />
+        </StrictMode>
+      </I18nextProvider>,
     );
   });
+  scheduleAnalytics();
 }
 
 // eslint-disable-next-line unicorn/prefer-top-level-await

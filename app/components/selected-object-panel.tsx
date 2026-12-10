@@ -1,18 +1,20 @@
-import type { TFunction } from "i18next";
-import { memo, useMemo } from "react";
+import { lazy, memo, Suspense, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  type BROData,
+  type LoadedData,
   getDissipationTests,
   getRemovedLayers,
   getSurfaceLevel,
   isBHRGData,
   isBHRGTData,
+  isAnyCPTData,
   isCPTData,
+  isGefFile,
   isGLDData,
   isGMWData,
 } from "~/types/bro-data";
 import { detectChartAxes } from "~/util/chart-axes";
+import { translateWarnings } from "~/util/parse-warnings";
 import {
   CompactBHRGHeader,
   DetailedBHRGHeaders,
@@ -34,91 +36,95 @@ import { CompactGldHeader, DetailedGldHeaders } from "./gld/gld-header-items";
 import { CompactGmwHeader, DetailedGmwHeaders } from "./gmw/gmw-header-items";
 import { GmwSchematic } from "./gmw/gmw-schematic";
 
-function translateWarning(warning: string, t: TFunction): string {
-  const parts = warning.split(":");
-  const key = parts[0];
-
-  switch (key) {
-    case "schemaVersionMismatch": {
-      return t("schemaVersionMismatch", {
-        expected: parts[1] ?? "?",
-        found: parts[2] ?? "?",
-      });
-    }
-    case "unknownNamespace": {
-      return t("unknownNamespace", { namespace: parts[1] ?? "?" });
-    }
-    default: {
-      return warning;
-    }
-  }
-}
+// GEF views load with the GEF parser's spec tables, only once a GEF file is open
+const GefFileView = lazy(() => import("./gef/gef-file-view"));
 
 interface SelectedObjectPanelProps {
-  file: BROData;
+  file: LoadedData;
   filename: string;
+  /** Every loaded file, for the dissipation tests of a GEF CPT */
+  files: Record<string, LoadedData>;
 }
 
 /**
  * The detail view of the selected object: parse warnings plus the
  * type-specific headers, plots, and tables. Memoized so the heavy plot
  * subtrees don't re-render on unrelated App state changes (the pending
- * indicator, failed-files list, etc.); both props have stable identities.
+ * indicator, failed-files list, etc.); the props have stable identities.
  */
 export const SelectedObjectPanel = memo(function SelectedObjectPanel({
   file,
   filename,
+  files,
 }: SelectedObjectPanelProps) {
   const { t } = useTranslation();
-  const baseFilename = filename.replace(/\.xml$/i, "");
+  const baseFilename = filename.replace(/\.(xml|gef)$/i, "");
 
   // Memoized because detectChartAxes maps the measurement rows (adding the
   // derived NAP elevation column); a fresh array every render would remake
   // the plots.
   const chartAxes = useMemo(
-    () => (isCPTData(file) ? detectChartAxes(file, t) : null),
+    () => (isAnyCPTData(file) ? detectChartAxes(file, t) : null),
     [file, t],
+  );
+
+  const warnings = useMemo(() => translateWarnings(file, t), [file, t]);
+
+  // Shared by BRO and GEF CPTs
+  const removedLayers = isAnyCPTData(file) ? getRemovedLayers(file) : [];
+  const cptPlots = (
+    <>
+      {chartAxes?.xAxis && chartAxes.yAxis && (
+        <CptPlots
+          data={chartAxes.data}
+          xAxis={chartAxes.xAxis}
+          yAxis={chartAxes.yAxis}
+          availableChartColumns={chartAxes.availableColumns}
+          yAxisOptions={chartAxes.yAxisOptions}
+          baseFilename={baseFilename}
+        />
+      )}
+      {removedLayers.length > 0 && (
+        <RemovedLayersPlot layers={removedLayers} baseFilename={baseFilename} />
+      )}
+    </>
   );
 
   return (
     <div className="space-y-6 max-w-full">
-      {file.meta.warnings.length > 0 && (
+      {warnings.length > 0 && (
         <div className="p-4 bg-amber-50 border border-amber-200 rounded-sm">
-          <h2 className="text-amber-800 font-semibold mb-2">
-            {t("warning", { count: file.meta.warnings.length })}
+          <h2 className="text-amber-800 font-semibold mbe-2">
+            {t("warning", { count: warnings.length })}
           </h2>
 
           <ul className="space-y-1">
-            {file.meta.warnings.map((warning, index) => (
+            {warnings.map((warning, index) => (
               <li key={index} className="text-sm text-amber-700">
-                {translateWarning(warning, t)}
+                {warning}
               </li>
             ))}
           </ul>
         </div>
       )}
 
+      {isGefFile(file) && (
+        <Suspense fallback={null}>
+          <GefFileView
+            file={file}
+            filename={filename}
+            baseFilename={baseFilename}
+            files={files}
+            cptPlots={cptPlots}
+          />
+        </Suspense>
+      )}
+
       {isCPTData(file) && (
         <>
           <CompactCptHeader filename={filename} data={file} />
 
-          {chartAxes?.xAxis && chartAxes.yAxis && (
-            <CptPlots
-              data={chartAxes.data}
-              xAxis={chartAxes.xAxis}
-              yAxis={chartAxes.yAxis}
-              availableChartColumns={chartAxes.availableColumns}
-              yAxisOptions={chartAxes.yAxisOptions}
-              baseFilename={baseFilename}
-            />
-          )}
-
-          {getRemovedLayers(file).length > 0 && (
-            <RemovedLayersPlot
-              layers={getRemovedLayers(file)}
-              baseFilename={baseFilename}
-            />
-          )}
+          {cptPlots}
 
           {getDissipationTests(file).length > 0 && (
             <DissipationTestPlots

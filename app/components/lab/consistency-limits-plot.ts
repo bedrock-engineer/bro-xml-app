@@ -3,7 +3,7 @@ import * as Plot from "@observablehq/plot";
 import {
   createWatermarkMark,
   type TranslateFunction,
-} from "../../util/plot-config";
+} from "~/util/plot-config";
 
 // A-line: PI = 0.73 * (LL - 20)
 const aLine = (ll: number) => 0.73 * (ll - 20);
@@ -106,7 +106,7 @@ export function buildConsistencyLimitsPlot(
         y: "plasticityIndex",
         fill: "red",
       }),
-      createWatermarkMark(t("madeWithBedrockBroViewer"), {
+      createWatermarkMark(t("chartWatermark"), {
         frameAnchor: "top-right",
         dx: -5,
         dy: 5,

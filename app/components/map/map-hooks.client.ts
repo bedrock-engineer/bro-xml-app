@@ -1,10 +1,11 @@
 import type { TFunction } from "i18next";
 import type { MapGeoJSONFeature } from "maplibre-gl";
 import {
+  getBroId,
   getFileType,
   getLocation,
-  type BROData,
-  type BROFileType,
+  type LoadedData,
+  type FileType,
 } from "~/types/bro-data";
 import { type ToWgs84, getCoordSystemName } from "~/util/coordinates";
 
@@ -12,7 +13,7 @@ export interface LocationInfo {
   filename: string;
   lat: number;
   lon: number;
-  fileType: BROFileType;
+  fileType: FileType;
   broId: string | null;
   epsg: string;
   x: number;
@@ -25,7 +26,7 @@ export interface LocationInfo {
  */
 export function extractLocation(
   filename: string,
-  data: BROData,
+  data: LoadedData,
   toWgs84: ToWgs84,
 ): LocationInfo | null {
   const location = getLocation(data);
@@ -56,7 +57,7 @@ export function extractLocation(
     lat,
     lon,
     fileType: getFileType(data),
-    broId: data.broId,
+    broId: getBroId(data),
     epsg: location.epsg,
     x: location.x,
     y: location.y,

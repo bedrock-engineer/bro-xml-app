@@ -21,18 +21,63 @@ export const PLOT_MARGINS = {
   top: 30,
 } as const;
 
-const MIN_LAYER_HEIGHT_PX = 15;
+export const MIN_LAYER_HEIGHT_PX = 15;
 
-export const depthYAxisConfig = {
-  reverse: true,
-  label: "Depth (m)",
-  grid: true,
-};
+/** y-scale options for a depth axis, depth increasing downward */
+export function depthYAxis(t: TranslateFunction) {
+  return {
+    reverse: true,
+    label: `${t("depth")} (m)`,
+    grid: true,
+  };
+}
 
 export const hiddenXAxisConfig = {
   axis: null,
   domain: [0, 1] as [number, number],
 };
+
+const GROUNDWATER_COLOR = "#2563eb";
+
+/**
+ * Groundwater level in a bore log: a dashed line with a ▽ label, in depth
+ * below surface. With a NAP surface level the label shows the NAP elevation.
+ */
+export function groundwaterMarks(
+  depth: number | null | undefined,
+  t: TranslateFunction,
+  surfaceNap?: number | null,
+) {
+  if (depth == null) {
+    return [];
+  }
+  const label =
+    surfaceNap == null
+      ? `▽ ${t("waterLevel")} ${depth.toFixed(2)} m`
+      : `▽ ${t("waterLevel")} ${(surfaceNap - depth).toFixed(2)} m NAP`;
+  return [
+    Plot.ruleY([depth], {
+      stroke: GROUNDWATER_COLOR,
+      strokeWidth: 1.2,
+      strokeDasharray: "4 3",
+    }),
+    Plot.text([label], {
+      x: 0,
+      y: depth,
+      text: (d: string) => d,
+      textAnchor: "start",
+      dx: 3,
+      dy: -3,
+      fill: GROUNDWATER_COLOR,
+      fontSize: 9,
+      fontWeight: "bold",
+      // White halo keeps the label legible over the soil bands.
+      stroke: "white",
+      strokeWidth: 2.5,
+      paintOrder: "stroke",
+    }),
+  ];
+}
 
 interface WatermarkOptions {
   frameAnchor?: "bottom-right" | "top-right";
@@ -118,7 +163,7 @@ export function makeDepthToPixel(
 /**
  * Observable Plot y-scale options for a bore plot, sharing domain + range with
  * {@link makeDepthToPixel} via {@link depthScaleSpec}. The explicit range
- * already orients depth downward, so (unlike {@link depthYAxisConfig}, which
+ * already orients depth downward, so (unlike {@link depthYAxis}, which
  * lets Plot infer its range) no `reverse` is needed.
  */
 export function depthYScaleOptions(
@@ -134,7 +179,7 @@ export function depthYScaleOptions(
     marginTop,
   );
   return {
-    grid: depthYAxisConfig.grid,
+    grid: true,
     domain,
     range,
   };

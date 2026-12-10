@@ -50,24 +50,25 @@ export const LAB_TEST_CATEGORIES = {
 export type LabTestCategory = keyof typeof LAB_TEST_CATEGORIES;
 
 /**
- * Individual determination types for detailed display
+ * Individual determination types for detailed display, in display order.
+ * Labels are the `determinationType.*` locale keys.
  */
-const DETERMINATION_TYPES = {
-  waterContentDetermination: "Water Content",
-  organicMatterContentDetermination: "Organic Matter",
-  carbonateContentDetermination: "Carbonate",
-  volumetricMassDensityDetermination: "Density",
-  volumetricMassDensityOfSolidsDetermination: "Density of Solids",
-  particleSizeDistributionDetermination: "Particle Size",
-  consistencyLimitsDetermination: "Atterberg Limits",
-  settlementCharacteristicsDetermination: "Settlement",
-  saturatedPermeabilityDetermination: "Permeability",
-  shearStressChangeDuringLoadingDetermination: "Triaxial",
-  maximumUndrainedShearStrengthDetermination: "Undrained Shear Strength",
-  shearStressChangeDuringHorizontalDeformationDetermination: "Direct Shear",
-} as const;
+const DETERMINATION_TYPES = [
+  "waterContentDetermination",
+  "organicMatterContentDetermination",
+  "carbonateContentDetermination",
+  "volumetricMassDensityDetermination",
+  "volumetricMassDensityOfSolidsDetermination",
+  "particleSizeDistributionDetermination",
+  "consistencyLimitsDetermination",
+  "settlementCharacteristicsDetermination",
+  "saturatedPermeabilityDetermination",
+  "shearStressChangeDuringLoadingDetermination",
+  "maximumUndrainedShearStrengthDetermination",
+  "shearStressChangeDuringHorizontalDeformationDetermination",
+] as const;
 
-// type DeterminationKey = keyof typeof DETERMINATION_TYPES;
+export type DeterminationType = (typeof DETERMINATION_TYPES)[number];
 
 /**
  * Get lab test categories present in an interval (for plotting)
@@ -98,22 +99,13 @@ export function getLabTestCategories(
 /**
  * Get individual determination types present in an interval (for display)
  */
-function getDeterminationTypes(interval: InvestigatedInterval): Array<string> {
-  const types: Array<string> = [];
-
-  for (const [key, label] of Object.entries(DETERMINATION_TYPES)) {
+function getDeterminationTypes(
+  interval: InvestigatedInterval,
+): Array<DeterminationType> {
+  return DETERMINATION_TYPES.filter((key) => {
     const value = interval[key as keyof InvestigatedInterval];
-    // Handle both boolean-like values and arrays
-    if (Array.isArray(value)) {
-      if (value.length > 0) {
-        types.push(label);
-      }
-    } else if (value !== null && value !== undefined) {
-      types.push(label);
-    }
-  }
-
-  return types;
+    return Array.isArray(value) ? value.length > 0 : value != null;
+  });
 }
 
 /**
@@ -121,7 +113,7 @@ function getDeterminationTypes(interval: InvestigatedInterval): Array<string> {
  */
 export function getUniqueDeterminationTypes(
   intervals: Array<InvestigatedInterval>,
-): Array<string> {
+): Array<DeterminationType> {
   const allTypes = intervals.flatMap((interval) =>
     getDeterminationTypes(interval),
   );

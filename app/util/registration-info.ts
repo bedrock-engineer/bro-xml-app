@@ -1,8 +1,9 @@
 import type { Coded } from "@bedrock-engineer/bro-xml-parser";
 import type { TFunction } from "i18next";
-import type { HeaderItem } from "../types/header-types";
+import type { HeaderItem } from "~/types/header-types";
 import { formatKvkParty } from "./bronhouders";
-import { codeItem, formatDate, formatIndication } from "./format";
+import { codeItem, formatIndication } from "./format";
+import { formatDate } from "./format-date";
 
 /** Registration history shared by every BRO object type. */
 interface RegistrationHistory {

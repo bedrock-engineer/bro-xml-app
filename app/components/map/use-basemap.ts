@@ -2,9 +2,10 @@ import type { Map as MaplibreMap } from "maplibre-gl";
 import { type RefObject, useState, useEffect } from "react";
 import {
   type BasemapId,
-  defaultBasemapId,
+  basemapLayerId,
   basemaps,
-} from "./map-controls.client";
+  defaultBasemapId,
+} from "./map-layers";
 
 /**
  * Basemap selection. Switching toggles visibility of the raster layers
@@ -25,7 +26,7 @@ export function useBasemap(
     }
     for (const definition of basemaps) {
       map.setLayoutProperty(
-        `basemap-${definition.id}`,
+        basemapLayerId(definition.id),
         "visibility",
         definition.id === basemap ? "visible" : "none",
       );

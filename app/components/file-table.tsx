@@ -21,9 +21,16 @@ import {
   TableHeader,
 } from "react-aria-components";
 import { useTranslation } from "react-i18next";
-import type { BROData, BROFileType } from "~/types/bro-data";
-import { getFileType, getFinalDepth } from "~/types/bro-data";
-import { formatDate } from "~/util/format";
+import type { LoadedData, FileType } from "~/types/bro-data";
+import {
+  type DataFormat,
+  getFileType,
+  getFinalDepth,
+  getFormat,
+  getQualityRegime,
+  getReportDate,
+} from "~/types/bro-data";
+import { formatDate } from "~/util/format-date";
 
 interface SortIndicatorProps {
   column: string;
@@ -37,7 +44,7 @@ function SortIndicator({ column, sortDescriptor }: SortIndicatorProps) {
     sortDescriptor.direction === "ascending" ? ChevronUpIcon : ChevronDownIcon;
 
   return (
-    <Icon size={14} className={`inline ml-1 ${isActive ? "" : "opacity-0"}`} />
+    <Icon size={14} className={`inline ms-1 ${isActive ? "" : "opacity-0"}`} />
   );
 }
 
@@ -47,13 +54,15 @@ interface FileRow {
   id: string;
   filename: string;
   reportDate: string | null;
-  type: BROFileType;
+  type: FileType;
+  format: DataFormat;
   finalDepth: number | null;
-  qualityRegime: QualityRegime;
+  /** null for GEF files, which have no BRO quality regime */
+  qualityRegime: QualityRegime | null;
 }
 
 interface FileTableProps {
-  broData: Record<string, BROData>;
+  broData: Record<string, LoadedData>;
   selectedFileName: string;
   onSelectionChange: (filename: string) => void;
   onFileDrop: (files: Array<File>) => void;
@@ -77,17 +86,21 @@ export function FileTable({
 
   const rows: Array<FileRow> = useMemo(() => {
     return Object.entries(broData).map(([filename, data]) => {
-      const reportDate =
-        "researchReportDate" in data ? data.researchReportDate : null;
+      const reportDate = getReportDate(data);
       const finalDepth = getFinalDepth(data)?.value ?? null;
-      const qualityRegime: QualityRegime =
-        data.qualityRegime === "IMBRO" ? "IMBRO" : "IMBRO/A";
+      const format = getFormat(data);
+      const regime = getQualityRegime(data);
+      let qualityRegime: QualityRegime | null = null;
+      if (format === "BRO") {
+        qualityRegime = regime === "IMBRO" ? "IMBRO" : "IMBRO/A";
+      }
 
       return {
         id: filename,
         filename,
         reportDate: reportDate ? formatDate(reportDate) : null,
         type: getFileType(data),
+        format,
         qualityRegime,
         finalDepth,
       };
@@ -155,7 +168,7 @@ export function FileTable({
       className="file-table-dropzone"
     >
       <Table
-        aria-label="Files"
+        aria-label={t("loadedFiles")}
         selectionMode="single"
         selectionBehavior="toggle"
         selectedKeys={selectedKeys}
@@ -216,7 +229,7 @@ export function FileTable({
         <TableBody
           items={sortedRows}
           renderEmptyState={() => (
-            <div className="py-8 text-center text-gray-500">
+            <div className="py-8 text-center text-gray-11">
               {t("dropFilesHere")}
             </div>
           )}
@@ -228,7 +241,12 @@ export function FileTable({
               <Cell className="file-table-cell">{row.reportDate ?? "-"}</Cell>
 
               <Cell className="file-table-cell">
-                <TypeBadge type={row.type} />
+                <div className="flex items-center gap-1">
+                  <TypeBadge type={row.type} />
+                  {row.format === "GEF" && (
+                    <span className="text-xs text-gray-11">GEF</span>
+                  )}
+                </div>
               </Cell>
 
               <Cell
@@ -238,7 +256,9 @@ export function FileTable({
                 {row.finalDepth?.toFixed(2) ?? "-"}
               </Cell>
 
-              <Cell className="file-table-cell">{row.qualityRegime}</Cell>
+              <Cell className="file-table-cell">
+                {row.qualityRegime ?? "-"}
+              </Cell>
 
               <Cell className="file-table-cell">
                 <div className="flex items-center gap-0.5">
@@ -246,8 +266,12 @@ export function FileTable({
                     onPress={() => {
                       onFileDownload(row.filename);
                     }}
-                    className="hit-area p-1 hover:bg-gray-200 rounded text-gray-500 hover:text-gray-700"
-                    aria-label={t("downloadXmlFile")}
+                    className="hit-area p-1 hover:bg-gray-4 rounded-sm text-gray-11 hover:text-gray-12"
+                    aria-label={
+                      row.format === "GEF"
+                        ? t("downloadGefFile")
+                        : t("downloadXmlFile")
+                    }
                   >
                     <DownloadIcon size={14} />
                   </Button>
@@ -256,7 +280,7 @@ export function FileTable({
                     onPress={() => {
                       onFileRemove(row.filename);
                     }}
-                    className="hit-area p-1 hover:bg-gray-200 rounded text-gray-500 hover:text-gray-700"
+                    className="hit-area p-1 hover:bg-gray-4 rounded-sm text-gray-11 hover:text-gray-12"
                     aria-label={t("removeFile")}
                   >
                     <XIcon size={14} />
@@ -271,15 +295,17 @@ export function FileTable({
   );
 }
 
-const badgeClassNames: Record<BROFileType, string> = {
+const badgeClassNames: Record<FileType, string> = {
   "BHR-GT": "bg-orange-300 text-orange-800",
-  "BHR-G": "bg-green-300 text-green-800",
+  "BHR-G": "bg-green-5 text-green-11",
   CPT: "bg-blue-300 text-blue-800",
   GMW: "bg-cyan-300 text-cyan-800",
-  GLD: "bg-teal-300 text-teal-800",
+  GLD: "bg-teal-5 text-teal-11",
+  BORE: "bg-amber-300 text-amber-800",
+  DISS: "bg-pink-300 text-pink-800",
 };
 
-const TypeBadge = ({ type }: { type: BROFileType }) => (
+const TypeBadge = ({ type }: { type: FileType }) => (
   <div className={`p-0.5 rounded-sm w-fit text-xs ${badgeClassNames[type]}`}>
     {type}
   </div>

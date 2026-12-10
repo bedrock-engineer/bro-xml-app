@@ -2,7 +2,7 @@ import type {
   BoreholeSampleAnalysis,
   InvestigatedInterval,
 } from "@bedrock-engineer/bro-xml-parser";
-import { usePostHog } from "@posthog/react";
+import { analytics } from "~/util/analytics";
 import type { TFunction } from "i18next";
 import { useState } from "react";
 import {
@@ -15,9 +15,10 @@ import {
   SelectValue,
 } from "react-aria-components";
 import { useTranslation } from "react-i18next";
-import { Card, CardTitle } from "../card";
-import { CodeValue } from "../code-value";
-import { formatCode, formatDate, formatMeasure } from "../../util/format";
+import { Card, CardTitle } from "~/components/card";
+import { CodeValue } from "~/components/code-value";
+import { formatCode, formatMeasure } from "~/util/format";
+import { formatDate } from "~/util/format-date";
 import {
   booleanRow,
   codedListRow,
@@ -25,14 +26,14 @@ import {
   ConditionRows,
   type OptionalRow,
   TestConditions,
-} from "../lab/test-conditions";
-import { BasicDeterminationsDepthPlots } from "../lab/basic-determinations-depth-plots";
-import { ConsistencyLimitsDisplay } from "../lab/consistency-limits-display";
-import { ParticleSizeDistributionPlot } from "../lab/particle-size-distribution-plot";
-import { PermeabilityDisplay } from "../lab/permeability-display";
-import { SettlementCharacteristicsDisplay } from "../lab/settlement-characteristics-display";
-import { DirectShearDisplay } from "../lab/direct-shear-display";
-import { TriaxialTestsDisplay } from "../lab/triaxial-tests-display";
+} from "~/components/lab/test-conditions";
+import { BasicDeterminationsDepthPlots } from "~/components/lab/basic-determinations-depth-plots";
+import { ConsistencyLimitsDisplay } from "~/components/lab/consistency-limits-display";
+import { ParticleSizeDistributionPlot } from "~/components/lab/particle-size-distribution-plot";
+import { PermeabilityDisplay } from "~/components/lab/permeability-display";
+import { SettlementCharacteristicsDisplay } from "~/components/lab/settlement-characteristics-display";
+import { DirectShearDisplay } from "~/components/lab/direct-shear-display";
+import { TriaxialTestsDisplay } from "~/components/lab/triaxial-tests-display";
 
 interface LaboratoryAnalysisProps {
   analysis: BoreholeSampleAnalysis;
@@ -44,7 +45,6 @@ export function LaboratoryAnalysis({
   baseFilename,
 }: LaboratoryAnalysisProps) {
   const { t } = useTranslation();
-  const posthog = usePostHog();
   const [selectedInterval, setSelectedInterval] = useState(0);
 
   const intervals = analysis.investigatedInterval;
@@ -59,23 +59,23 @@ export function LaboratoryAnalysis({
       <CardTitle>{t("laboratoryAnalysis")}</CardTitle>
 
       {/* Analysis metadata */}
-      <div className="mb-4 p-3 bg-gray-50 rounded text-sm">
+      <div className="mbe-4 p-3 bg-gray-2 rounded-sm text-sm">
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
           {analysis.analysisReportDate && (
             <>
-              <dt className="text-gray-500">{t("analysisReportDate")}</dt>
+              <dt className="text-gray-11">{t("analysisReportDate")}</dt>
               <dd>{formatDate(analysis.analysisReportDate)}</dd>
             </>
           )}
           {analysis.analysisProcedure && (
             <>
-              <dt className="text-gray-500">{t("analysisProcedure")}</dt>
+              <dt className="text-gray-11">{t("analysisProcedure")}</dt>
               <dd>
                 <CodeValue coded={analysis.analysisProcedure} />
               </dd>
             </>
           )}
-          <dt className="text-gray-500">{t("investigatedIntervals")}</dt>
+          <dt className="text-gray-11">{t("investigatedIntervals")}</dt>
           <dd>{intervals.length}</dd>
         </dl>
       </div>
@@ -87,11 +87,11 @@ export function LaboratoryAnalysis({
       />
 
       {/* Interval selector */}
-      <div className="mb-4 mt-6">
+      <div className="mbe-4 mbs-6">
         <Select
           value={selectedInterval}
           onChange={(key) => {
-            posthog.capture("chart_option_changed", {
+            analytics.capture("chart_option_changed", {
               chart: "bhr_gt_lab",
               option: "interval",
               value: key,
@@ -100,22 +100,22 @@ export function LaboratoryAnalysis({
           }}
           className="w-full max-w-md"
         >
-          <Label className="block text-sm font-medium text-gray-700 mb-1">
+          <Label className="block text-sm font-medium text-gray-12 mbe-1">
             {t("selectInterval")}
           </Label>
 
-          <Button className="w-full px-3 py-2 bg-white border border-gray-300 rounded-sm text-sm text-gray-700 text-left flex justify-between items-center hover:bg-gray-50">
+          <Button className="w-full px-3 py-2 bg-gray-1 border border-gray-6 rounded-sm text-sm text-gray-12 text-start flex justify-between items-center hover:bg-gray-2">
             <SelectValue />
             <span aria-hidden="true">▼</span>
           </Button>
 
-          <Popover className="w-[--trigger-width] bg-white border border-gray-300 rounded-sm shadow-lg">
+          <Popover className="w-(--trigger-width) bg-gray-1 border border-gray-6 rounded-sm shadow-lg">
             <ListBox className="max-h-60 overflow-auto p-1">
               {intervals.map((interval, index) => (
                 <ListBoxItem
                   key={index}
                   id={index}
-                  className="px-3 py-2 text-sm text-gray-700 cursor-pointer hover:bg-blue-50 rounded data-selected:bg-blue-100"
+                  className="px-3 py-2 text-sm text-gray-12 cursor-pointer hover:bg-green-2 rounded-sm data-selected:bg-green-3"
                 >
                   {interval.beginDepth?.value.toFixed(2) ?? "–"} –{" "}
                   {formatMeasure(interval.endDepth, 2) ?? "–"}{" "}
@@ -153,15 +153,15 @@ function IntervalDetails({
   return (
     <div className="space-y-6">
       {/* Interval header */}
-      <div className="p-3 bg-blue-50 rounded text-sm">
-        <h4 className="font-medium mb-2">
+      <div className="p-3 bg-green-2 rounded-sm text-sm">
+        <h4 className="font-medium mbe-2">
           {t("interval")}: {interval.beginDepth?.value.toFixed(2) ?? "–"} -{" "}
           {formatMeasure(interval.endDepth, 2) ?? "–"}
         </h4>
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
           {interval.sampleQuality && (
             <>
-              <dt className="text-gray-500">{t("sampleQuality")}</dt>
+              <dt className="text-gray-11">{t("sampleQuality")}</dt>
               <dd>
                 <CodeValue coded={interval.sampleQuality} />
               </dd>
@@ -169,7 +169,7 @@ function IntervalDetails({
           )}
           {interval.analysisType && (
             <>
-              <dt className="text-gray-500">{t("analysisType")}</dt>
+              <dt className="text-gray-11">{t("analysisType")}</dt>
               <dd>
                 <CodeValue coded={interval.analysisType} />
               </dd>
@@ -341,19 +341,19 @@ function BasicDeterminationsTable({ interval }: BasicDeterminationsTableProps) {
   }
 
   return (
-    <div className="border border-gray-200 rounded p-4">
-      <h4 className="font-medium mb-3">{t("basicDeterminations")}</h4>
+    <div className="border border-gray-5 rounded-sm p-4">
+      <h4 className="font-medium mbe-3">{t("basicDeterminations")}</h4>
       <table className="w-full text-sm">
         <tbody>
           {rows.map((row, index) => (
-            <tr key={index} className="border-b border-gray-100 last:border-0">
+            <tr key={index} className="border-be border-gray-4 last:border-0">
               <th
                 scope="row"
-                className="py-2 text-left font-normal text-gray-500"
+                className="py-2 text-start font-normal text-gray-11"
               >
                 {row.label}
               </th>
-              <td className="py-2 text-right font-mono">{row.value}</td>
+              <td className="py-2 text-end font-mono">{row.value}</td>
             </tr>
           ))}
         </tbody>

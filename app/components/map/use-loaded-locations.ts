@@ -1,4 +1,4 @@
-import type { BROData } from "~/types/bro-data";
+import type { LoadedData } from "~/types/bro-data";
 import { type Map as MaplibreMap } from "maplibre-gl";
 import { LngLatBounds, type GeoJSONSource } from "maplibre-gl";
 import { type RefObject, useEffect, useMemo, useRef } from "react";
@@ -25,7 +25,7 @@ import {
 export function useLoadedLocations(
   mapRef: RefObject<MaplibreMap | null>,
   styleReady: boolean,
-  broData: Record<string, BROData>,
+  broData: Record<string, LoadedData>,
   selectedFileName: string | null,
 ): void {
   const knownFilenamesRef = useRef<Set<string>>(new Set());

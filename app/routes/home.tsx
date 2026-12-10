@@ -1,46 +1,21 @@
 import { useTranslation } from "react-i18next";
 import { data, isRouteErrorResponse, Link, redirect } from "react-router";
-import { type BROFileType, getFileType, parseBRO } from "~/types/bro-data";
+import { type BROFileType, isGefFile, parseBRO } from "~/types/bro-data";
 import { sessionFilesStore } from "~/state/session-files";
 import {
-    type BroRouteErrorData,
-    captureObjectLoaded,
-    captureObjectLoadFailed,
-    type RouteObjectResult,
-    resolveFlight,
+  type BroRouteErrorData,
+  captureObjectLoaded,
+  captureObjectLoadFailed,
+  type RouteObjectResult,
+  resolveFlight,
 } from "~/types/bro-route";
 import { broIdPattern } from "~/util/bro-id";
-import {
-    BROFetchError,
-    fetchBROXml,
-    type WorkerExecutionContext,
-} from "~/util/bro-api.server";
+import { BROFetchError, fetchBROXml } from "~/util/bro-api.server";
+import { workerContext } from "~/util/worker-context";
 import { documentHeaders } from "~/util/cache";
-import { App } from "../components/app";
+import { App } from "~/components/app";
 import type { Route } from "./+types/home";
-
-const siteUrl = "https://bro.bedrock.engineer";
-
-const metaDataTranslations = {
-  en: {
-    title:
-      "BRO XML Viewer - CPT, BHR-G, BHR-GT & Boormonsteranalyses (BHR-GT-BMA) | Bedrock.engineer",
-    description:
-      "Free online BRO XML viewer for geotechnical engineers. View, analyze and export CPT, BHR-GT, geotechnical borehole sample analyses (BHR-GT-BMA) and BHR-G data from Basisregistratie Ondergrond. Works directly in your browser.",
-    siteName: "Bedrock.engineer Geotechnical BRO/XML viewer",
-    imageAlt:
-      "Bedrock.engineer Geotechnical BRO/XML viewer - Geotechnical data visualization",
-  },
-  nl: {
-    title:
-      "BRO XML Viewer - Sonderingen (CPT), Boringen (BHR-GT, BHR-G) & Boormonsteranalyses (BHR-GT-BMA) | Bedrock.engineer",
-    description:
-      "Gratis online BRO XML viewer voor geotechnisch ingenieurs. Bekijk, analyseer, en exporteer CPT, BHR-GT, geotechnische boormonsteranalyses (BHR-GT-BMA) en BHR-G gegevens van de Basisregistratie Ondergrond. Werkt direct in je browser zonder installatie.",
-    siteName: "Bedrock.engineer geotechniek BRO/XML viewer",
-    imageAlt:
-      "Bedrock.engineer geotechniek BRO/XML viewer - Geotechnische data visualisatie",
-  },
-};
+import { siteAndLocale } from "~/site/route-meta";
 
 const objectTypeLabels: Record<BROFileType, { en: string; nl: string }> = {
   CPT: { en: "Cone penetration test (CPT)", nl: "Sondering (CPT)" },
@@ -79,22 +54,19 @@ export async function loader({ params, context }: Route.LoaderArgs) {
 
   const broId = rawId.toUpperCase();
   if (!broIdPattern.test(broId)) {
-    throw data(
-      { kind: "invalid", broId: rawId } satisfies BroRouteErrorData,
-      { status: 404, headers: { "Cache-Control": "public, max-age=3600" } },
-    );
+    throw data({ kind: "invalid", broId: rawId } satisfies BroRouteErrorData, {
+      status: 404,
+      headers: { "Cache-Control": "public, max-age=3600" },
+    });
   }
   if (broId !== rawId) {
     throw redirect(`/${broId}`, 308);
   }
 
-  // context.cloudflare is set in workers/app.ts (same pattern as feedback.tsx)
-  const { cloudflare } = context as unknown as {
-    cloudflare?: { ctx: WorkerExecutionContext };
-  };
+  const worker = context.get(workerContext);
 
   try {
-    const xml = await fetchBROXml(broId, cloudflare?.ctx);
+    const xml = await fetchBROXml(broId, worker?.ctx);
     const object = await parseBRO(xml);
     return { object: { broId, data: object } };
   } catch (error) {
@@ -162,7 +134,8 @@ export async function clientLoader({
   const broId = params.broId.toUpperCase();
 
   const cached = sessionFilesStore.get(broId);
-  if (cached) {
+  // A file named like a BRO ID is BRO XML; GEF files keep their .gef name
+  if (cached && !isGefFile(cached.data)) {
     resolveFlight(broId, cached.data);
     return { object: { broId, data: cached.data } };
   }
@@ -198,17 +171,19 @@ export async function clientLoader({
 }
 
 export function meta({ matches, loaderData }: Route.MetaArgs) {
-  const locale = matches[0].loaderData.locale as "nl" | "en";
-  const metadata = metaDataTranslations[locale];
+  const { site, locale } = siteAndLocale(matches);
+  const metadata = site.copy[locale];
+  const siteUrl = site.origin;
+  const ogImage = `${siteUrl}${site.ogImage}`;
   const ogLocale = locale === "nl" ? "nl_NL" : "en_US";
   const altLocale = locale === "nl" ? "en_US" : "nl_NL";
 
   const object = loaderData?.object;
   let title = metadata.title;
   let description = metadata.description;
-  let url = siteUrl;
+  let url = `${siteUrl}/`;
   if (object && "data" in object) {
-    const typeLabel = objectTypeLabels[getFileType(object.data)][locale];
+    const typeLabel = objectTypeLabels[object.data.meta.dataType][locale];
     title = `${object.broId} – ${typeLabel} | Bedrock.engineer`;
     description = `${typeLabel} ${object.broId} – ${metadata.description}`;
     url = `${siteUrl}/${object.broId}`;
@@ -218,10 +193,8 @@ export function meta({ matches, loaderData }: Route.MetaArgs) {
     { title },
     { name: "description", content: description },
     { name: "robots", content: "index, follow" },
-    {
-      name: "application-name",
-      content: "Bedrock.engineer Geotechnical BRO/XML viewer",
-    },
+    { name: "application-name", content: metadata.siteName },
+    { tagName: "link", rel: "canonical", href: url },
     // Language alternates
     { tagName: "link", rel: "alternate", hrefLang: "nl", href: url },
     { tagName: "link", rel: "alternate", hrefLang: "en", href: url },
@@ -235,18 +208,18 @@ export function meta({ matches, loaderData }: Route.MetaArgs) {
     { property: "og:locale", content: ogLocale },
     { property: "og:locale:alternate", content: altLocale },
     { property: "og:image:type", content: "image/png" },
-    { property: "og:image", content: `${siteUrl}/og-image.png` },
+    { property: "og:image", content: ogImage },
     { property: "og:image:width", content: "1200" },
     { property: "og:image:height", content: "630" },
     { property: "og:image:alt", content: metadata.imageAlt },
     // Twitter
     { name: "twitter:card", content: "summary_large_image" },
-    { property: "twitter:domain", content: "bro.bedrock.engineer" },
+    { property: "twitter:domain", content: new URL(siteUrl).hostname },
     { property: "twitter:url", content: url },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
     { name: "twitter:creator", content: "@Mega_Jules" },
-    { name: "twitter:image", content: `${siteUrl}/og-image.png` },
+    { name: "twitter:image", content: ogImage },
     { name: "twitter:image:alt", content: metadata.imageAlt },
   ];
 }
@@ -310,7 +283,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
               {t("broErrorRetry")}
             </button>
           )}
-          <Link className="text-blue-600 underline" to="/">
+          <Link className="link" to="/">
             {t("broErrorBackToApp")}
           </Link>
         </div>

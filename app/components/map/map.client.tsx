@@ -2,17 +2,22 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useRef } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import type { BROData } from "~/types/bro-data";
+import type { LoadedData } from "~/types/bro-data";
 import type { BROLocationLayer } from "~/util/bro-id";
-import { MapLayersPanel, SearchBox } from "./map-controls.client";
+import {
+  MapLayersPanel,
+  MapLayersPopover,
+  SearchBox,
+} from "./map-controls.client";
 import { useBasemap } from "./use-basemap";
 import { useLayerVisibility } from "./use-layer-visibility";
 import { useLoadedLocations } from "./use-loaded-locations";
 import { useMapInit } from "./use-map-init";
 import { useMapInteractions } from "./use-map-interaction-handlers";
+import { useOverlays } from "./use-overlays";
 
 interface MapProps {
-  broData: Record<string, BROData>;
+  broData: Record<string, LoadedData>;
   selectedFileName: string | null;
   onMarkerClick: (filename: string) => void;
   onPickLocation: (broId: string, layer: BROLocationLayer) => void;
@@ -47,6 +52,11 @@ export function BROMap({
 
   const [basemap, setBasemap] = useBasemap(mapRef, styleReady);
 
+  const { enabledOverlays, setOverlayEnabled } = useOverlays(
+    mapRef,
+    styleReady,
+  );
+
   const { visibility, setLayerVisible } = useLayerVisibility(
     mapRef,
     styleReady,
@@ -58,7 +68,7 @@ export function BROMap({
     <>
       <div
         ref={containerRef}
-        className="w-full h-[580px] rounded-sm border border-gray-300"
+        className="w-full h-[580px] rounded-sm border border-gray-6"
       />
 
       {portals &&
@@ -72,13 +82,23 @@ export function BROMap({
           <MapLayersPanel
             visibility={visibility}
             onVisibilityChange={setLayerVisible}
-            basemap={basemap}
-            onBasemapChange={setBasemap}
           />,
           portals.panel,
         )}
 
-      <p className="text-xs text-gray-500 mt-1">{t("mapPickHint")}</p>
+      {portals &&
+        createPortal(
+          <MapLayersPopover
+            mapRef={mapRef}
+            basemap={basemap}
+            onBasemapChange={setBasemap}
+            enabledOverlays={enabledOverlays}
+            onOverlayChange={setOverlayEnabled}
+          />,
+          portals.layers,
+        )}
+
+      <p className="text-xs text-gray-11 mbs-1">{t("mapPickHint")}</p>
     </>
   );
 }

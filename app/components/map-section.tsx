@@ -1,9 +1,9 @@
 import * as Sentry from "@sentry/react-router/cloudflare";
 import { type ComponentProps, lazy, Suspense, use } from "react";
-import { browser } from "react-dom";
+import { browser, preconnect } from "react-dom";
 import { ErrorBoundary } from "react-error-boundary";
 import { useTranslation } from "react-i18next";
-import type { BROData } from "~/types/bro-data";
+import type { LoadedData } from "~/types/bro-data";
 import { DownloadGeoJSONButton } from "./download-geojson-button";
 
 // Lazy-loaded so maplibre-gl (~1 MB) is split out of the initial bundle; the
@@ -24,7 +24,7 @@ function ClientMap(props: ComponentProps<typeof BROMap>) {
 }
 
 interface MapSectionProps {
-  broData: Record<string, BROData>;
+  broData: Record<string, LoadedData>;
   selectedFileName: string;
   /** The BRO ID currently being fetched by a route navigation, if any. */
   pendingBroId: string | null;
@@ -46,22 +46,27 @@ export function MapSection({
 }: MapSectionProps) {
   const { t } = useTranslation();
 
+  // Open the tile connections while the map chunk is still loading. MapLibre
+  // fetches tiles with fetch(), so these are CORS (anonymous) connections.
+  preconnect("https://service.pdok.nl", { crossOrigin: "anonymous" });
+  preconnect("https://r2.eu.bedrock.engineer", { crossOrigin: "anonymous" });
+
   return (
-    <div className="mb-6 mt-2">
-      <h2 className="text-xl font-semibold mb-1">{t("map")}</h2>
+    <div className="mbe-6 mbs-2">
+      <h2 className="heading-4 mbe-1">{t("map")}</h2>
 
       <ErrorBoundary
         fallback={
-          <div className="w-full h-[600px] rounded-sm border border-gray-300 bg-gray-100 flex items-center justify-center">
-            <span className="text-gray-500">{t("mapError")}</span>
+          <div className="w-full h-[600px] rounded-sm border border-gray-6 bg-gray-3 flex items-center justify-center">
+            <span className="text-gray-11">{t("mapError")}</span>
           </div>
         }
         onError={(error) => Sentry.captureException(error)}
       >
         <Suspense
           fallback={
-            <div className="w-full h-[600px] rounded-sm border border-gray-300 bg-gray-100 flex items-center justify-center">
-              <span className="text-gray-500">{t("loadingMap")}</span>
+            <div className="w-full h-[600px] rounded-sm border border-gray-6 bg-gray-3 flex items-center justify-center">
+              <span className="text-gray-11">{t("loadingMap")}</span>
             </div>
           }
         >
@@ -76,7 +81,7 @@ export function MapSection({
       </ErrorBoundary>
 
       {pendingBroId !== null && (
-        <p className="text-xs text-blue-600 mb-1">
+        <p className="text-xs text-green-11 mbe-1">
           {t("fetchingFromBro", { broIds: pendingBroId })}
         </p>
       )}

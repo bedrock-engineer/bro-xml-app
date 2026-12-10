@@ -1,12 +1,12 @@
 import * as Plot from "@observablehq/plot";
 import { prettifyBroCode } from "@bedrock-engineer/bro-xml-parser/reference-codes";
-import type { GLDObservation } from "../../types/bro-data";
-import { formatDate } from "../../util/format";
+import type { GLDObservation } from "~/types/bro-data";
+import { formatDate } from "~/util/format-date";
 import {
   CHART_COLORS,
   createWatermarkMark,
   type TranslateFunction,
-} from "../../util/plot-config";
+} from "~/util/plot-config";
 
 /** A single plotted groundwater level measurement. */
 interface GroundwaterPoint {
@@ -219,7 +219,7 @@ export function buildGldChart({
       Plot.frame(),
       // Sit the watermark in the bottom margin, clear of the x-axis ticks and
       // label (the depth-axis plots have no bottom axis so use the default dy).
-      createWatermarkMark(t("madeWithBedrockBroViewer"), { dy: 36 }),
+      createWatermarkMark(t("chartWatermark"), { dy: 36 }),
     ],
   });
 

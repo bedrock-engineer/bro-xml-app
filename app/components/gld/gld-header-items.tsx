@@ -1,11 +1,11 @@
 import { prettifyBroCode } from "@bedrock-engineer/bro-xml-parser/reference-codes";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import type { GLDData } from "../../types/bro-data";
-import type { HeaderItem, HeaderSection } from "../../types/header-types";
-import { formatDate } from "../../util/format";
-import { getRegistrationItems } from "../../util/registration-info";
-import { CardTitle } from "../card";
+import type { GLDData } from "~/types/bro-data";
+import type { HeaderItem, HeaderSection } from "~/types/header-types";
+import { formatDate } from "~/util/format-date";
+import { getRegistrationItems } from "~/util/registration-info";
+import { CardTitle } from "~/components/card";
 import {
   BroIdRow,
   BronhouderRow,
@@ -14,8 +14,10 @@ import {
   HeaderColumn,
   HeaderRow,
   QualityRegimeRow,
-} from "../compact-header-parts";
-import { HeaderSections } from "../header-section";
+} from "~/components/compact-header-parts";
+import { HeaderSections } from "~/components/header-section";
+import { CsvDownloadButton } from "~/components/csv-download-button";
+import { broToCsv } from "~/util/bro-csv";
 
 /** Total number of measurement points across every observation series. */
 function countPoints(data: GLDData): number {
@@ -34,7 +36,16 @@ export function CompactGldHeader({ filename, data }: CompactGldHeaderProps) {
   const { t } = useTranslation();
 
   return (
-    <CompactHeaderWrapper testId={data.broId}>
+    <CompactHeaderWrapper
+      testId={data.broId}
+      actions={
+        <CsvDownloadButton
+          filename={filename}
+          fileType="GLD"
+          getCsv={() => broToCsv(data)}
+        />
+      }
+    >
       {/* Left column - Basic info */}
       <HeaderColumn>
         <FilenameRow filename={filename} />

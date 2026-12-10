@@ -1,14 +1,17 @@
 /**
- * Generic utility for downloading content as a file in the browser
+ * Generic utility for downloading content as a file in the browser. The file
+ * gets `mimeType` even when `content` is a Blob of another (or no) type, as
+ * an uploaded File often is.
  */
 export function downloadFile(
   content: string | Blob,
   filename: string,
   mimeType: string,
 ): void {
-  // Create blob and download
   const blob =
-    content instanceof Blob ? content : new Blob([content], { type: mimeType });
+    content instanceof Blob && content.type === mimeType
+      ? content
+      : new Blob([content], { type: mimeType });
   const link = document.createElement("a");
 
   link.href = URL.createObjectURL(blob);

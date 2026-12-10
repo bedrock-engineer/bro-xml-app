@@ -1,4 +1,5 @@
 import { reactRouter } from "@react-router/dev/vite";
+import optimizeLocales from "@react-aria/optimize-locales-plugin";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
@@ -9,6 +10,9 @@ export default defineConfig({
     outDir: "build/client",
   },
   plugins: [
+    // react-aria ships its UI strings (drag-and-drop, table, grid
+    // announcements …) in ~34 languages; keep the app's two.
+    optimizeLocales.vite({ locales: ["nl", "en"] }),
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     tailwindcss(),
     reactRouter(),
@@ -17,40 +21,10 @@ export default defineConfig({
       outDir: "build/client",
       workbox: {
         globDirectory: "build/client",
-        globPatterns: [
-          "**/*.{js,css,wasm}",
-          "*.{ico,png,svg,gef}",
-          "manifest.*.json",
-        ],
+        // Self-hosted IBM Plex (woff2 only; every browser we support reads it)
+        globPatterns: ["**/*.{js,css,wasm,woff2}", "*.{ico,png,svg,gef}"],
         navigateFallback: null,
         runtimeCaching: [
-          {
-            // Cache Google Fonts stylesheets
-            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "google-fonts-stylesheets",
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 60 * 24 * 365, // 1 year
-              },
-            },
-          },
-          {
-            // Cache Google Fonts webfont files
-            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "google-fonts-webfonts",
-              expiration: {
-                maxEntries: 30,
-                maxAgeSeconds: 60 * 60 * 24 * 365, // 1 year
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
-          },
           {
             // Network-first for navigation requests (SSR pages)
             urlPattern: ({ request }) => request.mode === "navigate",
@@ -66,7 +40,7 @@ export default defineConfig({
           },
         ],
       },
-      // Don't generate manifest - we already have language-specific ones
+      // The manifest is a route (routes/manifest.ts): it varies per site and language
       manifest: false,
     }),
   ],

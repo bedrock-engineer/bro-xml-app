@@ -1,4 +1,4 @@
-import { usePostHog } from "@posthog/react";
+import { analytics } from "~/util/analytics";
 import { downloadPng, downloadSvg } from "svg-crowbar";
 import {
   Button,
@@ -16,33 +16,20 @@ type DownloadFormat = "svg" | "png";
 
 interface PlotDownloadButtonsProps {
   filename: string;
-  /** Container holding the rendered `<svg>`. Preferred over `plotId`. */
-  containerRef?: RefObject<HTMLElement | null>;
-  /** DOM `id` of the container element. Legacy alternative to `containerRef`. */
-  plotId?: string;
+  /** Container holding the rendered `<svg>` */
+  containerRef: RefObject<HTMLElement | null>;
 }
 
 export function PlotDownloadButtons({
   containerRef,
-  plotId,
   filename,
 }: PlotDownloadButtonsProps) {
   const { t } = useTranslation();
-  const posthog = usePostHog();
   const [selectedFormat, setSelectedFormat] = useState<DownloadFormat>("svg");
 
-  function getPlotSvg(): SVGSVGElement | null {
-    if (containerRef?.current) {
-      return containerRef.current.querySelector<SVGSVGElement>("svg");
-    }
-    if (plotId) {
-      return document.querySelector<SVGSVGElement>(`#${plotId} svg`);
-    }
-    return null;
-  }
-
   function download(format: DownloadFormat): boolean {
-    const plotElement = getPlotSvg();
+    const plotElement =
+      containerRef.current?.querySelector<SVGSVGElement>("svg") ?? null;
 
     if (!plotElement) {
       console.error("Could not find SVG element to download");
@@ -85,12 +72,12 @@ export function PlotDownloadButtons({
   };
 
   return (
-    <div className="split-button mt-3">
+    <div className="split-button mbs-3">
       <Button
         className="button split-button-action"
         onPress={() => {
           if (download(selectedFormat)) {
-            posthog.capture("plot_downloaded", {
+            analytics.capture("plot_downloaded", {
               format: selectedFormat,
             });
           }

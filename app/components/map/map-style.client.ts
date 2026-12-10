@@ -3,18 +3,25 @@ import {
   type FilterSpecification,
   type LayerSpecification,
   type Map as MaplibreMap,
+  type SourceSpecification,
   type StyleSpecification,
 } from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import type { BROLocationLayer } from "~/util/bro-id";
 import {
-  basemaps,
-  defaultBasemapId,
   loadedColor,
   loadedStrokeColor,
   selectedColor,
   typeColors,
 } from "./map-controls.client";
+import {
+  basemapLayerId,
+  basemaps,
+  defaultBasemapId,
+  overlayLayerId,
+  overlays,
+  type RasterLayerDefinition,
+} from "./map-layers";
 
 // Register the PMTiles protocol once per app load (client-only module)
 const protocol = new Protocol();
@@ -43,7 +50,7 @@ export function clusterLayerId(layer: BROLocationLayer): string {
 }
 
 /** Ids of the layers showing the files loaded in the app. */
-export const loadedLayerIds = ["loaded-points", "loaded-points-cpt"];
+const loadedLayerIds = ["loaded-points", "loaded-points-cpt"];
 
 /**
  * Filter for the unclustered tile point layers. Locations loaded in
@@ -211,37 +218,61 @@ function broLocationLayers(
   ];
 }
 
+function rasterSource(
+  definition: RasterLayerDefinition,
+): SourceSpecification {
+  return {
+    type: "raster",
+    tiles: [definition.tiles],
+    tileSize: 256,
+    maxzoom: 19,
+    attribution: definition.attribution,
+  };
+}
+
 export function createMapStyle(pmtilesUrl: string): StyleSpecification {
-  // All basemaps are part of the style; switching toggles layer
-  // visibility instead of adding/removing sources.
-  const basemapSources = Object.fromEntries(
-    basemaps.map((definition) => [
-      `basemap-${definition.id}`,
-      {
-        type: "raster" as const,
-        tiles: [definition.tiles],
-        tileSize: 256,
-        maxzoom: 19,
-        attribution: definition.attribution,
-      },
+  // All basemaps and overlays are part of the style; switching toggles
+  // layer visibility instead of adding/removing sources. MapLibre fetches
+  // no tiles for a source whose layers are all hidden.
+  const rasterSources = Object.fromEntries([
+    ...basemaps.map((definition) => [
+      basemapLayerId(definition.id),
+      rasterSource(definition),
     ]),
-  );
+    ...overlays.map((definition) => [
+      overlayLayerId(definition.id),
+      rasterSource(definition),
+    ]),
+  ]) as Record<string, SourceSpecification>;
 
   const basemapLayers: StyleSpecification["layers"] = basemaps.map(
     (definition) => ({
-      id: `basemap-${definition.id}`,
+      id: basemapLayerId(definition.id),
       type: "raster",
-      source: `basemap-${definition.id}`,
+      source: basemapLayerId(definition.id),
       layout: {
         visibility: definition.id === defaultBasemapId ? "visible" : "none",
       },
     }),
   );
 
+  const overlayLayers: StyleSpecification["layers"] = overlays.map(
+    (definition) => ({
+      id: overlayLayerId(definition.id),
+      type: "raster",
+      source: overlayLayerId(definition.id),
+      ...(definition.minzoom === undefined
+        ? {}
+        : { minzoom: definition.minzoom }),
+      layout: { visibility: "none" },
+      paint: { "raster-opacity": definition.opacity ?? 1 },
+    }),
+  );
+
   return {
     version: 8,
     sources: {
-      ...basemapSources,
+      ...rasterSources,
       bro: {
         type: "vector",
         url: `pmtiles://${pmtilesUrl}`,
@@ -254,6 +285,7 @@ export function createMapStyle(pmtilesUrl: string): StyleSpecification {
     },
     layers: [
       ...basemapLayers,
+      ...overlayLayers,
       ...broTileLayers.flatMap((layer) => broLocationLayers(layer)),
       {
         id: "loaded-points",

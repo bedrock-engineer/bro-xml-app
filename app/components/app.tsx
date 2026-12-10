@@ -1,16 +1,11 @@
-import { usePostHog } from "@posthog/react";
+import { analytics } from "~/util/analytics";
 import type { TFunction } from "i18next";
+import { TrashIcon } from "lucide-react";
 import {
-  GithubIcon,
-  InfoIcon,
-  LinkedinIcon,
-  MailIcon,
-  MessageSquareIcon,
-  TrashIcon,
-} from "lucide-react";
-import {
+  lazy,
   Suspense,
   useEffect,
+  useEffectEvent,
   useMemo,
   useState,
   useSyncExternalStore,
@@ -19,15 +14,20 @@ import {
 import { Button } from "react-aria-components";
 import { useTranslation } from "react-i18next";
 import {
-  Link,
-  useFetcher,
   useLocation,
   useNavigate,
   useNavigation,
   useRevalidator,
 } from "react-router";
 import { type SessionFile, sessionFilesStore } from "~/state/session-files";
-import { type BROData, getFileType, parseBRO } from "~/types/bro-data";
+import {
+  getBroId,
+  getFileType,
+  getFormat,
+  type LoadedData,
+  parseBRO,
+} from "~/types/bro-data";
+import { isGefFilename, parseGEF } from "~/types/gef";
 import {
   type RouteObjectResult,
   registerFlight,
@@ -36,13 +36,24 @@ import {
 } from "~/types/bro-route";
 import { broIdPattern } from "~/util/bro-id";
 import { downloadFile } from "~/util/download";
+import { useLocale, useSite } from "~/site/use-site";
 import { recordLoadedFiles } from "~/util/person-file-stats";
 import { Card } from "./card";
 import { FileTable } from "./file-table";
-import { InstallInstructions } from "./install-instructions";
 import { MapSection } from "./map-section";
-import { SelectedObjectPanel } from "./selected-object-panel";
+import { SiteFooter } from "./site-footer";
+import { SiteHeader } from "./site-header";
 import { UploadCard } from "./upload-card";
+
+// The detail views pull in Observable Plot, d3 and every data type's plots
+// (~1.3 MB). None of it is needed until a file is open, so it is its own
+// chunk, preloaded once the browser is idle after the first render.
+const loadSelectedObjectPanel = () => import("./selected-object-panel");
+const SelectedObjectPanel = lazy(() =>
+  loadSelectedObjectPanel().then((module) => ({
+    default: module.SelectedObjectPanel,
+  })),
+);
 
 function translateError(error: string, t: TFunction): string {
   // Classified /:broId loader failures (the BRO's own rejection reasons are
@@ -66,6 +77,9 @@ function translateError(error: string, t: TFunction): string {
   // Handle BROParseError codes
   if (error === "UNKNOWN_DATA_TYPE" || error === "unknownBROFileType") {
     return t("unknownBROFileType");
+  }
+  if (error === "wasmUnsupported") {
+    return t(error);
   }
   if (error === "INVALID_XML" || error === "invalidXML") {
     return t("invalidXML");
@@ -94,7 +108,7 @@ function parseErrorCode(reason: unknown): string {
     return reason.code;
   }
   if (reason instanceof Error) {
-    return reason.message === "unknownBROFileType"
+    return ["unknownBROFileType", "wasmUnsupported"].includes(reason.message)
       ? reason.message
       : reason.name;
   }
@@ -115,13 +129,24 @@ function fileExtension(filename: string): string {
   return match?.[1]?.toLowerCase() ?? "none";
 }
 
-/**
- * Parse a BRO XML file and return the parsed data
- */
-async function parseBROFile(file: File): Promise<BROData> {
-  const text = await file.text();
+/** File Handling API (Chromium): files the OS opened with the installed app */
+interface LaunchQueue {
+  setConsumer(
+    consumer: (params: {
+      files: ReadonlyArray<{ getFile(): Promise<File> }>;
+    }) => Promise<void>,
+  ): void;
+}
 
-  return parseBRO(text);
+/**
+ * Parse a file's text: GEF by extension, BRO XML otherwise
+ */
+function parseText(text: string, filename: string): Promise<LoadedData> {
+  return isGefFilename(filename) ? parseGEF(text, filename) : parseBRO(text);
+}
+
+async function parseFile(file: File): Promise<LoadedData> {
+  return parseText(await file.text(), file.name);
 }
 
 interface AppProps {
@@ -130,8 +155,8 @@ interface AppProps {
 }
 
 export function App({ routeObject }: AppProps) {
+  const site = useSite();
   const { t } = useTranslation();
-  const posthog = usePostHog();
   const [isPending, startTransition] = useTransition();
   // Selection among uploads; registry-object selection is the URL itself.
   const [uploadSelection, setUploadSelection] = useState("");
@@ -154,7 +179,7 @@ export function App({ routeObject }: AppProps) {
   // reaches the store only after mount (the mirror effect below), and on
   // SSR the store is empty.
   const broData = useMemo(() => {
-    const merged: Record<string, BROData> = {};
+    const merged: Record<string, LoadedData> = {};
     for (const [name, file] of Object.entries(sessionFiles)) {
       merged[name] = file.data;
     }
@@ -176,18 +201,49 @@ export function App({ routeObject }: AppProps) {
   // Person-level usage summary (max files at once, file types ever seen).
   // Keyed on the loaded set so uploads, samples, and route loads all count.
   useEffect(() => {
-    recordLoadedFiles(posthog, Object.values(broData));
-  }, [broData, posthog]);
+    recordLoadedFiles(Object.values(broData));
+  }, [broData]);
+
+  // Warm the detail-view chunk while the user is still choosing a file
+  useEffect(() => {
+    if ("requestIdleCallback" in globalThis) {
+      const id = requestIdleCallback(() => void loadSelectedObjectPanel(), {
+        timeout: 5000,
+      });
+      return () => {
+        cancelIdleCallback(id);
+      };
+    }
+    const id = setTimeout(() => void loadSelectedObjectPanel(), 2000);
+    return () => {
+      clearTimeout(id);
+    };
+  }, []);
+
+  // Files opened with the installed app (the manifest's file_handlers)
+  const onLaunchFiles = useEffectEvent((files: Array<File>) => {
+    handleFiles(files, "launch").catch((error: unknown) => {
+      console.error(error);
+    });
+  });
+  useEffect(() => {
+    const { launchQueue } = globalThis as { launchQueue?: LaunchQueue };
+    launchQueue?.setConsumer(async ({ files }) => {
+      const opened = await Promise.all(files.map((handle) => handle.getFile()));
+      if (opened.length > 0) {
+        onLaunchFiles(opened);
+      }
+    });
+  }, []);
 
   // Selection is derived: the URL names the selected registry object; with
   // no object in the URL the upload selection applies. A failed route load
   // selects nothing and renders an inline error card instead.
   const routeError = routeObject && "error" in routeObject ? routeObject : null;
-  const selectedFileName = routeObject
-    ? "data" in routeObject
-      ? routeObject.broId
-      : ""
-    : uploadSelection;
+  let selectedFileName = uploadSelection;
+  if (routeObject) {
+    selectedFileName = "data" in routeObject ? routeObject.broId : "";
+  }
 
   // The BRO ID currently being fetched by a route navigation, if any.
   const pendingSegment =
@@ -218,9 +274,9 @@ export function App({ routeObject }: AppProps) {
   function handlePickLocation(
     broId: string,
     source: "map" | "search",
-  ): BROData | null {
+  ): LoadedData | null {
     const existing = Object.entries(broData).find(
-      ([, data]) => data.broId === broId,
+      ([, data]) => getBroId(data) === broId,
     );
     if (existing) {
       selectFile(existing[0]);
@@ -251,16 +307,7 @@ export function App({ routeObject }: AppProps) {
   }
 
   async function loadSampleFiles() {
-    const sampleFiles = [
-      "example_cpt.xml",
-      "example_bhr_gt.xml",
-      "example_bhr_g.xml",
-      "example_gmw.xml",
-      "example_gld.xml",
-      "example_bhr_gt_triaxial.xml",
-      "example_bhr_gt_vol_mass_density_solids.xml",
-      "example_bhr_gt_max_undrained_shear_strength.xml",
-    ];
+    const { sampleFiles } = site;
 
     const parsedFiles = sampleFiles.map(async (filename) => {
       const response = await fetch(`/${filename}`);
@@ -270,8 +317,10 @@ export function App({ routeObject }: AppProps) {
       const text = await response.text();
       return {
         filename,
-        data: await parseBRO(text),
-        xml: new Blob([text], { type: "application/xml" }),
+        data: await parseText(text, filename),
+        original: new Blob([text], {
+          type: isGefFilename(filename) ? "text/plain" : "application/xml",
+        }),
       };
     });
     const results = await Promise.allSettled(parsedFiles);
@@ -282,8 +331,8 @@ export function App({ routeObject }: AppProps) {
           r,
         ): r is PromiseFulfilledResult<{
           filename: string;
-          data: BROData;
-          xml: Blob;
+          data: LoadedData;
+          original: Blob;
         }> => r.status === "fulfilled",
       )
       .map((r) => r.value);
@@ -304,18 +353,21 @@ export function App({ routeObject }: AppProps) {
       }));
 
     const entries = Object.fromEntries(
-      successful.map(({ filename, data, xml }) => [filename, { data, xml }]),
+      successful.map(({ filename, data, original }) => [
+        filename,
+        { data, original },
+      ]),
     ) as Record<string, SessionFile>;
 
     for (const { name, errorCode } of failed) {
-      posthog.capture("file_upload_failed", {
+      analytics.capture("file_upload_failed", {
         source: "sample",
         error_code: errorCode,
         file_extension: fileExtension(name),
       });
     }
 
-    posthog.capture("files_processed", {
+    analytics.capture("files_processed", {
       source: "sample",
       file_count: sampleFiles.length,
       successful_file_count: successful.length,
@@ -334,13 +386,13 @@ export function App({ routeObject }: AppProps) {
 
   async function handleFiles(
     fileList: FileList | Array<File> | null,
-    method: "drop" | "picker",
+    method: "drop" | "picker" | "launch",
   ) {
     const files = [...(fileList ?? [])];
 
     if (files.length > 0) {
       const results = await Promise.allSettled(
-        files.map((file) => parseBROFile(file)),
+        files.map((file) => parseFile(file)),
       );
 
       const parsed = results
@@ -349,7 +401,7 @@ export function App({ routeObject }: AppProps) {
           (
             item,
           ): item is {
-            result: PromiseFulfilledResult<BROData>;
+            result: PromiseFulfilledResult<LoadedData>;
             file: File;
           } => item.result.status === "fulfilled",
         );
@@ -374,14 +426,14 @@ export function App({ routeObject }: AppProps) {
       const entries = Object.fromEntries(
         parsed.map(({ result, file }) => [
           file.name,
-          { data: result.value, xml: file },
+          { data: result.value, original: file },
         ]),
       ) as Record<string, SessionFile>;
 
       // One event per failure (unlike files_processed, which is per batch)
       // so the error code and file shape can be broken down directly.
       for (const { name, errorCode, sizeBytes } of failed) {
-        posthog.capture("file_upload_failed", {
+        analytics.capture("file_upload_failed", {
           source: "upload",
           error_code: errorCode,
           file_extension: fileExtension(name),
@@ -389,7 +441,7 @@ export function App({ routeObject }: AppProps) {
         });
       }
 
-      posthog.capture("files_processed", {
+      analytics.capture("files_processed", {
         source: "upload",
         upload_method: method,
         file_count: files.length,
@@ -415,10 +467,10 @@ export function App({ routeObject }: AppProps) {
 
   return (
     <div className="pancake">
-      <Header />
+      <SiteHeader isHome />
 
-      <main className="main-grid px-2">
-        <div className="mb-2">
+      <main className="main-grid px-2 pbs-6 pbe-12">
+        <div className="mbe-2">
           <UploadCard
             isPending={isPending}
             onFiles={(files) => {
@@ -434,8 +486,8 @@ export function App({ routeObject }: AppProps) {
           />
 
           {failedFiles.length > 0 && (
-            <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-sm">
-              <h2 className="text-red-800 font-semibold mb-2">
+            <div className="mbe-4 p-4 bg-red-50 border border-red-200 rounded-sm">
+              <h2 className="text-red-800 font-semibold mbe-2">
                 {t("failedToParse", { count: failedFiles.length })}
               </h2>
               <ul className="space-y-1">
@@ -460,19 +512,23 @@ export function App({ routeObject }: AppProps) {
             }}
             onFileDownload={(filename) => {
               const downloaded = broData[filename];
-              posthog.capture("xml_downloaded", {
+              const format = downloaded ? getFormat(downloaded) : undefined;
+              // Event name predates GEF support; kept for continuity, with
+              // the format to tell BRO XML and GEF downloads apart.
+              analytics.capture("xml_downloaded", {
                 file_type: downloaded ? getFileType(downloaded) : undefined,
+                format,
                 source: downloadSource(filename),
               });
 
-              const xml = sessionFiles[filename]?.xml;
-              if (xml) {
+              const original = sessionFiles[filename]?.original;
+              if (original) {
+                // Uploads keep their own name (.xml or .gef); registry
+                // objects cached this session are named by BRO ID.
                 downloadFile(
-                  xml,
-                  filename.toLowerCase().endsWith(".xml")
-                    ? filename
-                    : `${filename}.xml`,
-                  "application/xml",
+                  original,
+                  /\.(xml|gef)$/i.test(filename) ? filename : `${filename}.xml`,
+                  format === "GEF" ? "text/plain" : "application/xml",
                 );
                 return;
               }
@@ -489,7 +545,7 @@ export function App({ routeObject }: AppProps) {
             }}
             onFileRemove={(filename) => {
               const removedFile = broData[filename];
-              posthog.capture("file_removed", {
+              analytics.capture("file_removed", {
                 file_type: removedFile ? getFileType(removedFile) : undefined,
                 remaining_file_count: Math.max(
                   Object.keys(broData).length - 1,
@@ -510,10 +566,10 @@ export function App({ routeObject }: AppProps) {
 
           {Object.keys(broData).length > 0 && (
             <Button
-              className="button mt-2 ml-auto transition-colors"
+              className="button mbs-2 ms-auto"
               onPress={() => {
                 const loadedFiles = Object.values(broData);
-                posthog.capture("files_cleared", {
+                analytics.capture("files_cleared", {
                   file_count: loadedFiles.length,
                   file_types: [
                     ...new Set(loadedFiles.map((file) => getFileType(file))),
@@ -541,21 +597,46 @@ export function App({ routeObject }: AppProps) {
           />
         </div>
 
-        {selectedFile ? (
-          <SelectedObjectPanel
-            file={selectedFile}
-            filename={selectedFileName}
-          />
-        ) : routeError ? (
-          <RouteLoadError result={routeError} />
-        ) : (
-          <MarketingMessage />
-        )}
+        <DetailColumn
+          selectedFile={selectedFile}
+          selectedFileName={selectedFileName}
+          files={broData}
+          routeError={routeError}
+        />
       </main>
 
-      <Footer />
+      <SiteFooter />
     </div>
   );
+}
+
+/** The right-hand column: the selected file, a load error, or the intro. */
+function DetailColumn({
+  selectedFile,
+  selectedFileName,
+  files,
+  routeError,
+}: {
+  selectedFile: LoadedData | undefined;
+  selectedFileName: string;
+  files: Record<string, LoadedData>;
+  routeError: Extract<RouteObjectResult, { error: unknown }> | null;
+}) {
+  if (selectedFile) {
+    return (
+      <Suspense fallback={null}>
+        <SelectedObjectPanel
+          file={selectedFile}
+          filename={selectedFileName}
+          files={files}
+        />
+      </Suspense>
+    );
+  }
+  if (routeError) {
+    return <RouteLoadError result={routeError} />;
+  }
+  return <MarketingMessage />;
 }
 
 /**
@@ -605,204 +686,57 @@ function RouteLoadError({
 
 function MarketingMessage() {
   const { t } = useTranslation();
+  // The Dutch BRO/XML page speaks to this viewer's audience directly; there
+  // is no English version, so English visitors get the general services page
+  const servicesUrl =
+    useLocale() === "nl"
+      ? "https://bedrock.engineer/nl/bro-xml/"
+      : "https://bedrock.engineer/services/";
+
   return (
     <Card>
-      <p className="text-gray-600 mb-4">{t("uploadBroFile")}</p>
+      <p className="text-gray-11 mbe-4">{t("uploadBroFile")}</p>
 
-      <div className="text-sm text-gray-500">
-        <p className="mb-2">
-          {t("freeToolByBedrock")}{" "}
-          <a
-            href="https://bedrock.engineer"
-            className="text-blue-500 hover:underline font-medium"
-          >
-            Bedrock.engineer
-          </a>
-          . {t("weBuild")}
+      <div className="border-bs border-gray-6 pbs-4 text-sm text-gray-11">
+        <a
+          href="https://bedrock.engineer"
+          className="mbe-3 inline-flex items-center gap-2 font-condensed text-xl leading-none text-gray-12 transition-colors hover:text-green-11 active:text-green-12"
+        >
+          <img
+            src="/bedrock.svg"
+            width={29}
+            height={32}
+            alt=""
+            className="h-[1.6em] w-auto flex-none"
+          />
+          Bedrock.engineer
+        </a>
+
+        <p className="mbe-2 font-medium text-gray-12">
+          {t("emptyStateTagline")}
         </p>
-
-        <ul className="list-disc list-inside space-y-1 ">
-          <li>{t("customWebApps")}</li>
-          <li>{t("broXmlPdfReports")}</li>
-          <li>{t("bimCadIntegrations")}</li>
-          <li>{t("pythonAutomation")}</li>
+        <ul className="mbe-3 list-disc list-inside space-y-1">
+          <li>{t("emptyStateBullet1")}</li>
+          <li>{t("emptyStateBullet2")}</li>
+          <li>{t("emptyStateBullet3")}</li>
+          <li>{t("emptyStateBullet4")}</li>
         </ul>
 
-        <p className="mt-3">
-          {t("emptyStateContact")}{" "}
+        <p className="flex flex-wrap gap-x-4 gap-y-1">
+          <a href={servicesUrl} className="link font-medium">
+            {t("emptyStateServices")}
+          </a>
           <a
-            href="mailto:info@bedrock.engineer"
-            className="text-blue-500 hover:underline font-medium"
+            href="https://bedrock.engineer/demos/"
+            className="link font-medium"
           >
-            {t("contactUs")} info@bedrock.engineer
+            {t("emptyStateDemos")}
+          </a>
+          <a href="mailto:info@bedrock.engineer" className="link font-medium">
+            {t("emptyStateContact")}
           </a>
         </p>
       </div>
     </Card>
-  );
-}
-
-function Header() {
-  const { t, i18n } = useTranslation();
-  const fetcher = useFetcher();
-
-  const handleLanguageChange = () => {
-    const newLang = i18n.language === "nl" ? "en" : "nl";
-    console.log({ newLang });
-
-    return fetcher.submit(
-      { locale: newLang },
-      { method: "post", action: "/set-language" },
-    );
-  };
-
-  return (
-    <header className="mb-6 border-b border-gray-300 py-4 px-2">
-      <div
-        style={{ maxWidth: "clamp(360px, 100%, 1800px)" }}
-        className="mx-auto flex justify-between items-center gap-2"
-      >
-        <h1
-          className="text-xl sm:text-3xl flex gap-2 items-center min-w-0"
-          style={{ fontFamily: "var(--font-condensed)" }}
-        >
-          <img src="bedrock.svg" width={30} alt="" className="shrink-0" />
-          <span
-            className="hidden sm:inline"
-            style={{ color: "hsl(110 3% 53%)" }}
-          >
-            Bedrock.engineer
-          </span>{" "}
-          {t("appTitle")}
-        </h1>
-
-        <button
-          className="shrink-0 px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-100 transition-colors"
-          onClick={() => {
-            handleLanguageChange().catch((error: unknown) => {
-              console.error("Language change error:", error);
-            });
-          }}
-        >
-          {i18n.language === "nl" ? "English" : "Nederlands"}
-        </button>
-      </div>
-    </header>
-  );
-}
-
-function Footer() {
-  const { t } = useTranslation();
-
-  return (
-    <footer className="mt-8 py-8 border-t border-gray-300 text-sm text-gray-500">
-      <div className="max-w-6xl mx-auto px-4">
-        <div className="grid md:grid-cols-2 gap-8 mb-8">
-          <div className="space-y-3">
-            <h3 className="font-semibold text-gray-700 mb-3">{t("about")}</h3>
-
-            <p className="text-sm">{t("appDescription")}</p>
-
-            <p className="text-sm">
-              {t("privacyNote")} {t("offlineNote")}{" "}
-            </p>
-
-            <p>
-              <Suspense fallback="Checking...">
-                <InstallInstructions />
-              </Suspense>
-            </p>
-
-            <a
-              className="hover:underline flex gap-1 items-center text-md mt-2"
-              href="https://bedrock.engineer"
-              style={{
-                color: "hsl(110 3% 53%)",
-                fontFamily: "var(--font-condensed)",
-              }}
-            >
-              <img
-                src="/bedrock.svg"
-                width="16px"
-                height="16px"
-                alt="Bedrock.engineer logo"
-              />
-              Bedrock.engineer
-            </a>
-
-            <a
-              className="text-blue-400 hover:underline flex gap-1 items-center text-sm mt-2"
-              href="https://gef.bedrock.engineer"
-            >
-              Bedrock.engineer GEF viewer
-            </a>
-          </div>
-
-          <div className="space-y-4">
-            <h3 className="font-semibold text-gray-700 mb-3">{t("contact")}</h3>
-            <div>
-              <p className="text-sm mb-1">
-                {t("needSimilarApp")} {t("contactUs")}
-                {"  "}
-                <a
-                  href="mailto:info@bedrock.engineer"
-                  className="text-blue-400 hover:underline font-medium ml-1"
-                >
-                  info@bedrock.engineer
-                </a>
-              </p>
-            </div>
-
-            <div className="space-y-1">
-              <p className="text-sm mb-1 inline-flex">
-                {t("feedbackOrRequests")}
-              </p>
-
-              <Link
-                to="/feedback"
-                className="flex gap-1 items-center text-blue-400 hover:underline font-medium"
-              >
-                <MessageSquareIcon size={14} /> {t("giveFeedback")}
-              </Link>
-
-              <a
-                className="flex gap-1 items-center text-blue-400 hover:underline font-medium"
-                href="https://github.com/bedrock-engineer/bro-xml-app/issues"
-              >
-                <GithubIcon size={14} /> Github Issues
-              </a>
-
-              <a
-                href="mailto:jules.blom@bedrock.engineer"
-                className="flex gap-1 items-center text-blue-400 hover:underline font-medium"
-              >
-                <MailIcon size={12} /> jules.blom@bedrock.engineer
-              </a>
-
-              <a
-                href="https://www.linkedin.com/company/bedrock-engineer/"
-                className="flex gap-1 items-center text-blue-400 hover:underline font-medium"
-              >
-                <LinkedinIcon size={14} />
-                LinkedIn
-              </a>
-            </div>
-
-            <div className="pt-2">
-              <Link
-                to="/info"
-                className="flex gap-1 items-center text-blue-400 hover:underline font-medium"
-              >
-                <InfoIcon size={14} /> {t("info")}
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        <div className="pt-6 border-t border-gray-300">
-          <p className="text-gray-400 text-xs text-center">{t("disclaimer")}</p>
-        </div>
-      </div>
-    </footer>
   );
 }

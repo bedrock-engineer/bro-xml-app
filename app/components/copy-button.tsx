@@ -1,23 +1,23 @@
-import { usePostHog } from "@posthog/react";
+import { analytics } from "~/util/analytics";
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { useTransition } from "react";
 import { Button } from "react-aria-components";
 
 interface CopyButtonProps {
   value: number | string;
-  label?: string;
+  /** Accessible name, e.g. "Copy BRO ID" */
+  label: string;
   /** Analytics name of what is copied (bro_id, coordinates, ...). */
   field: string;
 }
 
-export function CopyButton({ value, label = "Copy", field }: CopyButtonProps) {
-  const posthog = usePostHog();
+export function CopyButton({ value, label, field }: CopyButtonProps) {
   const [isPending, startTransition] = useTransition();
 
   async function handleCopy() {
     try {
       await navigator.clipboard.writeText(String(value));
-      posthog.capture("value_copied", { field });
+      analytics.capture("value_copied", { field });
       startTransition(async () => {
         await new Promise((resolve) => setTimeout(resolve, 2000));
       });
@@ -32,7 +32,7 @@ export function CopyButton({ value, label = "Copy", field }: CopyButtonProps) {
       onPress={() => {
         handleCopy().catch(console.error);
       }}
-      className="p-1 hover:bg-gray-200 data-pressed:bg-gray-300 data-pressed:text-gray-950 rounded transition-colors"
+      className="hit-area p-1 hover:bg-gray-4 data-pressed:bg-gray-5 data-pressed:text-gray-12 rounded-sm transition-colors"
     >
       {isPending ? <CheckIcon size={12} /> : <CopyIcon size={12} />}
     </Button>

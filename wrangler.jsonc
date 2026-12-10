@@ -14,16 +14,7 @@
 	"vars": {},
 	"observability": {
 		"enabled": true
-	},
-	/**
-	 * KV Namespace for storing feedback
-	 */
-	"kv_namespaces": [
-		{
-			"binding": "FEEDBACK_KV",
-			"id": "7427abb3ecec4650a4ef9d66316f5d09"
-		}
-	]
+	}
 	/**
 	 * Smart Placement
 	 * Docs: https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement

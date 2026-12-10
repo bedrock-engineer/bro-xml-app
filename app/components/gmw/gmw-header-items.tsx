@@ -6,19 +6,19 @@ import {
   getLocation,
   getSurfaceLevel,
   getVerticalDatum,
-} from "../../types/bro-data";
-import type { HeaderItem, HeaderSection } from "../../types/header-types";
+} from "~/types/bro-data";
+import type { HeaderItem, HeaderSection } from "~/types/header-types";
 import {
   codeItem,
   describeCode,
   formatCode,
-  formatDate,
   formatIndication,
   formatMeasure,
-} from "../../util/format";
-import { getLocationItems } from "../../util/location-info";
-import { getRegistrationItems } from "../../util/registration-info";
-import { CardTitle } from "../card";
+} from "~/util/format";
+import { formatDate } from "~/util/format-date";
+import { getLocationItems } from "~/util/location-info";
+import { getRegistrationItems } from "~/util/registration-info";
+import { CardTitle } from "~/components/card";
 import {
   BroIdRow,
   BronhouderRow,
@@ -29,8 +29,8 @@ import {
   LocationDisplay,
   QualityRegimeRow,
   SurfaceLevelRow,
-} from "../compact-header-parts";
-import { HeaderSections } from "../header-section";
+} from "~/components/compact-header-parts";
+import { HeaderSections } from "~/components/header-section";
 
 interface CompactGmwHeaderProps {
   filename: string;
@@ -55,7 +55,7 @@ export function CompactGmwHeader({ filename, data }: CompactGmwHeaderProps) {
         <HeaderRow label={t("wellCode")} value={data.wellCode} />
         {data.removed === true && (
           <>
-            <dt className="text-gray-500">{t("wellRemoved")}</dt>
+            <dt className="text-gray-11">{t("wellRemoved")}</dt>
             <dd className="font-semibold text-red-700">
               {formatIndication(true, t)}
               {data.wellHistory?.wellRemovalDate &&

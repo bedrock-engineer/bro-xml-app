@@ -1,5 +1,6 @@
 import { type Map as MaplibreMap } from "maplibre-gl";
 import { type RefObject, useEffect, useState } from "react";
+import { useSite } from "~/site/use-site";
 import type { BROLocationLayer } from "~/util/bro-id";
 import {
   broTileLayers,
@@ -22,9 +23,16 @@ export function useLayerVisibility(
   mapRef: RefObject<MaplibreMap | null>,
   styleReady: boolean,
 ): LayerVisibilityResult {
+  // The GEF site starts with the BRO registry layers hidden (one toggle
+  // shows them); the BRO site starts with them on.
+  const { showRegistryLayers } = useSite();
   const [visibility, setVisibility] = useState<
     Record<BROLocationLayer, boolean>
-  >({ cpt: true, bhrgt: true, bhrg: true });
+  >({
+    cpt: showRegistryLayers,
+    bhrgt: showRegistryLayers,
+    bhrg: showRegistryLayers,
+  });
 
   useEffect(() => {
     const map = mapRef.current;

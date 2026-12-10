@@ -1,16 +1,16 @@
 import type { ConsistencyLimitsDetermination } from "@bedrock-engineer/bro-xml-parser";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { formatMeasure } from "../../util/format";
-import type { TranslateFunction } from "../../util/plot-config";
+import { formatMeasure } from "~/util/format";
+import type { TranslateFunction } from "~/util/plot-config";
 import {
   codedListRow,
   codedRow,
   measureRow,
   TestConditions,
 } from "./test-conditions";
-import { PlotDownloadButtons } from "../plot-download-buttons";
-import { PlotFigure } from "../plot-figure";
+import { PlotDownloadButtons } from "~/components/plot-download-buttons";
+import { PlotFigure } from "~/components/plot-figure";
 import { buildConsistencyLimitsPlot } from "./consistency-limits-plot";
 
 interface ConsistencyLimitsDisplayProps {
@@ -26,8 +26,8 @@ export function ConsistencyLimitsDisplay({
   const plotRef = useRef<HTMLDivElement>(null);
 
   return (
-    <div className="border border-gray-200 rounded p-4">
-      <h4 className="font-medium mb-3">{t("atterbergLimits")}</h4>
+    <div className="border border-gray-5 rounded-sm p-4">
+      <h4 className="font-medium mbe-3">{t("atterbergLimits")}</h4>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Values table */}
@@ -35,40 +35,40 @@ export function ConsistencyLimitsDisplay({
           <table className="w-full text-sm">
             <tbody>
               {data.liquidLimit !== null && (
-                <tr className="border-b border-gray-100">
+                <tr className="border-be border-gray-4">
                   <th
                     scope="row"
-                    className="py-2 text-left font-normal text-gray-500"
+                    className="py-2 text-start font-normal text-gray-11"
                   >
                     {t("liquidLimit")} (LL)
                   </th>
-                  <td className="py-2 text-right font-mono">
+                  <td className="py-2 text-end font-mono">
                     {formatMeasure(data.liquidLimit, 1)}
                   </td>
                 </tr>
               )}
               {data.plasticLimit !== null && (
-                <tr className="border-b border-gray-100">
+                <tr className="border-be border-gray-4">
                   <th
                     scope="row"
-                    className="py-2 text-left font-normal text-gray-500"
+                    className="py-2 text-start font-normal text-gray-11"
                   >
                     {t("plasticLimit")} (PL)
                   </th>
-                  <td className="py-2 text-right font-mono">
+                  <td className="py-2 text-end font-mono">
                     {formatMeasure(data.plasticLimit, 1)}
                   </td>
                 </tr>
               )}
               {data.plasticityIndex !== null && (
-                <tr className="border-b border-gray-100">
+                <tr className="border-be border-gray-4">
                   <th
                     scope="row"
-                    className="py-2 text-left font-normal text-gray-500"
+                    className="py-2 text-start font-normal text-gray-11"
                   >
                     {t("plasticityIndex")} (PI)
                   </th>
-                  <td className="py-2 text-right font-mono">
+                  <td className="py-2 text-end font-mono">
                     {formatMeasure(data.plasticityIndex, 1)}
                   </td>
                 </tr>

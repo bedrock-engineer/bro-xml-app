@@ -4,10 +4,10 @@ import type {
 } from "@bedrock-engineer/bro-xml-parser";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { formatIndication, formatUom } from "../../util/format";
-import type { TranslateFunction } from "../../util/plot-config";
-import { PlotDownloadButtons } from "../plot-download-buttons";
-import { PlotFigure } from "../plot-figure";
+import { formatIndication, formatUom } from "~/util/format";
+import type { TranslateFunction } from "~/util/plot-config";
+import { PlotDownloadButtons } from "~/components/plot-download-buttons";
+import { PlotFigure } from "~/components/plot-figure";
 import {
   buildSettlementCharacteristicsPlot,
   buildSettlementHeightPlot,
@@ -44,10 +44,10 @@ export function SettlementCharacteristicsDisplay({
   );
 
   return (
-    <div className="border border-gray-200 rounded p-4">
-      <h4 className="font-medium mb-3">{t("settlementCharacteristics")}</h4>
+    <div className="border border-gray-5 rounded-sm p-4">
+      <h4 className="font-medium mbe-3">{t("settlementCharacteristics")}</h4>
 
-      <div className="mb-3 text-sm">
+      <div className="mbe-3 text-sm">
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
           <ConditionRows
             rows={[
@@ -75,7 +75,7 @@ export function SettlementCharacteristicsDisplay({
       />
 
       {/* Legend */}
-      <div className="mt-3 flex gap-4 justify-center text-sm">
+      <div className="mbs-3 flex gap-4 justify-center text-sm">
         <div className="flex items-center gap-2">
           <div aria-hidden="true" className="w-4 h-0.5 bg-blue-600"></div>
           <span>{t("loading")}</span>
@@ -84,7 +84,7 @@ export function SettlementCharacteristicsDisplay({
           <div
             aria-hidden="true"
             className="w-4 h-0.5 bg-red-600"
-            style={{ borderTop: "2px dashed #dc2626" }}
+            style={{ borderBlockStart: "2px dashed oklch(57.7% 0.215 27.3)" }}
           ></div>
           <span>{t("unloading")}</span>
         </div>
@@ -94,8 +94,8 @@ export function SettlementCharacteristicsDisplay({
 
       {/* Per-step consolidation curves (strain or height vs log time) */}
       {hasStrainSeries && (
-        <div className="mt-4">
-          <h5 className="text-sm font-medium mb-2 text-center">
+        <div className="mbs-4">
+          <h5 className="text-sm font-medium mbe-2 text-center">
             {t("settlementTimeCurves")}
           </h5>
           <PlotFigure
@@ -108,8 +108,8 @@ export function SettlementCharacteristicsDisplay({
         </div>
       )}
       {hasHeightSeries && (
-        <div className="mt-4">
-          <h5 className="text-sm font-medium mb-2 text-center">
+        <div className="mbs-4">
+          <h5 className="text-sm font-medium mbe-2 text-center">
             {t("settlementHeightCurves")}
           </h5>
           <PlotFigure
@@ -192,32 +192,32 @@ function StepsTable({ data }: StepsTableProps) {
   const rateUnit = unitOf((step) => step.deformationRate);
 
   return (
-    <div className="overflow-x-auto mb-4">
+    <div className="overflow-x-auto mbe-4">
       <table className="w-full text-sm border-collapse">
         <thead>
-          <tr className="border-b border-gray-300">
+          <tr className="border-be border-gray-6">
             <th
               scope="col"
-              className="py-2 px-2 text-left text-gray-500 font-medium"
+              className="py-2 px-2 text-start text-gray-11 font-medium"
             >
               {t("step")}
             </th>
             <th
               scope="col"
-              className="py-2 px-2 text-right text-gray-500 font-medium"
+              className="py-2 px-2 text-end text-gray-11 font-medium"
             >
               {withUnit("σv", stressUnit)}
             </th>
             <th
               scope="col"
-              className="py-2 px-2 text-right text-gray-500 font-medium"
+              className="py-2 px-2 text-end text-gray-11 font-medium"
             >
               {withUnit("ε (24h)", strainUnit)}
             </th>
             {hasRate && (
               <th
                 scope="col"
-                className="py-2 px-2 text-right text-gray-500 font-medium"
+                className="py-2 px-2 text-end text-gray-11 font-medium"
               >
                 {withUnit(t("deformationRate"), rateUnit)}
               </th>
@@ -225,7 +225,7 @@ function StepsTable({ data }: StepsTableProps) {
             {hasSwell && (
               <th
                 scope="col"
-                className="py-2 px-2 text-right text-gray-500 font-medium"
+                className="py-2 px-2 text-end text-gray-11 font-medium"
               >
                 {t("swellObserved")}
               </th>
@@ -233,7 +233,7 @@ function StepsTable({ data }: StepsTableProps) {
             {hasWet && (
               <th
                 scope="col"
-                className="py-2 px-2 text-right text-gray-500 font-medium"
+                className="py-2 px-2 text-end text-gray-11 font-medium"
               >
                 {t("wetPerformed")}
               </th>
@@ -242,26 +242,26 @@ function StepsTable({ data }: StepsTableProps) {
         </thead>
         <tbody>
           {steps.map((step, index) => (
-            <tr key={index} className="border-b border-gray-100">
+            <tr key={index} className="border-be border-gray-4">
               <td className="py-2 px-2">{step.stepNumber ?? index + 1}</td>
-              <td className="py-2 px-2 text-right font-mono">
+              <td className="py-2 px-2 text-end font-mono">
                 {step.verticalStress?.value ?? "–"}
               </td>
-              <td className="py-2 px-2 text-right font-mono">
+              <td className="py-2 px-2 text-end font-mono">
                 {step.strainPoint24hours?.value.toFixed(2) ?? "–"}
               </td>
               {hasRate && (
-                <td className="py-2 px-2 text-right font-mono">
+                <td className="py-2 px-2 text-end font-mono">
                   {step.deformationRate?.value ?? "–"}
                 </td>
               )}
               {hasSwell && (
-                <td className="py-2 px-2 text-right">
+                <td className="py-2 px-2 text-end">
                   {formatIndication(step.swellObserved, t) ?? "–"}
                 </td>
               )}
               {hasWet && (
-                <td className="py-2 px-2 text-right">
+                <td className="py-2 px-2 text-end">
                   {formatIndication(step.wetPerformed, t) ?? "–"}
                 </td>
               )}

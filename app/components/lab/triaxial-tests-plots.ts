@@ -5,7 +5,7 @@ import {
   createWatermarkMark,
   groupByTest,
   type TranslateFunction,
-} from "../../util/plot-config";
+} from "~/util/plot-config";
 
 interface MohrCircleData {
   sigma3: number; // confining pressure
@@ -192,7 +192,7 @@ export function buildTriaxialStressStrainPlot(
           strokeWidth: 2,
         }),
       ),
-      createWatermarkMark(t("madeWithBedrockBroViewer"), {
+      createWatermarkMark(t("chartWatermark"), {
         frameAnchor: "top-right",
         dx: -5,
         dy: 5,
@@ -405,7 +405,7 @@ export function buildTriaxialMohrCirclesPlot(
           },
         ),
       ),
-      createWatermarkMark(t("madeWithBedrockBroViewer"), {
+      createWatermarkMark(t("chartWatermark"), {
         frameAnchor: "top-right",
         dx: -5,
         dy: 5,
@@ -510,7 +510,7 @@ export function buildStressPathPlot(
           r: 4,
         }),
       ),
-      createWatermarkMark(t("madeWithBedrockBroViewer"), {
+      createWatermarkMark(t("chartWatermark"), {
         frameAnchor: "top-right",
         dx: -5,
         dy: 5,
@@ -579,7 +579,7 @@ export function buildPorePressureStrainPlot(
           strokeWidth: 2,
         }),
       ),
-      createWatermarkMark(t("madeWithBedrockBroViewer"), {
+      createWatermarkMark(t("chartWatermark"), {
         frameAnchor: "top-right",
         dx: -5,
         dy: 5,

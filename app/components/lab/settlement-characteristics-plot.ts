@@ -3,12 +3,12 @@ import type {
   SettlementDeterminationStep,
 } from "@bedrock-engineer/bro-xml-parser";
 import * as Plot from "@observablehq/plot";
-import { formatMeasure } from "../../util/format";
+import { formatMeasure } from "~/util/format";
 import {
   CHART_COLORS,
   createWatermarkMark,
   type TranslateFunction,
-} from "../../util/plot-config";
+} from "~/util/plot-config";
 
 interface CompressionDataPoint {
   stress: number;
@@ -118,7 +118,7 @@ function buildStepTimePlot(
           fontSize: 9,
         });
       }),
-      createWatermarkMark(t("madeWithBedrockBroViewer"), {
+      createWatermarkMark(t("chartWatermark"), {
         frameAnchor: "top-right",
         dx: -5,
         dy: 5,
@@ -223,7 +223,7 @@ export function buildSettlementCharacteristicsPlot(
         fill: "#dc2626",
         r: 5,
       }),
-      createWatermarkMark(t("madeWithBedrockBroViewer"), {
+      createWatermarkMark(t("chartWatermark"), {
         frameAnchor: "top-right",
         dx: -5,
         dy: 5,

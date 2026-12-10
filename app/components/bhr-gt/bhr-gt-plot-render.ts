@@ -2,8 +2,8 @@ import * as Plot from "@observablehq/plot";
 import { max, min } from "d3-array";
 import { scaleBand } from "d3-scale";
 import type { Coded } from "@bedrock-engineer/bro-xml-parser";
-import type { BoreLayer } from "../../types/bro-data";
-import { describeCode, formatCode } from "../../util/format";
+import type { BoreLayer } from "~/types/bro-data";
+import { describeCode, formatCode } from "~/util/format";
 import {
   LAB_TEST_CATEGORIES,
   type LabTestCategory,
@@ -14,13 +14,14 @@ import {
   hiddenXAxisConfig,
   createWatermarkMark,
   filterLayersByPixelHeight,
-} from "../../util/plot-config";
+  groundwaterMarks,
+} from "~/util/plot-config";
 import {
   bhrgtLithology,
   buildSoilBands,
   injectHatchPatterns,
   type SoilBand,
-} from "../../util/bro-lithology";
+} from "~/util/bro-lithology";
 
 /** Minimal shape of i18next's t() used here (dynamic keys, returns a string). */
 export type TranslateFunction = (key: string) => string;
@@ -110,8 +111,6 @@ export function buildBhrgtPlot({
     minDepth,
     maxDepth,
   );
-
-  const hasGroundwater = groundwaterLevel != null;
 
   // Split each layer into proportional soil-composition bands (main soil +
   // admixtures), coloured by soil type with a hatch overlay per band.
@@ -207,36 +206,10 @@ export function buildBhrgtPlot({
             }),
           ]
         : []),
-      // Groundwater level during drilling (dashed line + ▽ marker)
-      ...(hasGroundwater
-        ? [
-            Plot.ruleY([groundwaterLevel], {
-              stroke: "#2563eb",
-              strokeWidth: 1.2,
-              strokeDasharray: "4 3",
-            }),
-            Plot.text([groundwaterLevel], {
-              x: 0,
-              y: (d: number) => d,
-              text: (d: number) =>
-                useNap
-                  ? `▽ ${t("waterLevel")} ${(surfaceNap - d).toFixed(2)} m NAP`
-                  : `▽ ${t("waterLevel")} ${d.toFixed(2)} m`,
-              textAnchor: "start",
-              dx: 3,
-              dy: -3,
-              fill: "#2563eb",
-              fontSize: 9,
-              fontWeight: "bold",
-              // White halo keeps the label legible over the soil bands.
-              stroke: "white",
-              strokeWidth: 2.5,
-              paintOrder: "stroke",
-            }),
-          ]
-        : []),
+      // Groundwater level during drilling
+      ...groundwaterMarks(groundwaterLevel, t, useNap ? surfaceNap : null),
       Plot.frame(),
-      createWatermarkMark(t("madeWithBedrockBroViewer")),
+      createWatermarkMark(t("chartWatermark")),
     ],
   });
 

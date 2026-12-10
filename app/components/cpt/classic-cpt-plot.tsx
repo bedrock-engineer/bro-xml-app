@@ -5,7 +5,7 @@ import { useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { CPTMeasurement } from "@bedrock-engineer/bro-xml-parser";
 import type { ChartColumn, CPTChartRow } from "~/util/chart-axes";
-import { PlotDownloadButtons } from "../plot-download-buttons";
+import { PlotDownloadButtons } from "~/components/plot-download-buttons";
 
 /**
  * Classic all-in-one CPT sounding chart, à la the geotechnical convention used
@@ -43,6 +43,10 @@ const CLASSIC_PARAMS: Array<
   },
 ];
 
+/** Columns the classic chart can draw, for listing their range inputs. */
+export const CLASSIC_KEYS: ReadonlyArray<keyof CPTChartRow> =
+  CLASSIC_PARAMS.map((p) => p.key);
+
 const MARGIN_LEFT = 56;
 const MARGIN_RIGHT = 20;
 /** Vertical space reserved for each stacked x-axis (line + ticks + title). */
@@ -64,9 +68,10 @@ interface ClassicCptPlotProps {
   width?: number;
   height?: number;
   baseFilename: string;
-  /** Use each column's conventional fixed range instead of the data extent,
-   *  so charts of different soundings share the same x-scales. */
-  fixedDomains?: boolean;
+  /** Resolves a column's x-domain (fixed or user-set) in place of the data
+   *  extent, so charts of different soundings share the same x-scales. Only
+   *  the max is used, since every scale starts at 0. */
+  domainFor?: (column: ChartColumn) => [number, number] | undefined;
 }
 
 export function ClassicCptPlot({
@@ -76,7 +81,7 @@ export function ClassicCptPlot({
   width = 460,
   height = 800,
   baseFilename,
-  fixedDomains = false,
+  domainFor,
 }: ClassicCptPlotProps) {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -110,9 +115,8 @@ export function ClassicCptPlot({
 
     const side = parameter.mirror ? top : bottom;
     // Domain [0, 2·max] keeps each curve in roughly one half of the frame;
-    // with fixed domains the column's conventional max replaces the data max.
-    const domainMax =
-      fixedDomains && column.fixedDomain ? column.fixedDomain[1] : maxValue;
+    // with a resolved domain its max replaces the data max.
+    const domainMax = domainFor?.(column)?.[1] ?? maxValue;
     side.push({
       column,
       style: parameter,
@@ -174,9 +178,9 @@ export function ClassicCptPlot({
           role="img"
           aria-label={t("classicCptChart")}
         >
-          {/* With fixed domains the data can exceed the conventional range;
-              clip the curves at the frame instead of drawing past it. */}
-          {fixedDomains && (
+          {/* With resolved domains the data can exceed the range; clip the
+              curves at the frame instead of drawing past it. */}
+          {domainFor && (
             <clipPath id={clipId}>
               <rect
                 x={plotLeft}
@@ -289,7 +293,7 @@ export function ClassicCptPlot({
                 stroke={p.style.color}
                 strokeWidth={1}
                 strokeDasharray={p.style.dash}
-                clipPath={fixedDomains ? `url(#${clipId})` : undefined}
+                clipPath={domainFor ? `url(#${clipId})` : undefined}
               />
             );
           })}
@@ -302,7 +306,7 @@ export function ClassicCptPlot({
             fontSize={8}
             fill="gray"
           >
-            {t("madeWithBedrockBroViewer")}
+            {t("chartWatermark")}
           </text>
         </svg>
       </div>

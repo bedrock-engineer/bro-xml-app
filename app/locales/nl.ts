@@ -1,9 +1,6 @@
 export default {
   translation: {
     // App title and description
-    appTitle: "Geotechniek BRO/XML viewer",
-    appDescription:
-      "Bekijk en analyseer BRO (Basisregistratie Ondergrond) XML bestanden voor CPT sonderingen, BHR-GT boringen, geotechnische boormonsteranalyses (BHR-GT-BMA), BHR-G, GMW grondwatermonitoringputten en GLD grondwaterstandonderzoek in je browser.",
     privacyNote: "Je gegevens verlaten nooit je browser.",
     offlineNote: "Deze app werkt ook offline.",
     installInstructionsDesktop:
@@ -13,15 +10,16 @@ export default {
     installInstructionsAndroid: "Tik op het menu (⋮), dan 'App installeren'.",
 
     // File actions
-    chooseFiles: "Kies BRO XML bestanden",
+    chooseFiles: "Kies BRO XML- of GEF-bestanden",
     dropFilesHere:
-      "Sleep BRO XML bestanden hierheen of selecteer ze op de kaart",
+      "Sleep BRO XML- of GEF-bestanden hierheen, of selecteer BRO onderzoekspunten op de kaart",
     loadSampleFiles: "laad voorbeeldbestanden",
     supportedTypes:
-      "Ondersteunt CPT-, BHR-GT-, BHR-G-, GMW- en GLD-registraties.",
+      "Ondersteunt CPT-, BHR-GT-, BHR-G-, GMW- en GLD-registraties, en GEF-sonderingen, -boringen en -dissipatieproeven.",
     clearAllFiles: "Alle bestanden wissen",
     removeFile: "Bestand verwijderen",
     downloadXmlFile: "BRO XML-bestand downloaden",
+    downloadGefFile: "GEF-bestand downloaden",
     processingFiles: "Bestanden verwerken...",
     or: "of",
 
@@ -33,6 +31,20 @@ export default {
     unknownBROFileType:
       "Onbekend BRO bestandstype. Verwacht CPT, BHR-GT, BHR-G, GMW of GLD XML.",
     invalidXML: "Ongeldig XML bestand",
+    wasmUnsupported:
+      "Het inlezen van GEF-bestanden vereist WebAssembly, wat deze browser niet ondersteunt. Werk je browser bij, of gebruik de nieuwste Safari, Chrome, Firefox of Edge.",
+    missingZidHeader:
+      "Bestand '{{filename}}' mist ZID header (hoogtestelsel). Standaard ingesteld op 'Normaal Amsterdams Peil'. Dit kan de hoogte berekeningen en verticale positionering van metingen beïnvloeden.",
+    unknownHeightSystem:
+      "Bestand '{{filename}}' bevat onbekende hoogtestelsel code \"{{heightCode}}\". Standaard ingesteld op 'Normaal Amsterdams Peil'. Dit kan leiden tot onjuiste hoogte berekeningen.",
+    zidWithoutHeight:
+      "Bestand '{{filename}}' heeft een ZID header zonder hoogtewaarde. Maaiveldniveau standaard ingesteld op 0m. Dit beïnvloedt diepte-naar-hoogte conversies en kan leiden tot onjuiste maaiveldmetingen.",
+    missingXyidHeader:
+      "Bestand '{{filename}}' mist XYID header (coördinaat informatie). Locatie is onbekend, kan niet op de kaart weergeven of converteren naar WGS84.",
+    missingColumnInfoQuantity:
+      "Bestand '{{filename}}' heeft {{count}} COLUMNINFO {{entry}} die het quantity nummer missen (4e element volgens GEF spec). Standaard ingesteld op quantity 0 (onbekend). Dit kan ervoor zorgen dat data kolommen verkeerd worden geïnterpreteerd of niet correct worden weergegeven.",
+    missingColumnInfoQuantity_entry: "item",
+    missingColumnInfoQuantity_entry_plural: "items",
     schemaVersionMismatch:
       "Schema versie mismatch: verwacht {{expected}}, gevonden {{found}}",
     unknownNamespace: "Onbekende namespace: {{namespace}}",
@@ -71,9 +83,14 @@ export default {
     boreholeCompleted: "Boorgat voltooid",
     classificationStandard: "Classificatiestandaard",
     dataType: "Gegevenstype",
+    projectId: "Project ID",
+    startDate: "Startdatum",
     geologicalBorehole: "Geologische boring (BHR-G)",
     geotechnicalBorehole: "Geotechnische boring (BHR-GT)",
     conePenetrationTest: "Sondering (CPT)",
+    gefConePenetrationTest: "Sondering (GEF-CPT)",
+    gefBorehole: "Boring (GEF-BORE)",
+    gefDissipationTest: "Dissipatieproef (GEF-DISS)",
 
     // Location info
     deliveredLocation: "Aangeleverde locatie",
@@ -518,13 +535,16 @@ export default {
     axisRanges: "Asbereik",
     fixedDomains: "Vaste as",
     autoDomains: "Automatische as",
+    customDomains: "Aangepaste as",
+    rangeMin: "min",
+    rangeMax: "max",
     legend: "Legenda",
     labTestSamples: "Laboratoriummonsters",
     depthM: "Diepte (m)",
     downloadSvg: "Download SVG",
     downloadPng: "Download PNG",
     selectDownloadFormat: "Kies downloadformaat",
-    madeWithBedrockBroViewer: "Gemaakt met Bedrock BRO/XML viewer",
+    chartWatermark: "Gemaakt met Bedrock.engineer",
 
     // CPT measurement column names
     cptColumn: {
@@ -557,6 +577,23 @@ export default {
     },
 
     // Lab test types
+    determinationType: {
+      waterContentDetermination: "Watergehalte",
+      organicMatterContentDetermination: "Organische stof",
+      carbonateContentDetermination: "Kalkgehalte",
+      volumetricMassDensityDetermination: "Volumieke massa",
+      volumetricMassDensityOfSolidsDetermination: "Volumieke massa vaste delen",
+      particleSizeDistributionDetermination: "Korrelgrootte",
+      consistencyLimitsDetermination: "Atterberg grenzen",
+      settlementCharacteristicsDetermination: "Zetting",
+      saturatedPermeabilityDetermination: "Doorlatendheid",
+      shearStressChangeDuringLoadingDetermination: "Triaxiaal",
+      maximumUndrainedShearStrengthDetermination:
+        "Ongedraineerde schuifsterkte",
+      shearStressChangeDuringHorizontalDeformationDetermination:
+        "Directe schuif",
+    },
+    loadedFiles: "Geladen bestanden",
     labTestType: {
       basic: "Basis (water, dichtheid)",
       particleSize: "Korrelgrootte",
@@ -625,10 +662,20 @@ export default {
     broErrorRetry: "Opnieuw proberen",
     broErrorBackToApp: "Terug naar de app",
 
-    mapBasemapLabel: "Ondergrond",
+    mapBasemapLabel: "Achtergrondkaart",
     mapBasemapTopo: "Topografie (BRT)",
     mapBasemapAerial: "Luchtfoto",
     mapBasemapOsm: "OpenStreetMap",
+    mapBasemapTopoGray: "Topografie grijs (BRT)",
+    mapBasemapGrb: "GRB (Vlaanderen)",
+    mapLayersButton: "Kaartlagen",
+    mapOverlaysLabel: "Extra lagen",
+    mapOverlayAhn: "Hoogte (AHN)",
+    mapOverlayBgt: "Grootschalige topografie (BGT)",
+    mapOverlayBag: "Gebouwen (BAG)",
+    mapOverlayKadaster: "Kadastrale percelen",
+    mapLegendAhnTitle: "Maaiveldhoogte (m NAP)",
+    mapOverlayZoomIn: "zoom in",
 
     // File table columns
     filename: "Bestandsnaam",
@@ -637,7 +684,7 @@ export default {
 
     // Empty state
     uploadBroFile:
-      "Upload een BRO XML-bestand of kies een onderzoek op de kaart om te beginnen",
+      "Upload een BRO XML- of GEF-bestand, of kies een onderzoek op de kaart, om te beginnen",
 
     // Download
     downloadLocationsGeoJson: "Download locaties als GeoJSON",
@@ -645,32 +692,102 @@ export default {
     // Footer
     about: "Over",
     contact: "Contact",
+    explore: "Ontdek",
+    language: "Taal",
+    siteNavigation: "Sitenavigatie",
     feedbackOrRequests: "Bugs, feedback of verzoeken?",
     needSimilarApp:
       "Heb je een vergelijkbare app nodig voor je geotechnische BRO data of workflow?",
     contactUs: "Neem contact op",
 
     // Empty state CTA
-    freeToolByBedrock: "Gratis tool van",
-    weBuild: "Wij bouwen:",
+    emptyStateTagline:
+      "Bedrock.engineer is een softwarestudio voor ondergronddata.",
+    emptyStateBullet1:
+      "3D-webviewers voor boringen, sonderingen en ondergrondmodellen",
+    emptyStateBullet2:
+      "Geotechnische data in BIM en CAD (Civil 3D, Revit, Rhino)",
+    emptyStateBullet3: "Python-automatisering voor BRO-data en rapportage",
+    emptyStateBullet4: "Open standaarden, zodat je data van jou blijft",
+    emptyStateServices: "Wat we bouwen",
+    emptyStateDemos: "Bekijk demo's",
     customWebApps:
       "Webapps op maat voor BRO/XML dataverwerking en visualisatie",
-    broXmlPdfReports: "Geautomatiseerde PDF-rapportage vanuit BRO/XML",
     pythonAutomation:
       "Python scripts voor geautomatiseerde BRO data-extractie, analyse en rapportage",
     bimCadIntegrations:
       "Geotechnische data-integratie in BIM software zoals Civil3D, Revit, Rhino3D, en Grasshopper",
-    emptyStateContact: "Geïnteresseerd?",
+    emptyStateContact: "Neem contact op",
 
     // Disclaimer
     disclaimer:
       "Deze tool is bedoeld voor informatieve doeleinden. Alle geotechnische gegevens dienen te worden geverifieerd door een bevoegd geotechnisch specialist. Aan het gebruik kunnen geen rechten worden ontleend.",
 
+    // GEF files
+    specimen: "Monster",
+    specimensCount_one: "{{count}} monster",
+    specimensCount_other: "{{count}} monsters",
+    code: "Code",
+    dateTime: "Datum/tijd",
+    diameterSampleMm: "Ø monster (mm)",
+    diameterApparatusMm: "Ø apparaat (mm)",
+    sampleCondition: "Toestand",
+    apparatusType: "Apparaat",
+    wallMethod: "Wand/methode",
+    parentCpt: "Bijbehorende sondering",
+    dissipationDepth: "Testdiepte",
+    placeName: "Plaats",
+    drillingCompany: "Boorbedrijf",
+    downloadCsv: "Download CSV",
+    projectInformation: "Projectinformatie",
+    testInformation: "Testinformatie",
+    coordinatesLocation: "Coördinaten en locatie",
+    equipmentCapabilities: "Apparatuur en mogelijkheden",
+    testConditionsRemarks: "Testcondities en opmerkingen",
+    dataProcessing: "Gegevensverwerking",
+    calculationsFormulas: "Berekeningen en formules",
+    comments: "Opmerkingen",
+    comment: "Opmerking",
+    dataStructure: "Gegevensstructuur",
+    calibrationData: "Kalibratiegegevens",
+    extension: "Extensie",
+    extensionType: "Extensietype",
+    childGefFiles: "Gekoppelde GEF-bestanden",
+    childGefFilesCount_one: "{{count}} gekoppeld bestand",
+    childGefFilesCount_other: "{{count}} gekoppelde bestanden",
+    dissipationTestsNotLoaded_one:
+      "{{count}} gekoppelde dissipatieproef is niet geladen ({{references}}). Voeg het GEF-bestand toe om hem hier te zien.",
+    dissipationTestsNotLoaded_other:
+      "{{count}} gekoppelde dissipatieproeven zijn niet geladen ({{references}}). Voeg de GEF-bestanden toe om ze hier te zien.",
+    reference: "Referentie",
+    fileMetadata: "Bestandsmetadata",
+    testId: "Test-ID",
+    startTime: "Starttijd",
+    address: "Adres",
+    country: "Land",
+    countryNetherlands: "Nederland",
+    countryBelgium: "België",
+    countryGermany: "Duitsland",
+    coordinateSystem: "Coördinatenstelsel",
+    xCoordinate: "X-coördinaat",
+    yCoordinate: "Y-coördinaat",
+    heightSystem: "Hoogtestelsel",
+    numberOfColumns: "Aantal kolommen",
+    numberOfScans: "Aantal scans",
+    dataFormat: "Gegevensformaat",
+    dataColumns: "Gegevenskolommen",
+    gefVersion: "GEF-versie",
+    reportCode: "Rapportcode",
+    measurementCode: "Meetcode",
+    fileDate: "Bestandsdatum",
+    fileOwner: "Bestandseigenaar",
+    operatingSystem: "Besturingssysteem",
+
     // Info page
-    infoPageTitle: "Over BRO XML Viewer",
-    whatIsBroViewer: "Wat is BRO XML Viewer?",
+    infoPageTitle: "Over {{siteName}}",
+    supportedDataTitle: "Ondersteunde gegevens",
     whatIsBroViewerDescription:
-      "BRO XML Viewer is een gratis tool om geotechnische en geologische gegevens uit de Basisregistratie Ondergrond (BRO) te bekijken en analyseren. Ondersteund worden:",
+      "{{siteName}} is een gratis tool om geotechnische en geologische gegevens uit GEF-bestanden en de Basisregistratie Ondergrond (BRO) te bekijken en analyseren.",
     featureCpt:
       "CPT (sonderingen) met interactieve grafieken, inclusief dissipatietests",
     featureBhrGt:
@@ -680,6 +797,8 @@ export default {
       "GMW (Grondwatermonitoringput) gegevens met een putschema van de monitoringbuizen",
     featureGld:
       "GLD (Grondwaterstandonderzoek) met een interactieve grondwaterstand-tijdreeksgrafiek",
+    featureGef:
+      "GEF-bestanden: sonderingen met voorontgraving, boorstaten (NEN 5104) met monsters en dissipatieproeven, met CSV-export",
     featureLab:
       "Geotechnische boormonsteranalyses (BHR-GT-BMA) inclusief Atterberg grenzen, triaxiaalproeven en meer",
     loadDataTitle: "Twee manieren om gegevens te laden",
@@ -706,54 +825,34 @@ export default {
       "We gebruiken PostHog voor anonieme gebruiksstatistieken en foutrapportage. Cookies worden alleen geplaatst als je die accepteert in de cookiebanner; anders wordt er niets op je apparaat opgeslagen",
     privacyBullet2: "Kan geinstalleerd worden en offline gebruikt worden",
     aboutBro: "Wat is de BRO?",
+    bro: "De BRO",
     aboutBroDescription:
-      "De Basisregistratie Ondergrond (BRO) is het Nederlandse nationale register voor ondergrondgegevens. Het bevat geotechnische en geologische gegevens van grondonderzoeken, een waardevolle bron voor bouw-, infrastructuur- en milieuprojecten in Nederland.",
+      "is het Nederlandse nationale register voor ondergrondgegevens. Het bevat geotechnische en geologische gegevens van grondonderzoeken, een waardevolle bron voor bouw-, infrastructuur- en milieuprojecten in Nederland.",
     visitBroLoket: "Bezoek BRO Loket",
     getBroXmlTitle: "Hoe kom je aan BRO XML-bestanden?",
     getBroXmlLoket:
       "Zoek objecten op in het BRO Loket en download ze als XML. De viewer leest die bestanden ongewijzigd in.",
     getBroXmlDirect:
       "Of sla het downloaden over: plak een BRO-ID in het zoekveld op de kaart, of open het via de URL, en de viewer haalt het object zelf op.",
+    aboutGef: "Wat is GEF?",
+    aboutGefDescription:
+      "Het Geotechnical Exchange Format (GEF) is een verouderd tekstformaat voor sonderingen, boorstaten en labproeven. Het bestond al voor de BRO en is nog steeds het formaat waarin veel Nederlandse aannemers en laboratoria hun gegevens aanleveren. Sleep een GEF-bestand op de viewer en hij leest het in.",
+    readAboutGefCpt: "GEF-CPT: het formaat voor sonderingen",
+    readAboutGefBore: "GEF-BORE: het formaat voor boorstaten",
     aboutBedrock: "Over Bedrock.engineer",
     aboutBedrockDescription:
-      "Bedrock.engineer bouwt tools en software voor geotechnisch ingenieurs. Wij zijn gespecialiseerd in:",
+      "Bedrock.engineer is een softwarestudio voor ondergronddata.. Wij zijn gespecialiseerd in:",
     backToViewer: "Terug naar viewer",
-    giveFeedback: "Geef feedback",
 
-    // Feedback page
-    feedbackTitle: "Help ons verbeteren",
-    feedbackSubtitle:
-      "Jouw feedback helpt ons betere tools te bouwen voor geotechnische professionals.",
-    feedbackQ1: "Wat gebruik je momenteel om BRO-bestanden te bekijken?",
-    feedbackQ1Placeholder: "bijv. BRO Loket, eigen scripts...",
-    feedbackQ2: "Wat zou deze tool nuttiger maken voor je werk?",
-    feedbackQ2Placeholder:
-      "bijv. exportopties, extra gegevenstypes, integraties...",
-    feedbackQ3:
-      "Zou je geïnteresseerd zijn in maatwerktools voor het werken met BRO-gegevens?",
-    feedbackQ3Yes: "Ja, ik wil graag meer weten",
-    feedbackQ3Maybe: "Misschien, afhankelijk van de oplossing",
-    feedbackQ3No: "Nee, deze gratis tool is voldoende",
-    feedbackEmail: "E-mailadres (optioneel)",
-    feedbackEmailPlaceholder: "jouw@email.nl",
-    feedbackEmailNote:
-      "Alleen als je wilt dat we contact met je opnemen over maatwerkoplossingen.",
-    feedbackAdditional: "Nog iets anders dat je wilt delen?",
-    feedbackAdditionalPlaceholder: "Andere feedback, feature requests, bugs...",
-    feedbackSubmit: "Verstuur feedback",
-    feedbackSubmitting: "Versturen...",
-    feedbackThankYou: "Bedankt",
-    feedbackThankYouMessage: "We waarderen je feedback.",
     cancel: "Annuleren",
 
     // Navigation
     info: "Info",
-    feedback: "Feedback",
 
     // Cookie consent banner
     cookieBannerLabel: "Cookietoestemming",
     cookieBannerText:
-      "Mogen we cookies gebruiken voor anonieme gebruiksstatistieken? Dit helpt de BRO Viewer te verbeteren.",
+      "Mogen we cookies gebruiken voor anonieme gebruiksstatistieken? Dit helpt ons de app te verbeteren.",
     cookieBannerAccept: "Accepteren",
     cookieBannerDecline: "Weigeren",
 

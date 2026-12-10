@@ -5,26 +5,31 @@ import {
   getCoordSystemName,
   normalizeEpsg,
   useToWgs84,
-} from "../util/coordinates";
-import { bronhouderNames } from "../util/bronhouders-data";
-import { formatDate, formatMeasure } from "../util/format";
+} from "~/util/coordinates";
+import { bronhouderNames } from "~/util/bronhouders-data";
+import { formatMeasure } from "~/util/format";
+import { formatDate } from "~/util/format-date";
 import { CopyButton } from "./copy-button";
 
 interface CompactHeaderWrapperProps {
   testId: string | null;
   children: ReactNode;
+  /** Buttons below the summary, e.g. data downloads */
+  actions?: ReactNode;
 }
 
 export function CompactHeaderWrapper({
   testId,
   children,
+  actions,
 }: CompactHeaderWrapperProps) {
   const { t } = useTranslation();
 
   return (
-    <div className="bg-white border border-gray-300 rounded-sm p-4 mb-6">
-      <div className="font-bold text-lg text-gray-900 flex items-center gap-1 mb-3">
-        {testId ?? t("unknownTest")}
+    <div className="bg-gray-1 border border-gray-5 rounded-sm p-4 mbe-6">
+      {/* The object's name heads the detail column; card titles are h3 */}
+      <div className="flex items-center gap-1 mbe-3">
+        <h2 className="heading-4">{testId ?? t("unknownTest")}</h2>
         {testId && (
           <CopyButton value={testId} label={t("copyTestId")} field="test_id" />
         )}
@@ -32,6 +37,7 @@ export function CompactHeaderWrapper({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 text-sm">
         {children}
       </div>
+      {actions && <div className="flex flex-wrap gap-2 mbs-4">{actions}</div>}
     </div>
   );
 }
@@ -70,7 +76,7 @@ export function HeaderRow({
 
   return (
     <>
-      <dt className="text-gray-500">{label}</dt>
+      <dt className="text-gray-11">{label}</dt>
       <dd className={copyable ? "flex items-center gap-1" : undefined}>
         {value}
         {copyable && (
@@ -96,7 +102,7 @@ export function FilenameRow({ filename }: FilenameRowProps) {
   const { t } = useTranslation();
   return (
     <>
-      <dt className="text-gray-500">{t("filename")}</dt>
+      <dt className="text-gray-11">{t("filename")}</dt>
       <dd className="font-medium break-all">{filename}</dd>
     </>
   );
@@ -118,7 +124,7 @@ export function BroIdRow({ broId }: BroIdRowProps) {
 
   return (
     <>
-      <dt className="text-gray-500">BRO ID</dt>
+      <dt className="text-gray-11">BRO ID</dt>
       <dd className="flex items-center gap-1">
         {broId}
         <CopyButton value={broId} label={t("copyBroId")} field="bro_id" />
@@ -140,7 +146,7 @@ export function QualityRegimeRow({ qualityRegime }: QualityRegimeRowProps) {
 
   return (
     <>
-      <dt className="text-gray-500">{t("qualityRegime")}</dt>
+      <dt className="text-gray-11">{t("qualityRegime")}</dt>
       <dd>{qualityRegime}</dd>
     </>
   );
@@ -161,11 +167,11 @@ function KvkPartyRow({ label, kvkNumber }: KvkPartyRowProps) {
 
   return (
     <>
-      <dt className="text-gray-500">{label}</dt>
+      <dt className="text-gray-11">{label}</dt>
       <dd>
         {name ?? kvkNumber}
         {name && (
-          <span className="text-gray-400 text-sm"> (KvK {kvkNumber})</span>
+          <span className="text-gray-9 text-sm"> (KvK {kvkNumber})</span>
         )}
       </dd>
     </>
@@ -199,7 +205,7 @@ export function ReportDateRow({ date }: ReportDateRowProps) {
 
   return (
     <>
-      <dt className="text-gray-500">{t("reportDate")}</dt>
+      <dt className="text-gray-11">{t("reportDate")}</dt>
       <dd>{formatDate(date)}</dd>
     </>
   );
@@ -226,11 +232,11 @@ export function LocationDisplay({ location }: LocationDisplayProps) {
 
   return (
     <>
-      <dt className="text-gray-500">{t("locationLabel")}</dt>
+      <dt className="text-gray-11">{t("locationLabel")}</dt>
       <dd>
         <div>
           <span className="font-semibold">{coordSystem}</span>
-          <span className="text-gray-400 text-sm"> (EPSG:{epsgCode})</span>
+          <span className="text-gray-9 text-sm"> (EPSG:{epsgCode})</span>
         </div>
         <div className="flex items-center gap-1">
           {originalCoords}
@@ -243,9 +249,9 @@ export function LocationDisplay({ location }: LocationDisplayProps) {
 
         {wgs84 && (
           <>
-            <div className="mt-2">
+            <div className="mbs-2">
               <span className="font-semibold">WGS84</span>
-              <span className="text-gray-400 text-sm"> (EPSG:4326)</span>
+              <span className="text-gray-9 text-sm"> (EPSG:4326)</span>
             </div>
             <div className="flex items-center gap-1">
               {wgs84.lat.toFixed(6)}, {wgs84.lon.toFixed(6)}
@@ -276,7 +282,7 @@ export function SurfaceLevelRow({ offset, datum }: SurfaceLevelRowProps) {
 
   return (
     <>
-      <dt className="text-gray-500">{t("surfaceLevel")}</dt>
+      <dt className="text-gray-11">{t("surfaceLevel")}</dt>
       <dd>
         {formatMeasure(offset, 2)} {datum?.toLocaleUpperCase() ?? ""}
       </dd>
@@ -297,7 +303,7 @@ export function WaterLevelRow({ level }: WaterLevelRowProps) {
 
   return (
     <>
-      <dt className="text-gray-500">{t("waterLevel")}</dt>
+      <dt className="text-gray-11">{t("waterLevel")}</dt>
       <dd className="flex items-center gap-1">
         {formatMeasure(level, 2)}
         <CopyButton
@@ -322,7 +328,7 @@ export function DepthRow({ label, depth }: DepthRowProps) {
 
   return (
     <>
-      <dt className="text-gray-500">{label}</dt>
+      <dt className="text-gray-11">{label}</dt>
       <dd>{formatMeasure(depth, 2)}</dd>
     </>
   );

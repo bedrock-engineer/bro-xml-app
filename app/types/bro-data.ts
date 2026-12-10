@@ -9,6 +9,13 @@ import type {
   Measure,
   ParseMeta,
 } from "@bedrock-engineer/bro-xml-parser";
+import {
+  type GefCPTFile,
+  type GefFile,
+  getGefFinalDepth,
+  getGefLocation,
+  getGefSurfaceLevel,
+} from "./gef";
 
 /**
  * bro-xml-parser 0.6.0 parses an absent optional element to `null` (e.g. a
@@ -47,14 +54,62 @@ export type { CPTMeasurement } from "@bedrock-engineer/bro-xml-parser";
 export type GMWMonitoringTube = GMWData["monitoringTube"][number];
 /** One groundwater level observation series of a GLD registration. */
 export type GLDObservation = GLDData["observation"][number];
-/** One `{time, value, unit, qualifier}` point of a GLD observation series. */
-export type GLDObservationPoint = GLDObservation["points"][number];
 
 /**
  * BRO data types this app can display.
  */
 export type BROData = CPTData | BHRGTData | BHRGData | GMWData | GLDData;
 export type BROFileType = "CPT" | "BHR-GT" | "BHR-G" | "GMW" | "GLD";
+/** Every object type the app shows: the BRO types plus GEF boreholes and
+ *  dissipation tests (GEF CPTs are "CPT") */
+export type FileType = BROFileType | "BORE" | "DISS";
+
+/**
+ * Everything the app can load: BRO objects (XML upload or registry) and GEF
+ * files. GEF CPTs share the CPT views; helpers below dispatch on the format so
+ * callers rarely need to.
+ */
+export type LoadedData = BROData | GefFile;
+export type DataFormat = "BRO" | "GEF";
+
+const GEF_DATA_TYPES = new Set(["GEF-CPT", "GEF-BORE", "GEF-DISS"]);
+
+/** Narrow to any GEF file */
+export function isGefFile(data: LoadedData): data is GefFile {
+  return "dataType" in data && GEF_DATA_TYPES.has(data.dataType);
+}
+
+/** Narrow to a GEF-file CPT */
+function isGefCPTData(data: LoadedData): data is GefCPTFile {
+  return "dataType" in data && data.dataType === "GEF-CPT";
+}
+
+export function getFormat(data: LoadedData): DataFormat {
+  return isGefFile(data) ? "GEF" : "BRO";
+}
+
+/** BRO ID of a registry object; null for GEF files and unregistered XML */
+export function getBroId(data: LoadedData): string | null {
+  return isGefFile(data) ? null : (data.broId ?? null);
+}
+
+/** BRO quality regime; GEF files have none */
+export function getQualityRegime(data: LoadedData): string | null {
+  return isGefFile(data) ? null : (data.qualityRegime ?? null);
+}
+
+/**
+ * Report date (BRO research report date, GEF start date), as an ISO date or
+ * datetime string.
+ */
+export function getReportDate(data: LoadedData): string | null {
+  if (isGefFile(data)) {
+    return data.gef.processed.startDate ?? null;
+  }
+  return "researchReportDate" in data
+    ? (data.researchReportDate ?? null)
+    : null;
+}
 
 /**
  * Parse BRO XML into one of the data types the app can display.
@@ -81,50 +136,67 @@ export async function parseBRO(xml: string): Promise<BROData> {
 /**
  * Type guard for CPT data
  */
-export function isCPTData(data: { meta: ParseMeta }): data is CPTData {
-  return data.meta.dataType === "CPT";
+export function isCPTData(data: LoadedData): data is CPTData {
+  return "meta" in data && data.meta.dataType === "CPT";
 }
 
 /**
  * Type guard for BHR-GT (geotechnical borehole) data
  */
-export function isBHRGTData(data: { meta: ParseMeta }): data is BHRGTData {
-  return data.meta.dataType === "BHR-GT";
+export function isBHRGTData(data: LoadedData): data is BHRGTData {
+  return "meta" in data && data.meta.dataType === "BHR-GT";
 }
 
 /**
  * Type guard for BHR-G (geological borehole) data
  */
-export function isBHRGData(data: { meta: ParseMeta }): data is BHRGData {
-  return data.meta.dataType === "BHR-G";
+export function isBHRGData(data: LoadedData): data is BHRGData {
+  return "meta" in data && data.meta.dataType === "BHR-G";
 }
 
 /**
  * Type guard for GMW (groundwater monitoring well) data
  */
-export function isGMWData(data: { meta: ParseMeta }): data is GMWData {
-  return data.meta.dataType === "GMW";
+export function isGMWData(data: LoadedData): data is GMWData {
+  return "meta" in data && data.meta.dataType === "GMW";
 }
 
 /**
  * Type guard for GLD (groundwater level research) data
  */
-export function isGLDData(data: { meta: ParseMeta }): data is GLDData {
-  return data.meta.dataType === "GLD";
+export function isGLDData(data: LoadedData): data is GLDData {
+  return "meta" in data && data.meta.dataType === "GLD";
 }
 
 /**
  * The data type, narrowed to the types the app displays
  */
-export function getFileType(data: BROData): BROFileType {
-  return data.meta.dataType;
+export function getFileType(data: LoadedData): FileType {
+  if (!isGefFile(data)) {
+    return data.meta.dataType;
+  }
+  switch (data.dataType) {
+    case "GEF-CPT": {
+      return "CPT";
+    }
+    case "GEF-BORE": {
+      return "BORE";
+    }
+    case "GEF-DISS": {
+      return "DISS";
+    }
+  }
 }
 
 /**
  * Get the final depth from any BRO data type, with the unit the XML declares.
  * GMW and GLD have no single survey depth, so they return null.
  */
-export function getFinalDepth(data: BROData): Measure | null {
+export function getFinalDepth(data: LoadedData): Measure | null {
+  if (isGefFile(data)) {
+    const depth = getGefFinalDepth(data);
+    return depth === null ? null : { value: depth, uom: "m" };
+  }
   if (isCPTData(data)) {
     return data.conePenetrometerSurvey?.trajectory?.finalDepth ?? null;
   }
@@ -138,7 +210,10 @@ export function getFinalDepth(data: BROData): Measure | null {
  * Delivered location, falling back to the standardized (ETRS89) location.
  * GLD has no location of its own (it references a GMW well), so returns null.
  */
-export function getLocation(data: BROData): Location | null {
+export function getLocation(data: LoadedData): Location | null {
+  if (isGefFile(data)) {
+    return getGefLocation(data);
+  }
   if ("deliveredLocation" in data) {
     return (
       data.deliveredLocation?.location ??
@@ -156,7 +231,11 @@ export function getLocation(data: BROData): Location | null {
  * local reference point's offset (often 0, coinciding with NAP), not the ground
  * level. For CPT/BHR the delivered vertical `offset` is the surface level.
  */
-export function getSurfaceLevel(data: BROData): Measure | null {
+export function getSurfaceLevel(data: LoadedData): Measure | null {
+  if (isGefFile(data)) {
+    const level = getGefSurfaceLevel(data);
+    return level === null ? null : { value: level.value, uom: "m" };
+  }
   if (isGMWData(data)) {
     return (
       data.deliveredVerticalPosition?.groundLevelPosition ??
@@ -173,17 +252,31 @@ export function getSurfaceLevel(data: BROData): Measure | null {
 /**
  * Vertical datum code (e.g. "NAP")
  */
-export function getVerticalDatum(data: BROData): string | null {
+export function getVerticalDatum(data: LoadedData): string | null {
+  if (isGefFile(data)) {
+    return getGefSurfaceLevel(data)?.datum ?? null;
+  }
   if ("deliveredVerticalPosition" in data) {
     return data.deliveredVerticalPosition?.verticalDatum?.code ?? null;
   }
   return null;
 }
 
+/** A CPT from either source: BRO XML or a GEF file */
+export type AnyCPTData = CPTData | GefCPTFile;
+
+/** True for a CPT from either source */
+export function isAnyCPTData(data: LoadedData): data is AnyCPTData {
+  return isCPTData(data) || isGefCPTData(data);
+}
+
 /**
  * CPT measurement rows
  */
-export function getMeasurements(data: CPTData): Array<CPTMeasurement> {
+export function getMeasurements(data: AnyCPTData): Array<CPTMeasurement> {
+  if (isGefCPTData(data)) {
+    return data.measurements;
+  }
   return (
     data.conePenetrometerSurvey?.conePenetrationTest?.measurements ??
     NO_MEASUREMENTS
@@ -205,20 +298,32 @@ type DissipationTest = NonNullable<
 
 const NO_DISSIPATION_TESTS: Array<DissipationTest> = [];
 
+/** A layer removed before the CPT (voorontgraving), from BRO XML or GEF */
+export interface RemovedLayer {
+  sequenceNumber: number | null;
+  upperBoundary: number;
+  lowerBoundary: number;
+  description: string | null;
+}
+
 /**
- * Layers removed before the CPT was performed (voorontgraving)
+ * Layers removed before the CPT was performed (voorontgraving): the BRO
+ * removed layers, or a GEF file's pre-excavation layers
  */
-export function getRemovedLayers(data: CPTData): Array<RemovedLayer> {
+export function getRemovedLayers(data: AnyCPTData): Array<RemovedLayer> {
   return memoize(removedLayerCache, data, () =>
-    unwrapBoundaries(data.additionalInvestigation?.removedLayer ?? []),
+    isGefCPTData(data)
+      ? data.gef.processed.preExcavationLayers.map((layer, index) => ({
+          sequenceNumber: index + 1,
+          upperBoundary: layer.depthTop,
+          lowerBoundary: layer.depthBottom,
+          description: layer.description,
+        }))
+      : unwrapBoundaries(data.additionalInvestigation?.removedLayer ?? []),
   );
 }
 
-const removedLayerCache = new WeakMap<CPTData, Array<RemovedLayer>>();
-
-export type RemovedLayer = BoundedLayer<
-  NonNullable<CPTData["additionalInvestigation"]>["removedLayer"][number]
->;
+const removedLayerCache = new WeakMap<AnyCPTData, Array<RemovedLayer>>();
 
 /**
  * One descriptive log (the first by default). A borehole can carry several

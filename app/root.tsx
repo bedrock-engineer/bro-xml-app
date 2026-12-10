@@ -10,6 +10,7 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useRouteLoaderData,
 } from "react-router";
 import {
   getLocale,
@@ -18,57 +19,46 @@ import {
 } from "~/middleware/i18next";
 import { CookieBanner } from "~/components/cookie-banner";
 import { posthogMiddleware } from "~/middleware/posthog";
+import {
+  type Locale,
+  type SiteConfig,
+  siteIdForHost,
+  SITES,
+} from "~/site/site-config";
 import { useNonce } from "~/util/nonce";
 import type { Route } from "./+types/root";
 import "./app.css";
 
 export const middleware = [posthogMiddleware, i18nextMiddleware];
 
-export async function loader({ context }: Route.LoaderArgs) {
-  const locale = getLocale(context);
+export async function loader({ request, context }: Route.LoaderArgs) {
+  // Detection only yields a supported language; this narrows the type
+  const locale: Locale = getLocale(context) === "en" ? "en" : "nl";
+  const siteId = siteIdForHost(new URL(request.url).hostname);
   return data(
-    { locale },
+    { locale, siteId },
     { headers: { "Set-Cookie": await localeCookie.serialize(locale) } },
   );
 }
 
 export const links: Route.LinksFunction = () => {
   return [
-    { rel: "preconnect", href: "https://fonts.googleapis.com" },
-    {
-      rel: "preconnect",
-      href: "https://fonts.gstatic.com",
-      crossOrigin: "anonymous" as const,
-    },
-    {
-      href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&display=swap",
-      rel: "stylesheet",
-    },
-    {
-      href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500&display=swap",
-      rel: "stylesheet",
-    },
     { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
     { rel: "icon", href: "/favicon-512x512.png", sizes: "512x512" },
     { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-    // Other icons
     { rel: "apple-touch-icon", href: "/favicon-180x180.png" },
-    {
-      rel: "manifest",
-      href: `${import.meta.env.BASE_URL}manifest.nl.json`,
-    },
-    { rel: "canonical", href: "https://bro.bedrock.engineer/" },
+    // Per site and language; served by routes/manifest.ts
+    { rel: "manifest", href: "/manifest.webmanifest" },
   ];
 };
 
-interface LayoutProps {
-  children: React.ReactNode;
-  loaderData?: Route.ComponentProps["loaderData"];
-}
-
-export function Layout({ children, loaderData }: LayoutProps) {
+export function Layout({ children }: { children: React.ReactNode }) {
   const { i18n } = useTranslation();
+  // Layout gets no loaderData prop; it is also rendered for errors, when
+  // the root loader may not have run.
+  const loaderData = useRouteLoaderData<typeof loader>("root");
   const locale = loaderData?.locale ?? i18n.language;
+  const site = SITES[loaderData?.siteId ?? "bro"];
   const nonce = useNonce();
 
   return (
@@ -77,7 +67,7 @@ export function Layout({ children, loaderData }: LayoutProps) {
         {process.env.NODE_ENV === "production" && (
           <script
             id="counterscale-script"
-            data-site-id="broxml-app"
+            data-site-id={site.counterscaleId}
             src="https://counterscale.bedrock-engineer.workers.dev/tracker.js"
             defer
           ></script>
@@ -85,70 +75,20 @@ export function Layout({ children, loaderData }: LayoutProps) {
         <meta charSet="utf-8" />
         <meta name="author" content="Jules Blom @ Bedrock.engineer" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta
-          name="description"
-          content="View and visualize BRO (Basisregistratie Ondergrond) XML files in your browser. Analyze CPT, BHR-GT, geotechnische boormonsteranalyses (BHR-GT-BMA), BHR-G, GMW and GLD data instantly."
-        />
         <meta name="format-detection" content="telephone=no" />
-        <meta name="theme-color" content="#5d7a5a" />
+        <meta name="theme-color" content="#627e5d" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta
           name="apple-mobile-web-app-status-bar-style"
           content="black-translucent"
         />
+        {/* Title, description and social tags come from each route's meta */}
         <Meta />
         <Links />
         <script
           type="application/ld+json"
           nonce={nonce}
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebApplication",
-              name: "Bedrock.engineer Geotechnical BRO/XML viewer",
-              alternateName: "Bedrock Geotechnical BRO/XML viewer",
-              url: "https://bro.bedrock.engineer",
-              description:
-                "Free online BRO XML viewer for geotechnical engineers. View, analyze and export CPT, BHR-GT, geotechnische boormonsteranalyses (BHR-GT-BMA), BHR-G, GMW and GLD data from Basisregistratie Ondergrond.",
-              applicationCategory: "UtilityApplication",
-              operatingSystem: "Any",
-              browserRequirements: "Requires JavaScript",
-              inLanguage: ["nl-NL", "en-US"],
-              audience: {
-                "@type": "ProfessionalAudience",
-                audienceType: "Geotechnical Engineers",
-              },
-              featureList: [
-                "View BRO/XML CPT files",
-                "View BRO/XML BHR-GT files (geotechnical boreholes)",
-                "View BRO/XML BHR-GT-BMA data (geotechnische boormonsteranalyses / borehole sample lab analyses)",
-                "View BRO/XML BHR-G files (geological boreholes)",
-                "View BRO/XML GMW files (groundwater monitoring wells)",
-                "View BRO/XML GLD files (groundwater level data)",
-                "CPT data visualization",
-                "Bore log visualization",
-                "Well schematic visualization (grondwatermonitoringput)",
-                "Groundwater level time series visualization (grondwaterstandonderzoek)",
-                "Laboratory analysis visualization (boormonsteranalyse)",
-                "Export to CSV",
-                "Export to JSON",
-                "Export locations to GeoJSON",
-                "Browser-based viewer",
-              ],
-              offers: {
-                "@type": "Offer",
-                price: "0",
-                priceCurrency: "EUR",
-              },
-              keywords:
-                "BRO, Basisregistratie Ondergrond, BRO XML, sondering, CPT, grondonderzoek, boringen, BHR-GT, BHR-GT-BMA, BRO BHR-GT-BMA, boormonsteranalyse, geotechnische boormonsteranalyses, laboratoriumonderzoek, BHR-G, GMW, grondwatermonitoringput, GLD, grondwaterstandonderzoek, grondwaterstand, geotechniek, geotechnical engineering, sondeergegevens, boorprofielen",
-              creator: {
-                "@type": "Organization",
-                name: "Bedrock.engineer",
-                url: "https://bedrock.engineer",
-              },
-            }),
-          }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(site)) }}
         />
       </head>
       <body>
@@ -158,6 +98,33 @@ export function Layout({ children, loaderData }: LayoutProps) {
       </body>
     </html>
   );
+}
+
+/** schema.org description of the app, for search engines */
+function jsonLd(site: SiteConfig) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: site.copy.en.siteName,
+    url: site.origin,
+    description: site.copy.en.description,
+    applicationCategory: "UtilityApplication",
+    operatingSystem: "Any",
+    browserRequirements: "Requires JavaScript",
+    inLanguage: ["nl-NL", "en-US"],
+    audience: {
+      "@type": "ProfessionalAudience",
+      audienceType: "Geotechnical Engineers",
+    },
+    featureList: site.featureList,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+    keywords: site.keywords,
+    creator: {
+      "@type": "Organization",
+      name: "Bedrock.engineer",
+      url: "https://bedrock.engineer",
+    },
+  };
 }
 
 export default function App({ loaderData: { locale } }: Route.ComponentProps) {
@@ -222,7 +189,7 @@ function ErrorFeedbackButton() {
       ref={buttonRef}
       type="button"
       hidden={!attached}
-      className="mt-4 px-3 py-2 bg-white border border-gray-300 rounded-sm text-sm text-gray-700 hover:bg-gray-50"
+      className="cta-button-secondary mbs-4"
     >
       {t("reportProblem")}
     </button>
@@ -248,8 +215,8 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <main className="pt-16 p-4 container mx-auto">
-      <h1 className="text-xl">{message}</h1>
+    <main className="pbs-16 p-4 container mx-auto">
+      <h1 className="heading-3">{message}</h1>
       <p>{details}</p>
       {!isNotFound && <ErrorFeedbackButton />}
       {stack && (

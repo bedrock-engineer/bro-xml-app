@@ -32,7 +32,7 @@ export function GrainCell({ height, range, label }: GrainCellProps) {
           x2={xGrain(break_)}
           y1={0}
           y2={height}
-          stroke="#e5e7eb"
+          stroke="var(--gray-5)"
           strokeWidth={0.5}
         />
       ))}
@@ -62,7 +62,7 @@ export function GrainAxis({ height, label }: GrainAxisProps) {
     <svg width={GRAIN_COL} height={height} className="block">
       <title>{label}</title>
 
-      <text x={4} y={9} fontSize={9} fontWeight={600} fill="#6b7280">
+      <text x={4} y={9} fontSize={9} fontWeight={600} fill="var(--gray-11)">
         {label}
       </text>
 
@@ -72,7 +72,7 @@ export function GrainAxis({ height, label }: GrainAxisProps) {
           x={xGrain(tick)}
           y={height - 3}
           fontSize={8}
-          fill="#9ca3af"
+          fill="var(--gray-9)"
           textAnchor={tickAnchor(index, SAND_MEDIAN_TICKS.length)}
         >
           {tick >= 1000 ? `${tick / 1000}k` : tick}

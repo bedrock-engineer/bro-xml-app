@@ -62,7 +62,8 @@ export function contentSecurityPolicy(nonce: string): string {
       "connect-src 'self'",
       "https://publiek.broservices.nl", // BRO object API
       "https://api.pdok.nl", // locatieserver geocoding
-      "https://service.pdok.nl", // BRT/luchtfoto tiles (MapLibre fetches tiles via fetch)
+      "https://service.pdok.nl", // basemap and overlay tiles (MapLibre fetches tiles via fetch)
+      "https://geo.api.vlaanderen.be", // GRB basemap tiles for Flanders
       "https://tile.openstreetmap.org",
       "https://r2.eu.bedrock.engineer", // PMTiles range requests
       "https://cdn.proj.org", // RDNAP transformation grid

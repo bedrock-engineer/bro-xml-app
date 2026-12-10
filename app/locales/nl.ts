@@ -664,6 +664,16 @@ export default {
     mapBasemapTopo: "Topografie (BRT)",
     mapBasemapAerial: "Luchtfoto",
     mapBasemapOsm: "OpenStreetMap",
+    mapBasemapTopoGray: "Topografie grijs (BRT)",
+    mapBasemapGrb: "GRB (Vlaanderen)",
+    mapLayersButton: "Kaartlagen",
+    mapOverlaysLabel: "Extra lagen",
+    mapOverlayAhn: "Hoogte (AHN)",
+    mapOverlayBgt: "Grootschalige topografie (BGT)",
+    mapOverlayBag: "Gebouwen (BAG)",
+    mapOverlayKadaster: "Kadastrale percelen",
+    mapLegendAhnTitle: "Maaiveldhoogte (m NAP)",
+    mapOverlayZoomIn: "zoom in",
 
     // File table columns
     filename: "Bestandsnaam",
@@ -828,37 +838,11 @@ export default {
     aboutBedrockDescription:
       "Bedrock.engineer is een softwarestudio voor ondergronddata.. Wij zijn gespecialiseerd in:",
     backToViewer: "Terug naar viewer",
-    giveFeedback: "Geef feedback",
 
-    // Feedback page
-    feedbackTitle: "Help ons verbeteren",
-    feedbackSubtitle:
-      "Jouw feedback helpt ons betere tools te bouwen voor geotechnische professionals.",
-    feedbackQ1: "Wat gebruik je momenteel om BRO-bestanden te bekijken?",
-    feedbackQ1Placeholder: "bijv. BRO Loket, eigen scripts...",
-    feedbackQ2: "Wat zou deze tool nuttiger maken voor je werk?",
-    feedbackQ2Placeholder:
-      "bijv. exportopties, extra gegevenstypes, integraties...",
-    feedbackQ3:
-      "Zou je geïnteresseerd zijn in maatwerktools voor het werken met BRO-gegevens?",
-    feedbackQ3Yes: "Ja, ik wil graag meer weten",
-    feedbackQ3Maybe: "Misschien, afhankelijk van de oplossing",
-    feedbackQ3No: "Nee, deze gratis tool is voldoende",
-    feedbackEmail: "E-mailadres (optioneel)",
-    feedbackEmailPlaceholder: "jouw@email.nl",
-    feedbackEmailNote:
-      "Alleen als je wilt dat we contact met je opnemen over maatwerkoplossingen.",
-    feedbackAdditional: "Nog iets anders dat je wilt delen?",
-    feedbackAdditionalPlaceholder: "Andere feedback, feature requests, bugs...",
-    feedbackSubmit: "Verstuur feedback",
-    feedbackSubmitting: "Versturen...",
-    feedbackThankYou: "Bedankt",
-    feedbackThankYouMessage: "We waarderen je feedback.",
     cancel: "Annuleren",
 
     // Navigation
     info: "Info",
-    feedback: "Feedback",
 
     // Cookie consent banner
     cookieBannerLabel: "Cookietoestemming",

@@ -36,10 +36,6 @@ export default function InfoPage() {
             <Link to="/" className="cta-button">
               {t("backToViewer")}
             </Link>
-
-            <Link to="/feedback" className="cta-button-secondary">
-              {t("giveFeedback")}
-            </Link>
           </div>
         </section>
       </header>

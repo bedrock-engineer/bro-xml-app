@@ -7,7 +7,6 @@ export default [
   route(":broId?", "routes/home.tsx"),
   route("set-language", "routes/set-language.ts"),
   route("info", "routes/info.tsx"),
-  route("feedback", "routes/feedback.tsx"),
   route("api/bro/:broId", "routes/bro-object-xml.ts"),
   route("manifest.webmanifest", "routes/manifest.ts"),
   route("robots.txt", "routes/robots.ts"),

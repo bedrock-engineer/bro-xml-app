@@ -65,9 +65,6 @@ export function SiteHeader({ isHome = false }: SiteHeaderProps) {
           <NavLink to="/info" className="nav-link">
             {t("info")}
           </NavLink>
-          <NavLink to="/feedback" className="nav-link">
-            {t("feedback")}
-          </NavLink>
         </nav>
 
         <div

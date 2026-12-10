@@ -1,4 +1,4 @@
-import { InfoIcon, MailIcon, MessageSquareIcon } from "lucide-react";
+import { InfoIcon, MailIcon } from "lucide-react";
 import { Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -53,12 +53,6 @@ export function SiteFooter() {
 
               <p className="mbs-4 mbe-3">{t("feedbackOrRequests")}</p>
               <ul className="space-y-1">
-                <li>
-                  <Link to="/feedback">
-                    <MessageSquareIcon size={14} aria-hidden="true" />
-                    {t("giveFeedback")}
-                  </Link>
-                </li>
                 <li>
                   <a href="https://github.com/bedrock-engineer/bro-xml-app/issues">
                     <GithubIcon /> GitHub Issues

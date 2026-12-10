@@ -15,9 +15,9 @@ import { swallowEvent } from "./map-controls.client";
 export class PortalControl implements IControl {
   readonly element: HTMLDivElement;
 
-  constructor() {
+  constructor(className = "maplibregl-ctrl") {
     const element = document.createElement("div");
-    element.className = "maplibregl-ctrl";
+    element.className = className;
     element.addEventListener("mousedown", swallowEvent);
     element.addEventListener("pointerdown", swallowEvent);
     element.addEventListener("dblclick", swallowEvent);

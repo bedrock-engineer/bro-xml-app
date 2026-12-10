@@ -2,6 +2,7 @@ import { analytics } from "~/util/analytics";
 import { MapPinIcon } from "lucide-react";
 import { Marker, type Map as MlMap } from "maplibre-gl";
 import {
+  Fragment,
   type Key,
   type RefObject,
   useEffect,
@@ -11,9 +12,12 @@ import {
   useTransition,
 } from "react";
 import {
+  Button,
   CheckboxButton,
   CheckboxField,
   ComboBox,
+  Dialog,
+  DialogTrigger,
   Group,
   Input,
   ListBox,
@@ -28,7 +32,15 @@ import {
   type PdokSuggestion,
   suggestAddresses,
 } from "~/util/pdok";
+import { BedrockOutlineIcon } from "~/components/bedrock-outline-icon";
 import { RadioButtonGroup } from "~/components/radio-button-group";
+import {
+  type BasemapId,
+  basemaps,
+  type OverlayId,
+  overlays,
+  type StepLegend,
+} from "./map-layers";
 
 export const typeColors: Record<FileType, string> = {
   CPT: "#2563eb", // blue
@@ -59,44 +71,6 @@ const searchMarkerColor = "#0d9488"; // teal, distinct from point colors
 // shared by BHR-GT and BHR-G, so the exact type (and its color) is unknown
 // until the object is fetched; a neutral marker avoids showing a wrong one.
 const neutralMarkerColor = "#6b7280";
-
-const kadasterAttribution =
-  'Kaartgegevens &copy; <a href="https://www.kadaster.nl/">Kadaster</a>';
-
-interface BasemapDefinition {
-  id: string;
-  labelKey: "mapBasemapTopo" | "mapBasemapAerial" | "mapBasemapOsm";
-  tiles: string;
-  attribution: string;
-}
-
-export const basemaps: ReadonlyArray<BasemapDefinition> = [
-  {
-    id: "brt",
-    labelKey: "mapBasemapTopo",
-    tiles:
-      "https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png",
-    attribution: kadasterAttribution,
-  },
-  {
-    id: "luchtfoto",
-    labelKey: "mapBasemapAerial",
-    tiles:
-      "https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{z}/{x}/{y}.jpeg",
-    attribution: kadasterAttribution,
-  },
-  {
-    id: "osm",
-    labelKey: "mapBasemapOsm",
-    tiles: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-  },
-];
-
-export type BasemapId = string;
-
-export const defaultBasemapId: BasemapId = "brt";
 
 export function swallowEvent(event: Event) {
   event.stopPropagation();
@@ -452,20 +426,16 @@ function BroResultMarker({ broId }: { broId: string }) {
 interface MapLayersPanelProps {
   visibility: Record<BROLocationLayer, boolean>;
   onVisibilityChange: (layer: BROLocationLayer, visible: boolean) => void;
-  basemap: BasemapId;
-  onBasemapChange: (id: BasemapId) => void;
 }
 
 /**
- * Legend with visibility toggles for the BRO location layers, static
- * legend entries for the loaded / selected marker states, and a
- * basemap picker. Rendered into the map via `PortalControl`.
+ * Legend with visibility toggles for the BRO location layers. Rendered
+ * into the map via `PortalControl`; stays visible because it doubles as
+ * the colour legend.
  */
 export function MapLayersPanel({
   visibility,
   onVisibilityChange,
-  basemap,
-  onBasemapChange,
 }: MapLayersPanelProps) {
   const { t } = useTranslation();
   const broHeadingId = useId();
@@ -476,67 +446,201 @@ export function MapLayersPanel({
   };
 
   return (
-    <div className="rounded-sm border border-gray-6 bg-gray-1/90 px-2 py-1.5 text-xs space-y-1">
-      <div role="group" aria-labelledby={broHeadingId} className="space-y-1">
-        <span id={broHeadingId} className="block font-medium">
-          BRO
-        </span>
-        <LayerToggle
-          color={typeColors.CPT}
-          shape="triangle"
-          label={t("mapLegendCpt")}
-          checked={visibility.cpt}
-          onChange={(checked) => {
-            toggleLayer("cpt", checked);
-          }}
-        />
-        <LayerToggle
-          color={typeColors["BHR-GT"]}
-          label={t("mapLegendBhrgt")}
-          checked={visibility.bhrgt}
-          onChange={(checked) => {
-            toggleLayer("bhrgt", checked);
-          }}
-        />
-        <LayerToggle
-          color={typeColors["BHR-G"]}
-          label={t("mapLegendBhrg")}
-          checked={visibility.bhrg}
-          onChange={(checked) => {
-            toggleLayer("bhrg", checked);
-          }}
-        />
-      </div>
-
-      <RadioButtonGroup
-        value={basemap}
-        onChange={(id) => {
-          analytics.capture("map_basemap_changed", {
-            basemap: id,
-          });
-          onBasemapChange(id);
+    <div
+      role="group"
+      aria-labelledby={broHeadingId}
+      className="rounded-sm border border-gray-6 bg-gray-1/90 px-2 py-1.5 text-xs space-y-1"
+    >
+      <span id={broHeadingId} className="block font-medium">
+        BRO
+      </span>
+      <LayerToggle
+        color={typeColors.CPT}
+        shape="triangle"
+        label={t("mapLegendCpt")}
+        checked={visibility.cpt}
+        onChange={(checked) => {
+          toggleLayer("cpt", checked);
         }}
-        label={t("mapBasemapLabel")}
-        orientation="vertical"
-        options={basemaps.map((definition) => ({
-          value: definition.id,
-          label: t(definition.labelKey),
-        }))}
-        className="border-bs border-gray-5 pbs-1"
+      />
+      <LayerToggle
+        color={typeColors["BHR-GT"]}
+        label={t("mapLegendBhrgt")}
+        checked={visibility.bhrgt}
+        onChange={(checked) => {
+          toggleLayer("bhrgt", checked);
+        }}
+      />
+      <LayerToggle
+        color={typeColors["BHR-G"]}
+        label={t("mapLegendBhrg")}
+        checked={visibility.bhrg}
+        onChange={(checked) => {
+          toggleLayer("bhrg", checked);
+        }}
       />
     </div>
+  );
+}
+
+interface MapLayersPopoverProps {
+  mapRef: RefObject<MlMap | null>;
+  basemap: BasemapId;
+  onBasemapChange: (id: BasemapId) => void;
+  enabledOverlays: ReadonlySet<OverlayId>;
+  onOverlayChange: (id: OverlayId, enabled: boolean) => void;
+}
+
+/**
+ * Map-style layers button: a popover with the basemap picker and the
+ * raster overlays. Overlays that only draw from a certain zoom say so
+ * when the map is zoomed out further than that.
+ */
+export function MapLayersPopover({
+  mapRef,
+  basemap,
+  onBasemapChange,
+  enabledOverlays,
+  onOverlayChange,
+}: MapLayersPopoverProps) {
+  const { t } = useTranslation();
+  const overlaysHeadingId = useId();
+  // Read when the popover opens; clicking the map closes it, so the
+  // zoom cannot change while it is open.
+  const [zoom, setZoom] = useState(0);
+
+  return (
+    <DialogTrigger
+      onOpenChange={(isOpen) => {
+        if (isOpen) {
+          setZoom(mapRef.current?.getZoom() ?? 0);
+        }
+      }}
+    >
+      <Button
+        aria-label={t("mapLayersButton")}
+        className="flex! items-center justify-center text-gray-12"
+      >
+        <BedrockOutlineIcon aria-hidden />
+      </Button>
+      <Popover placement="left top" offset={6} className="split-button-popover">
+        <Dialog
+          aria-label={t("mapLayersButton")}
+          className="w-60 space-y-2 p-2.5 text-xs text-gray-12 outline-hidden"
+        >
+          <RadioButtonGroup
+            value={basemap}
+            onChange={(id) => {
+              analytics.capture("map_basemap_changed", { basemap: id });
+              onBasemapChange(id);
+            }}
+            label={t("mapBasemapLabel")}
+            orientation="vertical"
+            options={basemaps.map((definition) => ({
+              value: definition.id,
+              label: t(definition.labelKey),
+            }))}
+            className="space-y-1"
+          />
+
+          <div
+            role="group"
+            aria-labelledby={overlaysHeadingId}
+            className="space-y-1 border-bs border-gray-5 pbs-2"
+          >
+            <span id={overlaysHeadingId} className="block font-medium">
+              {t("mapOverlaysLabel")}
+            </span>
+            {overlays.map((definition) => (
+              <Fragment key={definition.id}>
+                <LayerToggle
+                  label={t(definition.labelKey)}
+                  hint={
+                    definition.minzoom !== undefined &&
+                    zoom < definition.minzoom
+                      ? t("mapOverlayZoomIn")
+                      : undefined
+                  }
+                  checked={enabledOverlays.has(definition.id)}
+                  onChange={(checked) => {
+                    analytics.capture("map_overlay_toggled", {
+                      overlay: definition.id,
+                      visible: checked,
+                    });
+                    onOverlayChange(definition.id, checked);
+                  }}
+                />
+                {definition.legend && enabledOverlays.has(definition.id) && (
+                  <StepLegendBar legend={definition.legend} />
+                )}
+              </Fragment>
+            ))}
+          </div>
+        </Dialog>
+      </Popover>
+    </DialogTrigger>
+  );
+}
+
+/**
+ * Classed legend as a bar of equal-width swatches, one per class, with
+ * selected breaks labelled underneath. Equal widths keep the narrow
+ * low-lying classes readable; the labels carry the actual values.
+ */
+function StepLegendBar({ legend }: { legend: StepLegend }) {
+  const { t } = useTranslation();
+  const classCount = legend.colors.length;
+  const stops = legend.colors.map((color, index) => {
+    const from = (index / classCount) * 100;
+    const to = ((index + 1) / classCount) * 100;
+    return `${color} ${from}% ${to}%`;
+  });
+
+  return (
+    <figure className="ps-5 pbe-1">
+      <figcaption className="pbe-1 text-[10px] text-gray-11">
+        {t(legend.titleKey)}
+      </figcaption>
+      <div
+        className="h-2.5 rounded-xs"
+        style={{ background: `linear-gradient(to right, ${stops.join(", ")})` }}
+      />
+      <div className="relative h-3.5 text-[10px] tabular-nums text-gray-11">
+        {legend.ticks.map((tick, tickIndex) => {
+          const position = (legend.breaks.indexOf(tick) / classCount) * 100;
+          let shift = "-50%";
+          if (tickIndex === 0) {
+            shift = "0";
+          } else if (tickIndex === legend.ticks.length - 1) {
+            shift = "-100%";
+          }
+          return (
+            <span
+              key={tick}
+              className="absolute inset-bs-0.5"
+              style={{ left: `${position}%`, translate: `${shift} 0` }}
+            >
+              {tick}
+            </span>
+          );
+        })}
+      </div>
+    </figure>
   );
 }
 
 function LayerToggle({
   color,
   label,
+  hint,
   shape = "circle",
   checked,
   onChange,
 }: {
-  color: string;
+  /** Legend swatch; omitted for layers without a single colour. */
+  color?: string;
   label: string;
+  hint?: string;
   shape?: LegendShape;
   checked: boolean;
   onChange: (checked: boolean) => void;
@@ -552,8 +656,11 @@ function LayerToggle({
             <polyline points="1 9 7 14 15 4" />
           </svg>
         </span>
-        <LegendDot color={color} shape={shape} />
+        {color !== undefined && <LegendDot color={color} shape={shape} />}
         {label}
+        {hint !== undefined && (
+          <span className="ms-auto ps-2 text-[10px] text-gray-9">{hint}</span>
+        )}
       </CheckboxButton>
     </CheckboxField>
   );

@@ -663,6 +663,16 @@ export default {
     mapBasemapTopo: "Topographic (BRT)",
     mapBasemapAerial: "Aerial photo",
     mapBasemapOsm: "OpenStreetMap",
+    mapBasemapTopoGray: "Topographic, grey (BRT)",
+    mapBasemapGrb: "GRB (Flanders)",
+    mapLayersButton: "Map layers",
+    mapOverlaysLabel: "Overlays",
+    mapOverlayAhn: "Elevation (AHN)",
+    mapOverlayBgt: "Large-scale topography (BGT)",
+    mapOverlayBag: "Buildings (BAG)",
+    mapOverlayKadaster: "Cadastral parcels",
+    mapLegendAhnTitle: "Ground level (m NAP)",
+    mapOverlayZoomIn: "zoom in",
 
     // File table columns
     filename: "Filename",
@@ -826,38 +836,11 @@ export default {
     aboutBedrockDescription:
       "Bedrock.engineer is a software studio for subsurface data. We specialize in:",
     backToViewer: "Back to viewer",
-    giveFeedback: "Give feedback",
 
-    // Feedback page
-    feedbackTitle: "Help us improve",
-    feedbackSubtitle:
-      "Your feedback helps us build better tools for geotechnical professionals.",
-    feedbackQ1: "What do you currently use to view BRO files?",
-    feedbackQ1Placeholder:
-      "e.g., Excel, GEF viewer, custom scripts, nothing specific...",
-    feedbackQ2: "What would make this tool more useful for your work?",
-    feedbackQ2Placeholder:
-      "e.g., export options, additional data types, integrations...",
-    feedbackQ3:
-      "Would you be interested in custom tools for working with BRO data?",
-    feedbackQ3Yes: "Yes, I'd like to learn more",
-    feedbackQ3Maybe: "Maybe, depending on the solution",
-    feedbackQ3No: "No, this free tool is sufficient",
-    feedbackEmail: "Email address (optional)",
-    feedbackEmailPlaceholder: "your@email.com",
-    feedbackEmailNote:
-      "Only if you want us to follow up with you about custom solutions.",
-    feedbackAdditional: "Anything else you'd like to share?",
-    feedbackAdditionalPlaceholder: "Other feedback, feature requests, bugs...",
-    feedbackSubmit: "Submit feedback",
-    feedbackSubmitting: "Submitting...",
-    feedbackThankYou: "Thank you!",
-    feedbackThankYouMessage: "We appreciate your feedback.",
     cancel: "Cancel",
 
     // Navigation
     info: "Info",
-    feedback: "Feedback",
 
     // Cookie consent banner
     cookieBannerLabel: "Cookie consent",

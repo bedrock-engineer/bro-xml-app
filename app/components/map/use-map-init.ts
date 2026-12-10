@@ -41,6 +41,7 @@ const maxBounds: LngLatBoundsLike = [
 interface MapPortals {
   search: HTMLDivElement;
   panel: HTMLDivElement;
+  layers: HTMLDivElement;
 }
 
 interface MapInitResult {
@@ -91,6 +92,12 @@ export function useMapInit(
     });
 
     map.addControl(new NavigationControl({ showCompass: false }), "top-right");
+
+    // Styled as a MapLibre button group so it matches the zoom buttons
+    const layersControl = new PortalControl(
+      "maplibregl-ctrl maplibregl-ctrl-group",
+    );
+    map.addControl(layersControl, "top-right");
     map.addControl(new ScaleControl({ unit: "metric" }), "bottom-left");
 
     const searchControl = new PortalControl();
@@ -100,7 +107,11 @@ export function useMapInit(
     map.addControl(panelControl, "top-left");
 
     mapRef.current = map;
-    setPortals({ search: searchControl.element, panel: panelControl.element });
+    setPortals({
+      search: searchControl.element,
+      panel: panelControl.element,
+      layers: layersControl.element,
+    });
 
     return () => {
       setPortals(null);

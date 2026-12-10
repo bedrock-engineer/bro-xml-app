@@ -4,7 +4,6 @@ import type { Route } from "./+types/sitemap";
 const pages = [
   { path: "/", changefreq: "monthly", priority: "1.0" },
   { path: "/info", changefreq: "monthly", priority: "0.8" },
-  { path: "/feedback", changefreq: "yearly", priority: "0.3" },
 ];
 
 /** Both languages share one URL (the language is a cookie), hence no hreflang */

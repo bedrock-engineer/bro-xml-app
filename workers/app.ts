@@ -13,9 +13,9 @@ export default Sentry.withSentry(
     enabled: import.meta.env.PROD,
   }),
   {
-    async fetch(request, env, ctx) {
+    async fetch(request, _env, ctx) {
       const context = new RouterContextProvider();
-      context.set(workerContext, { env, ctx });
+      context.set(workerContext, { ctx });
       return requestHandler(request, context);
     },
   } satisfies ExportedHandler<Env>,

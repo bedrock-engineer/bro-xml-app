@@ -4,6 +4,8 @@
  * Utilities for detecting chart axes and formatting column metadata for visualization.
  */
 
+import { extent } from "d3-array";
+import { scaleLinear } from "d3-scale";
 import type { TFunction } from "i18next";
 import {
   type AnyCPTData,
@@ -32,6 +34,10 @@ export interface ChartColumn {
   /** Values increase upward (elevation) instead of downward (depth), so the
    *  y-axis must not be inverted when this column is plotted vertically. */
   increasesUpward?: boolean;
+  /** A value the automatic range always includes, so a trace is read from a
+   *  fixed origin: zero for most parameters, the surface for NAP elevation.
+   *  Undefined when there is no meaningful origin (temperature). */
+  anchor?: number;
 }
 
 interface ChartAxes {
@@ -57,6 +63,9 @@ const CPT_COLUMN_METADATA: Record<
     unit: string;
     fixedDomain?: [number, number];
     increasesUpward?: boolean;
+    /** 0 °C is no origin for ground temperature, which sits around 10–12 °C;
+     *  including it would squash the trace into one side of the panel. */
+    noZeroAnchor?: boolean;
   }
 > = {
   penetrationLength: { unit: "m" },
@@ -85,7 +94,7 @@ const CPT_COLUMN_METADATA: Record<
   magneticDeclination: { unit: "°", fixedDomain: [-30, 30] },
   // S/m in both BRO and GEF. Fresh-water sand is ~0.01, seawater ~5
   electricalConductivity: { unit: "S/m", fixedDomain: [0, 5] },
-  temperature: { unit: "°C", fixedDomain: [0, 25] },
+  temperature: { unit: "°C", fixedDomain: [0, 25], noZeroAnchor: true },
 };
 
 /**
@@ -94,6 +103,7 @@ const CPT_COLUMN_METADATA: Record<
 function getAvailableColumns(
   data: Array<CPTChartRow>,
   t: TFunction,
+  surfaceNap: number | undefined,
 ): Array<ChartColumn> {
   const firstRow = data[0];
   if (!firstRow) {
@@ -112,11 +122,23 @@ function getAvailableColumns(
         name: t(`cptColumn.${fieldKey}`),
         fixedDomain: meta.fixedDomain,
         increasesUpward: meta.increasesUpward,
+        anchor: columnAnchor(fieldKey, meta.noZeroAnchor, surfaceNap),
       });
     }
   }
 
   return columns;
+}
+
+function columnAnchor(
+  key: keyof CPTChartRow,
+  noZeroAnchor: boolean | undefined,
+  surfaceNap: number | undefined,
+): number | undefined {
+  if (key === "elevationNAP") {
+    return surfaceNap;
+  }
+  return noZeroAnchor ? undefined : 0;
 }
 
 /**
@@ -151,7 +173,11 @@ function withElevationNAP(cptData: AnyCPTData): Array<CPTChartRow> {
  */
 export function detectChartAxes(cptData: AnyCPTData, t: TFunction): ChartAxes {
   const data = withElevationNAP(cptData);
-  const availableColumns = getAvailableColumns(data, t);
+  const availableColumns = getAvailableColumns(
+    data,
+    t,
+    getSurfaceLevel(cptData)?.value,
+  );
 
   // Y-axis options: depth-related columns
   const yAxisOptions = availableColumns.filter((col) =>
@@ -188,4 +214,29 @@ export function detectChartAxes(cptData: AnyCPTData, t: TFunction): ChartAxes {
     yAxisOptions,
     data,
   };
+}
+
+/**
+ * The automatic range of a column: its data extent, extended to the column's
+ * anchor (zero, or the surface for elevation). With `nice`, the ends are
+ * rounded outward to tick values. Undefined when the column has no values.
+ */
+export function autoDomain(
+  data: Array<CPTChartRow>,
+  col: ChartColumn,
+  { nice = false }: { nice?: boolean } = {},
+): [number, number] | undefined {
+  const [min, max] = extent(data, (d) => d[col.key]);
+  if (min === undefined) {
+    return undefined;
+  }
+  const domain: [number, number] =
+    col.anchor === undefined
+      ? [min, max]
+      : [Math.min(min, col.anchor), Math.max(max, col.anchor)];
+  if (!nice) {
+    return domain;
+  }
+  const [niceMin, niceMax] = scaleLinear().domain(domain).nice().domain();
+  return [niceMin ?? domain[0], niceMax ?? domain[1]];
 }

@@ -5,20 +5,23 @@ import {
 } from "@bedrock-engineer/gef-parser/bore";
 import { decodeBoreCode } from "@bedrock-engineer/gef-parser/bore-codes";
 import * as Plot from "@observablehq/plot";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Card, CardTitle } from "~/components/card";
 import { Legend, LegendItem } from "~/components/legend-item";
 import { PlotDownloadButtons } from "~/components/plot-download-buttons";
 import { PlotFigure } from "~/components/plot-figure";
+import { SegmentedControl } from "~/components/segmented-control";
 import { SoilLegend } from "~/components/soil-legend";
 import type { Locale } from "~/site/site-config";
 import { useLocale } from "~/site/use-site";
+import { analytics } from "~/util/analytics";
 import { injectHatchPatterns, type SoilBand } from "~/util/bro-lithology";
 import { buildNenSoilBands, collectNenSoilLegend } from "~/util/nen-lithology";
 import {
   createWatermarkMark,
   depthYAxis,
+  groundwaterMarks,
   hiddenXAxisConfig,
   MIN_LAYER_HEIGHT_PX,
   PLOT_MARGINS,
@@ -26,7 +29,10 @@ import {
 } from "~/util/plot-config";
 
 const SPECIMEN_COLOR = "#e11d48";
-const GROUNDWATER_COLOR = "#2563eb";
+/** Sample intervals sit in a narrow column right of the soil bands, as the
+ *  lab-sample columns do in the BHR-GT bore log */
+const SPECIMEN_X1 = 1.01;
+const SPECIMEN_X2 = 1.06;
 
 const midDepth = (d: { depthTop: number; depthBottom: number }) =>
   d.depthTop + (d.depthBottom - d.depthTop) / 2;
@@ -36,6 +42,8 @@ interface GefBorePlotProps {
   specimens: Array<BoreSpecimen>;
   /** Groundwater depth during drilling, m below surface */
   groundwaterLevel: number | null;
+  /** Surface elevation (m NAP), enables the m-NAP depth-axis toggle */
+  surfaceNap: number | null;
   baseFilename: string;
   width?: number;
   height?: number;
@@ -43,20 +51,27 @@ interface GefBorePlotProps {
 
 /**
  * Bore log (boorstaat) of a GEF borehole: NEN 5104 soil composition bands,
- * the driller's remarks beside them, sample positions and the groundwater
- * level during drilling.
+ * the driller's remarks beside them, sample intervals and the groundwater
+ * level during drilling. Laid out like the BHR-GT bore log.
  */
 export function GefBorePlot({
   layers,
   specimens,
   groundwaterLevel,
+  surfaceNap,
   baseFilename,
-  width = 350,
+  // The soil column is as wide as the BHR-GT bore log's (150 px); the wide
+  // right margin holds the driller's remarks
+  width = PLOT_MARGINS.left + 150 + PLOT_MARGINS.right,
   height = 800,
 }: GefBorePlotProps) {
   const { t } = useTranslation();
   const locale = useLocale();
   const containerRef = useRef<HTMLDivElement>(null);
+  const [napMode, setNapMode] = useState(false);
+  // In NAP mode the y axis still positions by depth, but tick labels show the
+  // NAP elevation (surface − depth) instead of depth below surface.
+  const useNap = napMode && surfaceNap !== null;
 
   function render() {
     if (layers.length === 0) {
@@ -89,6 +104,10 @@ export function GefBorePlot({
       y: {
         ...depthYAxis(t as TranslateFunction),
         domain: [minDepth, maxDepth],
+        ...(useNap && {
+          label: "m NAP",
+          tickFormat: (depth: number) => (surfaceNap - depth).toFixed(1),
+        }),
       },
       marks: [
         Plot.rect(bands, {
@@ -143,40 +162,24 @@ export function GefBorePlot({
           lineWidth: 16,
           lineHeight: 1,
         }),
-        Plot.dot(specimens, {
-          x: 1.1,
-          y: midDepth,
+        Plot.rect(specimens, {
+          x1: SPECIMEN_X1,
+          x2: SPECIMEN_X2,
+          y1: "depthTop",
+          y2: "depthBottom",
           fill: SPECIMEN_COLOR,
-          r: 4,
-          symbol: "triangle",
+          stroke: "white",
+          strokeWidth: 0.5,
           title: (specimen: BoreSpecimen) =>
             formatSpecimenTitle(specimen, locale, t as TranslateFunction),
           tip: true,
         }),
-        ...(groundwaterLevel === null
-          ? []
-          : [
-              Plot.ruleY([groundwaterLevel], {
-                stroke: GROUNDWATER_COLOR,
-                strokeWidth: 1.2,
-                strokeDasharray: "4 3",
-              }),
-              Plot.text([groundwaterLevel], {
-                x: 0,
-                y: (depth: number) => depth,
-                text: (depth: number) =>
-                  `▽ ${t("waterLevel")} ${depth.toFixed(2)} m`,
-                textAnchor: "start",
-                dx: 3,
-                dy: -3,
-                fill: GROUNDWATER_COLOR,
-                fontSize: 9,
-                fontWeight: "bold",
-                stroke: "white",
-                strokeWidth: 2.5,
-                paintOrder: "stroke",
-              }),
-            ]),
+        // Groundwater level during drilling
+        ...groundwaterMarks(
+          groundwaterLevel,
+          t as TranslateFunction,
+          useNap ? surfaceNap : null,
+        ),
         Plot.frame(),
         createWatermarkMark(t("chartWatermark")),
       ],
@@ -195,11 +198,41 @@ export function GefBorePlot({
 
   return (
     <Card>
-      <CardTitle>{t("boreLog")}</CardTitle>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <CardTitle>{t("boreLog")}</CardTitle>
+        {surfaceNap !== null && (
+          <SegmentedControl
+            aria-label={t("verticalReference")}
+            value={napMode ? "nap" : "mv"}
+            onChange={(reference) => {
+              analytics.capture("chart_option_changed", {
+                chart: "gef_bore",
+                option: "vertical_reference",
+                value: reference,
+              });
+              setNapMode(reference === "nap");
+            }}
+            options={[
+              { value: "mv", label: "m -mv" },
+              { value: "nap", label: "m NAP" },
+            ]}
+          />
+        )}
+      </div>
 
       <PlotFigure
         render={render}
-        deps={[layers, specimens, groundwaterLevel, width, height, locale, t]}
+        deps={[
+          layers,
+          specimens,
+          groundwaterLevel,
+          surfaceNap,
+          useNap,
+          width,
+          height,
+          locale,
+          t,
+        ]}
         containerRef={containerRef}
       />
 
@@ -210,14 +243,7 @@ export function GefBorePlot({
 
       {specimens.length > 0 && (
         <Legend className="mbs-2">
-          <LegendItem
-            label={t("specimen")}
-            swatch={
-              <svg aria-hidden="true" viewBox="0 0 10 8" className="w-2.5 h-2">
-                <path d="M5 0 10 8H0Z" fill={SPECIMEN_COLOR} />
-              </svg>
-            }
-          />
+          <LegendItem color={SPECIMEN_COLOR} label={t("specimen")} />
         </Legend>
       )}
 

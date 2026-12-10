@@ -84,11 +84,13 @@ export default {
     classificationStandard: "Classificatiestandaard",
     dataType: "Gegevenstype",
     projectId: "Project ID",
-    company: "Bedrijf",
     startDate: "Startdatum",
     geologicalBorehole: "Geologische boring (BHR-G)",
     geotechnicalBorehole: "Geotechnische boring (BHR-GT)",
     conePenetrationTest: "Sondering (CPT)",
+    gefConePenetrationTest: "Sondering (GEF-CPT)",
+    gefBorehole: "Boring (GEF-BORE)",
+    gefDissipationTest: "Dissipatieproef (GEF-DISS)",
 
     // Location info
     deliveredLocation: "Aangeleverde locatie",
@@ -722,7 +724,6 @@ export default {
       "Deze tool is bedoeld voor informatieve doeleinden. Alle geotechnische gegevens dienen te worden geverifieerd door een bevoegd geotechnisch specialist. Aan het gebruik kunnen geen rechten worden ontleend.",
 
     // GEF files
-    borehole: "Boring",
     specimen: "Monster",
     specimensCount_one: "{{count}} monster",
     specimensCount_other: "{{count}} monsters",
@@ -754,6 +755,10 @@ export default {
     childGefFiles: "Gekoppelde GEF-bestanden",
     childGefFilesCount_one: "{{count}} gekoppeld bestand",
     childGefFilesCount_other: "{{count}} gekoppelde bestanden",
+    dissipationTestsNotLoaded_one:
+      "{{count}} gekoppelde dissipatieproef is niet geladen ({{references}}). Voeg het GEF-bestand toe om hem hier te zien.",
+    dissipationTestsNotLoaded_other:
+      "{{count}} gekoppelde dissipatieproeven zijn niet geladen ({{references}}). Voeg de GEF-bestanden toe om ze hier te zien.",
     reference: "Referentie",
     fileMetadata: "Bestandsmetadata",
     testId: "Test-ID",

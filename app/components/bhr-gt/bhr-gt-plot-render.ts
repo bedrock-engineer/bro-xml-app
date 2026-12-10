@@ -14,6 +14,7 @@ import {
   hiddenXAxisConfig,
   createWatermarkMark,
   filterLayersByPixelHeight,
+  groundwaterMarks,
 } from "~/util/plot-config";
 import {
   bhrgtLithology,
@@ -111,8 +112,6 @@ export function buildBhrgtPlot({
     maxDepth,
   );
 
-  const hasGroundwater = groundwaterLevel != null;
-
   // Split each layer into proportional soil-composition bands (main soil +
   // admixtures), coloured by soil type with a hatch overlay per band.
   const soilBands = buildSoilBands(
@@ -207,34 +206,8 @@ export function buildBhrgtPlot({
             }),
           ]
         : []),
-      // Groundwater level during drilling (dashed line + ▽ marker)
-      ...(hasGroundwater
-        ? [
-            Plot.ruleY([groundwaterLevel], {
-              stroke: "#2563eb",
-              strokeWidth: 1.2,
-              strokeDasharray: "4 3",
-            }),
-            Plot.text([groundwaterLevel], {
-              x: 0,
-              y: (d: number) => d,
-              text: (d: number) =>
-                useNap
-                  ? `▽ ${t("waterLevel")} ${(surfaceNap - d).toFixed(2)} m NAP`
-                  : `▽ ${t("waterLevel")} ${d.toFixed(2)} m`,
-              textAnchor: "start",
-              dx: 3,
-              dy: -3,
-              fill: "#2563eb",
-              fontSize: 9,
-              fontWeight: "bold",
-              // White halo keeps the label legible over the soil bands.
-              stroke: "white",
-              strokeWidth: 2.5,
-              paintOrder: "stroke",
-            }),
-          ]
-        : []),
+      // Groundwater level during drilling
+      ...groundwaterMarks(groundwaterLevel, t, useNap ? surfaceNap : null),
       Plot.frame(),
       createWatermarkMark(t("chartWatermark")),
     ],

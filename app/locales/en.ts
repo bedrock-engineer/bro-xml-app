@@ -83,11 +83,13 @@ export default {
     classificationStandard: "Classification Standard",
     dataType: "Data Type",
     projectId: "Project ID",
-    company: "Company",
-    startDate: "Start date",
+    startDate: "Start Date",
     geologicalBorehole: "Geological Borehole (BHR-G)",
     geotechnicalBorehole: "Geotechnical Borehole (BHR-GT)",
     conePenetrationTest: "Cone Penetration Test (CPT)",
+    gefConePenetrationTest: "Cone Penetration Test (GEF-CPT)",
+    gefBorehole: "Borehole (GEF-BORE)",
+    gefDissipationTest: "Dissipation Test (GEF-DISS)",
 
     // Location info
     deliveredLocation: "Delivered Location",
@@ -720,7 +722,6 @@ export default {
       "This tool is provided for informational purposes only. All geotechnical data should be verified by a qualified geotechnical professional. No rights can be derived from the use of this tool.",
 
     // GEF files
-    borehole: "Borehole",
     specimen: "Sample",
     specimensCount_one: "{{count}} Sample",
     specimensCount_other: "{{count}} Samples",
@@ -752,6 +753,10 @@ export default {
     childGefFiles: "Linked GEF Files",
     childGefFilesCount_one: "{{count}} linked file",
     childGefFilesCount_other: "{{count}} linked files",
+    dissipationTestsNotLoaded_one:
+      "{{count}} linked dissipation test isn't loaded ({{references}}). Add its GEF file to see it here.",
+    dissipationTestsNotLoaded_other:
+      "{{count}} linked dissipation tests aren't loaded ({{references}}). Add their GEF files to see them here.",
     reference: "Reference",
     fileMetadata: "File Metadata",
     testId: "Test ID",

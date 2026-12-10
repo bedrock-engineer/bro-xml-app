@@ -1,4 +1,5 @@
 import type {
+  Child,
   GefBoreData,
   GefCptData,
   GefData,
@@ -11,6 +12,7 @@ import type {
   Location,
   Measure,
 } from "@bedrock-engineer/bro-xml-parser";
+import type { LoadedData } from "./bro-data";
 
 /**
  * A CPT loaded from a GEF file. The parsed GEF stays available as `gef` for
@@ -316,4 +318,79 @@ function deepest(depths: Array<number>): number | null {
     }
   }
   return result;
+}
+
+/** A file name or test ID reduced to what references to it have in common */
+function referenceKey(name: string): string {
+  const basename = name.split(/[\\/]/).pop() ?? name;
+  return basename
+    .replace(/\.gef$/i, "")
+    .trim()
+    .toLowerCase();
+}
+
+function fileKeys(file: GefFile, filename: string): Set<string> {
+  const keys = new Set([referenceKey(filename)]);
+  if (file.gef.processed.testId) {
+    keys.add(referenceKey(file.gef.processed.testId));
+  }
+  return keys;
+}
+
+export interface LinkedDissipationTests {
+  /** Loaded dissipation tests of this CPT, shallowest first */
+  loaded: Array<DissipationTest>;
+  /** The CPT's CHILD references that match no loaded file */
+  missing: Array<Child>;
+}
+
+/**
+ * The dissipation tests of a GEF CPT among the loaded files. A GEF CPT and its
+ * dissipation tests are separate files that reference each other: the CPT
+ * lists its tests as #CHILD, each test names the CPT as #PARENT. References
+ * are file names or test IDs, so a match on either side is enough.
+ */
+export function findLinkedDissipationTests(
+  cpt: GefCPTFile,
+  cptFilename: string,
+  files: Record<string, LoadedData>,
+): LinkedDissipationTests {
+  const cptKeys = fileKeys(cpt, cptFilename);
+  const children = cpt.gef.processed.children;
+  const matchedChildren = new Set<Child>();
+  const loaded: Array<DissipationTest> = [];
+
+  for (const [filename, file] of Object.entries(files)) {
+    if (!isGefDissFile(file)) {
+      continue;
+    }
+    const dissKeys = fileKeys(file, filename);
+    const child = children.find((candidate) =>
+      dissKeys.has(referenceKey(candidate.reference)),
+    );
+    const parent = file.gef.processed.parent?.reference;
+    if (child !== undefined) {
+      matchedChildren.add(child);
+    }
+    if (
+      child !== undefined ||
+      (parent !== undefined && cptKeys.has(referenceKey(parent)))
+    ) {
+      loaded.push(file.test);
+    }
+  }
+
+  loaded.sort(
+    (a, b) =>
+      (a.penetrationLength?.value ?? Infinity) -
+      (b.penetrationLength?.value ?? Infinity),
+  );
+  return {
+    loaded,
+    missing: children.filter((child) => !matchedChildren.has(child)),
+  };
+}
+
+function isGefDissFile(file: LoadedData): file is GefDissFile {
+  return "dataType" in file && file.dataType === "GEF-DISS";
 }

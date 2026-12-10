@@ -18,18 +18,11 @@ import {
 import { Card, CardTitle } from "~/components/card";
 import { PlotDownloadButtons } from "~/components/plot-download-buttons";
 import { PlotFigure } from "~/components/plot-figure";
+import type { RemovedLayer } from "~/types/bro-data";
 import { SoilLegend } from "~/components/soil-legend";
 
-/** A layer removed before the CPT, from BRO XML or a GEF file */
-export interface PreExcavatedLayer {
-  sequenceNumber: number | null;
-  upperBoundary: number;
-  lowerBoundary: number;
-  description: string | null;
-}
-
 interface RemovedLayersPlotProps {
-  layers: Array<PreExcavatedLayer>;
+  layers: Array<RemovedLayer>;
   width?: number;
   height?: number;
   baseFilename: string;
@@ -125,7 +118,7 @@ export function RemovedLayersPlot({
           y1: "upperBoundary",
           y2: "lowerBoundary",
           fill: "transparent",
-          title: (d: PreExcavatedLayer) =>
+          title: (d: RemovedLayer) =>
             `${d.upperBoundary.toFixed(2)} – ${d.lowerBoundary.toFixed(2)} m\n${d.description ?? ""}`,
           tip: true,
         }),
@@ -133,9 +126,9 @@ export function RemovedLayersPlot({
         // band column with a white halo so they stay legible over the colours.
         Plot.text(layersWithLabels, {
           x: 0.5,
-          y: (d: PreExcavatedLayer) =>
+          y: (d: RemovedLayer) =>
             d.upperBoundary + (d.lowerBoundary - d.upperBoundary) / 2,
-          text: (d: PreExcavatedLayer) => d.description,
+          text: (d: RemovedLayer) => d.description,
           fill: "black",
           stroke: "white",
           strokeWidth: 1.5,

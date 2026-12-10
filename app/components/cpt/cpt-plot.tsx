@@ -1,5 +1,4 @@
 import * as Plot from "@observablehq/plot";
-import { extent as d3Extent } from "d3-array";
 import { analytics } from "~/util/analytics";
 import { useState } from "react";
 import {
@@ -17,7 +16,11 @@ import {
   SelectValue,
 } from "react-aria-components";
 import { useTranslation } from "react-i18next";
-import type { ChartColumn, CPTChartRow } from "~/util/chart-axes";
+import {
+  autoDomain,
+  type ChartColumn,
+  type CPTChartRow,
+} from "~/util/chart-axes";
 import { createWatermarkMark } from "~/util/plot-config";
 import { nestPlots, type NestedPlotPanel } from "~/util/nest-plots";
 import { useStickyState } from "~/util/use-sticky-state";
@@ -32,7 +35,7 @@ const CUSTOM_RANGES_STORAGE_KEY = "cpt_axis_ranges";
 
 type RangeMode = "auto" | "fixed" | "custom";
 
-/** User-set ends of an x-axis; a missing end falls back to the data extent. */
+/** User-set ends of an x-axis; a missing end falls back to the automatic range. */
 interface CustomRange {
   min?: number;
   max?: number;
@@ -97,8 +100,9 @@ export function CptPlots({
   const currentYAxis =
     yAxisOptions.find((opt) => opt.key === selectedYAxis) ?? initialYAxis;
 
-  function dataExtent(col: ChartColumn) {
-    return d3Extent(data, (d) => d[col.key]);
+  /** The x range in Auto mode, and the fallback for an empty Custom end */
+  function autoXDomain(col: ChartColumn) {
+    return autoDomain(data, col, { nice: true });
   }
 
   function domainFor(col: ChartColumn): [number, number] | undefined {
@@ -107,11 +111,11 @@ export function CptPlots({
     }
     const range = customRanges[col.key];
     if (rangeMode === "auto" || range === undefined) {
-      return undefined;
+      return autoXDomain(col);
     }
-    const [dataMin, dataMax] = dataExtent(col);
-    const min = range.min ?? dataMin;
-    const max = range.max ?? dataMax;
+    const [autoMin, autoMax] = autoXDomain(col) ?? [];
+    const min = range.min ?? autoMin;
+    const max = range.max ?? autoMax;
     // An inverted or empty range would draw nothing; ignore it until fixed.
     if (min === undefined || max === undefined || min >= max) {
       return undefined;
@@ -126,7 +130,7 @@ export function CptPlots({
   ) {
     setCustomRanges((previous) => ({
       ...previous,
-      // NumberField reports a cleared input as NaN: back to the data extent.
+      // NumberField reports a cleared input as NaN: back to the automatic range.
       [key]: {
         ...previous[key],
         [end]: Number.isNaN(value) ? undefined : value,
@@ -190,7 +194,7 @@ export function CptPlots({
             </span>
             <span className="text-gray-11">{t("rangeMax")}</span>
             {rangeColumns.map((col) => {
-              const [dataMin, dataMax] = dataExtent(col);
+              const [autoMin, autoMax] = autoXDomain(col) ?? [];
               const range = customRanges[col.key];
               return (
                 <div key={col.key} className="contents">
@@ -205,7 +209,7 @@ export function CptPlots({
                     <RangeInput
                       label={`${col.name} ${t("rangeMin")}`}
                       value={range?.min}
-                      placeholder={dataMin}
+                      placeholder={autoMin}
                       onChange={(v) => {
                         setCustomRange(col.key, "min", v);
                       }}
@@ -214,7 +218,7 @@ export function CptPlots({
                   <RangeInput
                     label={`${col.name} ${t("rangeMax")}`}
                     value={range?.max}
-                    placeholder={dataMax}
+                    placeholder={autoMax}
                     onChange={(v) => {
                       setCustomRange(col.key, "max", v);
                     }}
@@ -361,7 +365,7 @@ interface CptTracksPlotProps {
   reverseY?: boolean;
   /** Base filename for the SVG/PNG download */
   filename: string;
-  /** A set x-domain for a track, or undefined for its data extent. */
+  /** The x-domain of a track, or undefined when it has no values. */
   domainFor: (col: ChartColumn) => [number, number] | undefined;
 }
 
@@ -381,9 +385,10 @@ function CptTracksPlot({
 }: CptTracksPlotProps) {
   const { t } = useTranslation();
 
-  // One shared depth domain, so the tracks line up row for row.
-  const [yMin, yMax] = d3Extent(data, (d) => d[yAxis.key]);
-  const yDomain = yMin === undefined ? undefined : [yMin, yMax];
+  // One shared depth domain, so the tracks line up row for row. It runs from
+  // the surface (zero depth, or the surface level for elevation), not from
+  // the first reading.
+  const yDomain = autoDomain(data, yAxis);
 
   function render() {
     if (data.length === 0 || xAxes.length === 0) {
@@ -466,7 +471,7 @@ function CptTracksPlot({
 interface RangeInputProps {
   label: string;
   value: number | undefined;
-  /** The data-extent end shown while the input is empty. */
+  /** The automatic-range end shown while the input is empty. */
   placeholder: number | undefined;
   onChange: (value: number) => void;
 }

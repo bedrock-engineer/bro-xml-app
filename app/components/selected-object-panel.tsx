@@ -1,4 +1,3 @@
-import type { TFunction } from "i18next";
 import { lazy, memo, Suspense, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -15,7 +14,7 @@ import {
   isGMWData,
 } from "~/types/bro-data";
 import { detectChartAxes } from "~/util/chart-axes";
-import { translateGefWarning } from "~/util/gef-warnings";
+import { translateWarnings } from "~/util/parse-warnings";
 import {
   CompactBHRGHeader,
   DetailedBHRGHeaders,
@@ -40,40 +39,23 @@ import { GmwSchematic } from "./gmw/gmw-schematic";
 // GEF views load with the GEF parser's spec tables, only once a GEF file is open
 const GefFileView = lazy(() => import("./gef/gef-file-view"));
 
-function translateWarning(warning: string, t: TFunction): string {
-  const parts = warning.split(":");
-  const key = parts[0];
-
-  switch (key) {
-    case "schemaVersionMismatch": {
-      return t("schemaVersionMismatch", {
-        expected: parts[1] ?? "?",
-        found: parts[2] ?? "?",
-      });
-    }
-    case "unknownNamespace": {
-      return t("unknownNamespace", { namespace: parts[1] ?? "?" });
-    }
-    default: {
-      return warning;
-    }
-  }
-}
-
 interface SelectedObjectPanelProps {
   file: LoadedData;
   filename: string;
+  /** Every loaded file, for the dissipation tests of a GEF CPT */
+  files: Record<string, LoadedData>;
 }
 
 /**
  * The detail view of the selected object: parse warnings plus the
  * type-specific headers, plots, and tables. Memoized so the heavy plot
  * subtrees don't re-render on unrelated App state changes (the pending
- * indicator, failed-files list, etc.); both props have stable identities.
+ * indicator, failed-files list, etc.); the props have stable identities.
  */
 export const SelectedObjectPanel = memo(function SelectedObjectPanel({
   file,
   filename,
+  files,
 }: SelectedObjectPanelProps) {
   const { t } = useTranslation();
   const baseFilename = filename.replace(/\.(xml|gef)$/i, "");
@@ -86,23 +68,26 @@ export const SelectedObjectPanel = memo(function SelectedObjectPanel({
     [file, t],
   );
 
-  const warnings = useMemo(
-    () =>
-      isGefFile(file)
-        ? file.gef.warnings.map((warning) => translateGefWarning(warning, t))
-        : file.meta.warnings.map((warning) => translateWarning(warning, t)),
-    [file, t],
-  );
+  const warnings = useMemo(() => translateWarnings(file, t), [file, t]);
 
-  const cptPlots = chartAxes?.xAxis && chartAxes.yAxis && (
-    <CptPlots
-      data={chartAxes.data}
-      xAxis={chartAxes.xAxis}
-      yAxis={chartAxes.yAxis}
-      availableChartColumns={chartAxes.availableColumns}
-      yAxisOptions={chartAxes.yAxisOptions}
-      baseFilename={baseFilename}
-    />
+  // Shared by BRO and GEF CPTs
+  const removedLayers = isAnyCPTData(file) ? getRemovedLayers(file) : [];
+  const cptPlots = (
+    <>
+      {chartAxes?.xAxis && chartAxes.yAxis && (
+        <CptPlots
+          data={chartAxes.data}
+          xAxis={chartAxes.xAxis}
+          yAxis={chartAxes.yAxis}
+          availableChartColumns={chartAxes.availableColumns}
+          yAxisOptions={chartAxes.yAxisOptions}
+          baseFilename={baseFilename}
+        />
+      )}
+      {removedLayers.length > 0 && (
+        <RemovedLayersPlot layers={removedLayers} baseFilename={baseFilename} />
+      )}
+    </>
   );
 
   return (
@@ -129,6 +114,7 @@ export const SelectedObjectPanel = memo(function SelectedObjectPanel({
             file={file}
             filename={filename}
             baseFilename={baseFilename}
+            files={files}
             cptPlots={cptPlots}
           />
         </Suspense>
@@ -139,13 +125,6 @@ export const SelectedObjectPanel = memo(function SelectedObjectPanel({
           <CompactCptHeader filename={filename} data={file} />
 
           {cptPlots}
-
-          {getRemovedLayers(file).length > 0 && (
-            <RemovedLayersPlot
-              layers={getRemovedLayers(file)}
-              baseFilename={baseFilename}
-            />
-          )}
 
           {getDissipationTests(file).length > 0 && (
             <DissipationTestPlots

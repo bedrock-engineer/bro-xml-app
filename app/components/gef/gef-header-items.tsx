@@ -132,7 +132,7 @@ function projectItems(
     items.push({ label: t("testId"), value: processed.testId });
   }
   if (company?.name) {
-    items.push({ label: t("company"), value: company.name });
+    items.push({ label: t("operator"), value: company.name });
   }
   if (company?.address) {
     items.push({ label: t("address"), value: company.address });

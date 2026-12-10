@@ -7,15 +7,17 @@ import {
   HeaderRow,
   LocationDisplay,
   SurfaceLevelRow,
+  WaterLevelRow,
 } from "~/components/compact-header-parts";
 import {
-  getFinalDepth,
   getFileType,
+  getFinalDepth,
   getLocation,
   getSurfaceLevel,
   getVerticalDatum,
 } from "~/types/bro-data";
 import type { GefFile } from "~/types/gef";
+import { formatDate } from "~/util/format-date";
 import { gefToCsv } from "~/util/gef-csv";
 import { CsvDownloadButton } from "~/components/csv-download-button";
 
@@ -24,15 +26,19 @@ interface CompactGefHeaderProps {
   file: GefFile;
 }
 
-/** Summary header of a GEF file, with its data as CSV download. */
+/**
+ * Summary header of a GEF file, with its data as CSV download. Rows follow
+ * the BRO compact headers: who and when on the left, where and how deep on
+ * the right.
+ */
 export function CompactGefHeader({ filename, file }: CompactGefHeaderProps) {
   const { t } = useTranslation();
   const { processed } = file.gef;
 
   const dataType = {
-    "GEF-CPT": t("conePenetrationTest"),
-    "GEF-BORE": t("borehole"),
-    "GEF-DISS": t("dissipationTest"),
+    "GEF-CPT": t("gefConePenetrationTest"),
+    "GEF-BORE": t("gefBorehole"),
+    "GEF-DISS": t("gefDissipationTest"),
   }[file.dataType];
 
   return (
@@ -54,17 +60,12 @@ export function CompactGefHeader({ filename, file }: CompactGefHeaderProps) {
           copyable
           copyField="project_id"
         />
-        <HeaderRow label={t("company")} value={processed.company?.name} />
+        <HeaderRow label={t("operator")} value={processed.company?.name} />
         <HeaderRow
           label={t("startDate")}
-          value={
-            [processed.startDate, processed.startTime]
-              .filter(Boolean)
-              .join(" ") || null
-          }
+          value={processed.startDate && formatDate(processed.startDate)}
         />
-        <HeaderRow label={t("dataType")} value={`${dataType}, GEF`} />
-        <TypeSpecificRows file={file} />
+        <HeaderRow label={t("dataType")} value={dataType} />
       </HeaderColumn>
 
       <HeaderColumn>
@@ -73,7 +74,13 @@ export function CompactGefHeader({ filename, file }: CompactGefHeaderProps) {
           offset={getSurfaceLevel(file)}
           datum={getVerticalDatum(file)}
         />
-        <DepthRow label={t("finalDepth")} depth={getFinalDepth(file)} />
+        <DepthRow
+          label={
+            file.dataType === "GEF-BORE" ? t("finalBoreDepth") : t("finalDepth")
+          }
+          depth={getFinalDepth(file)}
+        />
+        <TypeSpecificRows file={file} />
       </HeaderColumn>
     </CompactHeaderWrapper>
   );
@@ -94,9 +101,17 @@ function TypeSpecificRows({ file }: { file: GefFile }) {
       );
     }
     case "GEF-BORE": {
-      const { texts } = file.gef.processed;
+      const { texts, measurements } = file.gef.processed;
+      const waterLevel = measurements.grondwaterstandTijdensBoren;
       return (
         <>
+          <WaterLevelRow
+            level={
+              waterLevel
+                ? { value: waterLevel.value, uom: waterLevel.unit || "m" }
+                : null
+            }
+          />
           <HeaderRow
             label={t("placeName")}
             value={texts.plaatsUitvoering?.value}

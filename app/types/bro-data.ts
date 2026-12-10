@@ -298,20 +298,32 @@ type DissipationTest = NonNullable<
 
 const NO_DISSIPATION_TESTS: Array<DissipationTest> = [];
 
+/** A layer removed before the CPT (voorontgraving), from BRO XML or GEF */
+export interface RemovedLayer {
+  sequenceNumber: number | null;
+  upperBoundary: number;
+  lowerBoundary: number;
+  description: string | null;
+}
+
 /**
- * Layers removed before the CPT was performed (voorontgraving)
+ * Layers removed before the CPT was performed (voorontgraving): the BRO
+ * removed layers, or a GEF file's pre-excavation layers
  */
-export function getRemovedLayers(data: CPTData): Array<RemovedLayer> {
+export function getRemovedLayers(data: AnyCPTData): Array<RemovedLayer> {
   return memoize(removedLayerCache, data, () =>
-    unwrapBoundaries(data.additionalInvestigation?.removedLayer ?? []),
+    isGefCPTData(data)
+      ? data.gef.processed.preExcavationLayers.map((layer, index) => ({
+          sequenceNumber: index + 1,
+          upperBoundary: layer.depthTop,
+          lowerBoundary: layer.depthBottom,
+          description: layer.description,
+        }))
+      : unwrapBoundaries(data.additionalInvestigation?.removedLayer ?? []),
   );
 }
 
-const removedLayerCache = new WeakMap<CPTData, Array<RemovedLayer>>();
-
-export type RemovedLayer = BoundedLayer<
-  NonNullable<CPTData["additionalInvestigation"]>["removedLayer"][number]
->;
+const removedLayerCache = new WeakMap<AnyCPTData, Array<RemovedLayer>>();
 
 /**
  * One descriptive log (the first by default). A borehole can carry several

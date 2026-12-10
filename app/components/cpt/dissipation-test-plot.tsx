@@ -4,7 +4,7 @@ import type {
 } from "@bedrock-engineer/bro-xml-parser";
 import * as Plot from "@observablehq/plot";
 import { analytics } from "~/util/analytics";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { createWatermarkMark } from "~/util/plot-config";
 import { Card, CardTitle } from "~/components/card";
@@ -16,6 +16,8 @@ type TimeScale = "linear" | "log" | "sqrt";
 interface DissipationTestPlotsProps {
   tests: Array<DissipationTest>;
   baseFilename: string;
+  /** Shown under the title, e.g. which linked tests aren't loaded */
+  note?: ReactNode;
 }
 
 type PorePressureKey = "porePressureU1" | "porePressureU2" | "porePressureU3";
@@ -38,12 +40,14 @@ function getAvailableSeries(measurements: Array<DissipationMeasurement>) {
 export function DissipationTestPlots({
   tests,
   baseFilename,
+  note,
 }: DissipationTestPlotsProps) {
   const { t } = useTranslation();
 
   return (
     <Card>
       <CardTitle>{t("dissipationTests")}</CardTitle>
+      {note && <p className="text-sm text-gray-11 mbe-4">{note}</p>}
       <div className="space-y-8">
         {tests.map((test, index) => {
           return (

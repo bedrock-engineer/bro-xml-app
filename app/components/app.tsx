@@ -23,6 +23,7 @@ import { type SessionFile, sessionFilesStore } from "~/state/session-files";
 import {
   getBroId,
   getFileType,
+  getFormat,
   type LoadedData,
   parseBRO,
 } from "~/types/bro-data";
@@ -317,7 +318,7 @@ export function App({ routeObject }: AppProps) {
       return {
         filename,
         data: await parseText(text, filename),
-        xml: new Blob([text], {
+        original: new Blob([text], {
           type: isGefFilename(filename) ? "text/plain" : "application/xml",
         }),
       };
@@ -331,7 +332,7 @@ export function App({ routeObject }: AppProps) {
         ): r is PromiseFulfilledResult<{
           filename: string;
           data: LoadedData;
-          xml: Blob;
+          original: Blob;
         }> => r.status === "fulfilled",
       )
       .map((r) => r.value);
@@ -352,7 +353,10 @@ export function App({ routeObject }: AppProps) {
       }));
 
     const entries = Object.fromEntries(
-      successful.map(({ filename, data, xml }) => [filename, { data, xml }]),
+      successful.map(({ filename, data, original }) => [
+        filename,
+        { data, original },
+      ]),
     ) as Record<string, SessionFile>;
 
     for (const { name, errorCode } of failed) {
@@ -422,7 +426,7 @@ export function App({ routeObject }: AppProps) {
       const entries = Object.fromEntries(
         parsed.map(({ result, file }) => [
           file.name,
-          { data: result.value, xml: file },
+          { data: result.value, original: file },
         ]),
       ) as Record<string, SessionFile>;
 
@@ -508,19 +512,23 @@ export function App({ routeObject }: AppProps) {
             }}
             onFileDownload={(filename) => {
               const downloaded = broData[filename];
+              const format = downloaded ? getFormat(downloaded) : undefined;
+              // Event name predates GEF support; kept for continuity, with
+              // the format to tell BRO XML and GEF downloads apart.
               analytics.capture("xml_downloaded", {
                 file_type: downloaded ? getFileType(downloaded) : undefined,
+                format,
                 source: downloadSource(filename),
               });
 
-              const xml = sessionFiles[filename]?.xml;
-              if (xml) {
+              const original = sessionFiles[filename]?.original;
+              if (original) {
                 // Uploads keep their own name (.xml or .gef); registry
                 // objects cached this session are named by BRO ID.
                 downloadFile(
-                  xml,
+                  original,
                   /\.(xml|gef)$/i.test(filename) ? filename : `${filename}.xml`,
-                  "application/xml",
+                  format === "GEF" ? "text/plain" : "application/xml",
                 );
                 return;
               }
@@ -592,6 +600,7 @@ export function App({ routeObject }: AppProps) {
         <DetailColumn
           selectedFile={selectedFile}
           selectedFileName={selectedFileName}
+          files={broData}
           routeError={routeError}
         />
       </main>
@@ -605,16 +614,22 @@ export function App({ routeObject }: AppProps) {
 function DetailColumn({
   selectedFile,
   selectedFileName,
+  files,
   routeError,
 }: {
   selectedFile: LoadedData | undefined;
   selectedFileName: string;
+  files: Record<string, LoadedData>;
   routeError: Extract<RouteObjectResult, { error: unknown }> | null;
 }) {
   if (selectedFile) {
     return (
       <Suspense fallback={null}>
-        <SelectedObjectPanel file={selectedFile} filename={selectedFileName} />
+        <SelectedObjectPanel
+          file={selectedFile}
+          filename={selectedFileName}
+          files={files}
+        />
       </Suspense>
     );
   }

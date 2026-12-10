@@ -2,13 +2,13 @@ import type { LoadedData } from "~/types/bro-data";
 
 /**
  * One file loaded this session, whatever its origin. Uploads and sample
- * files carry their original XML as a Blob for the download button;
- * route-loaded objects arrive parsed (their XML is served by the
- * edge-cached /api/bro/:broId endpoint instead).
+ * files carry their original file (BRO XML or GEF) as a Blob for the
+ * download button; route-loaded objects arrive parsed (their XML is served by
+ * the edge-cached /api/bro/:broId endpoint instead).
  */
 export interface SessionFile {
   data: LoadedData;
-  xml?: Blob;
+  original?: Blob;
 }
 
 /**
@@ -34,7 +34,7 @@ export const sessionFilesStore = {
   get: (name: string): SessionFile | undefined => files.get(name),
   set: (name: string, file: SessionFile): void => {
     const previous = files.get(name);
-    if (previous?.data === file.data && previous.xml === file.xml) {
+    if (previous?.data === file.data && previous.original === file.original) {
       return;
     }
     files.set(name, file);
